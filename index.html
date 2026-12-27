@@ -143,7 +143,7 @@
           <button onclick="goTab('sha')" class="text-left p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer space-y-1">
             <div class="text-xs font-bold text-[var(--primary)]">STAGE 2 • HASH &amp; KDF</div>
             <div class="text-sm font-bold">SHA-256 &amp; Argon2id</div>
-            <p class="text-xs text-[var(--muted-foreground)]">Avalanche effect vs. 8,400-year GPU-resistant password storage (RFC 9106 &amp; OWASP).</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Avalanche effect vs. 8,400-year exhaustive search (RFC 9106 &amp; OWASP).</p>
           </button>
           <button onclick="goTab('tls')" class="text-left p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer space-y-1">
             <div class="text-xs font-bold text-[var(--primary)]">STAGE 3 • AUTH &amp; KMS</div>
@@ -213,7 +213,7 @@
           <button class="tls-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tls="1" data-active="false">2. Cert Verify (~1ms CPU)</button>
           <button class="tls-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tls="2" data-active="false">3. AES-GCM Tunnel (&lt;1ms)</button>
           <button class="tls-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tls="3" data-active="false">4. Argon2id (~50–100ms)</button>
-          <button class="tls-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tls="4" data-active="false">5. Ed25519 JWT (&lt;1ms)</button>
+          <button class="tls-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tls="4" data-active="false">5. ES256 JWT (&lt;1ms)</button>
         </div>
         <div id="tls-visual" class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3"></div>
       </div>
@@ -225,7 +225,7 @@
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
             <div class="text-xs font-bold text-[var(--success)]">PASSKEYS / FIDO2 WEBAUTHN</div>
             <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-              Your device generates a unique <strong>ECDSA/Ed25519 keypair per domain</strong>. During login, the server sends a random challenge, and your device signs `challenge + origin (https://app.example.com)`. Because the signature is bound to the exact origin, <strong>phishing sites and AI voice-cloned vishing calls cannot replay it</strong>.
+              Passkeys stop phishing sites. Voice-phishing attacks still target account recovery and help desks, so those flows need the same hardening. Your device generates a unique domain-bound keypair and signs `challenge + origin`, so lookalike phishing sites cannot replay it.
             </p>
           </div>
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
@@ -446,7 +446,7 @@
           </div>
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--warning)] space-y-1.5">
             <div class="font-bold text-[var(--warning)]">Sony PS3 ECDSA Nonce Reuse (2010)</div>
-            <p class="text-xs text-[var(--muted-foreground)]">Sony signed PS3 firmware using a constant `k` instead of a random nonce in ECDSA. Attackers solved a single linear equation to extract Sony's master private key. <strong>Lesson:</strong> Use deterministic Ed25519 or RFC 6979.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Attackers used two signatures that shared one nonce. That let them solve for the nonce and then the private key. <strong>Lesson:</strong> Use deterministic Ed25519 (RFC 8032) or RFC 6979.</p>
           </div>
         </div>
       </div>
@@ -524,16 +524,16 @@
           <select id="kdf-algo" class="px-2.5 py-1.5 rounded-md text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
             <option value="md5">MD5 (~1.3 Trillion/sec on 8× 4090)</option>
             <option value="sha256">Raw SHA-256 (~180 Billion/sec on 8× 4090)</option>
-            <option value="pbkdf2">PBKDF2-HMAC-SHA256 600k iters (~18 Million/sec)</option>
-            <option value="bcrypt">bcrypt Cost 12 (~1.2 Million/sec)</option>
-            <option value="argon2id_owasp">Argon2id OWASP Baseline (19 MiB, t=2, p=1)</option>
-            <option value="argon2id_rfc" selected>Argon2id RFC 9106 Option 2 (64 MiB, t=3, p=4)</option>
+            <option value="pbkdf2">PBKDF2-HMAC-SHA256, 600k iterations</option>
+            <option value="bcrypt">bcrypt cost 12</option>
+            <option value="argon2id_owasp">Argon2id OWASP Baseline (19 MiB, t=2, p=1) — benchmark on your hardware</option>
+            <option value="argon2id_rfc" selected>Argon2id RFC 9106 Option 2 (64 MiB, t=3, p=4) — benchmark on your hardware</option>
           </select>
         </label>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Attacker Speed (8× RTX 4090)</div><div id="kdf-speed" class="text-lg font-bold mt-1">~25,000 / sec</div></div>
-          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Full 95⁸ Search Time</div><div id="kdf-time" class="text-lg font-bold mt-1 text-[var(--success)]">~8,409 years</div></div>
-          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Verdict</div><div id="kdf-verdict" class="text-sm font-semibold mt-1">Memory-hard crushes GPU scaling (RFC 9106)</div></div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Attacker Speed</div><div id="kdf-speed" class="text-sm font-bold mt-1">Benchmark on your hardware (RFC 9106: 64 MiB, t=3, p=4)</div></div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Full 95⁸ Search Time</div><div id="kdf-time" class="text-xs sm:text-sm font-bold mt-1 text-[var(--success)]">~8,400 years for a uniformly random 8-character password at 25,000 guesses/sec. Real passwords fall much faster to dictionary and rule-based attacks.</div></div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Verdict</div><div id="kdf-verdict" class="text-sm font-semibold mt-1">Memory-hard limits GPU advantage (RFC 9106).</div></div>
         </div>
         <div id="code-argon" class="border-t border-[var(--card-border)] pt-4"></div>
       </div>
@@ -647,6 +647,9 @@
           <li><strong class="text-[var(--foreground)]">RFC 8446:</strong> The Transport Layer Security (TLS) Protocol Version 1.3.</li>
           <li><strong class="text-[var(--foreground)]">RFC 9106:</strong> Argon2 Memory-Hard Function (`64 MiB, t=3, p=4` second recommended option).</li>
           <li><strong class="text-[var(--foreground)]">RFC 7519 &amp; RFC 8725:</strong> JSON Web Token (JWT) &amp; JWT Best Current Practices.</li>
+          <li><strong class="text-[var(--foreground)]">RFC 7636:</strong> Proof Key for Code Exchange (PKCE) for OAuth 2.0 public clients.</li>
+          <li><strong class="text-[var(--foreground)]">RFC 6979:</strong> Deterministic Usage of DSA and ECDSA (eliminates per-signature nonce reuse).</li>
+          <li><strong class="text-[var(--foreground)]">RFC 8032:</strong> Edwards-Curve Digital Signature Algorithm (Ed25519 / EdDSA).</li>
           <li><strong class="text-[var(--foreground)]">OWASP Cheat Sheet Series:</strong> Password Storage, Cryptographic Storage, &amp; Authentication Cheat Sheets.</li>
         </ul>
       </div>
@@ -785,7 +788,7 @@
     let wizLang = 'node', wizCase = 'db_encrypt';
     const wizardData = {
       db_encrypt: { pick: "AES-256-GCM (or XChaCha20-Poly1305 via libsodium)", avoid: "AES-ECB, static IVs", why: "AEAD provides confidentiality + tamper detection. Wrap DEKs with KMS.", code: { node: "const iv = crypto.randomBytes(12);\nconst cipher = crypto.createCipheriv('aes-256-gcm', key32, iv);", python: "nonce = os.urandom(12)\nct = AESGCM(key).encrypt(nonce, data, aad)", go: "nonce := make([]byte, 12); io.ReadFull(rand.Reader, nonce)\nct := gcm.Seal(nonce, nonce, data, aad)" } },
-      passwords: { pick: "Argon2id (RFC 9106 / OWASP)", avoid: "MD5, SHA-1, raw SHA-256", why: "Memory-hard hashing crushes GPU parallel brute-forcing.", code: { node: "await argon2.hash(pw, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3 });", python: "PasswordHasher(memory_cost=65536, time_cost=3, parallelism=4).hash(pw)", go: "argon2.IDKey([]byte(pw), salt, 3, 64*1024, 4, 32)" } },
+      passwords: { pick: "Argon2id (RFC 9106 / OWASP)", avoid: "MD5, SHA-1, raw SHA-256", why: "Memory-hard limits GPU advantage.", code: { node: "await argon2.hash(pw, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3 });", python: "PasswordHasher(memory_cost=65536, time_cost=3, parallelism=4).hash(pw)", go: "argon2.IDKey([]byte(pw), salt, 3, 64*1024, 4, 32)" } },
       jwt: { pick: "Ed25519 (EdDSA) or ECDSA P-256 (ES256)", avoid: "alg:none, unpinned algorithms", why: "Pin allowed algorithms, `aud`, and `exp` on every verify call.", code: { node: "jwt.verify(tok, pubKey, { algorithms: ['EdDSA', 'ES256'], audience: 'api' });", python: "jwt.decode(tok, pub_key, algorithms=['EdDSA', 'ES256'], audience='api')", go: "jwt.Parse(tok, kf, jwt.WithValidMethods([]string{\"EdDSA\"}))" } },
       webhooks: { pick: "HMAC-SHA256 + Raw Body + timingSafeEqual", avoid: "JSON.stringify(req.body), ===", why: "Hash exact raw bytes + timestamp to stop replay & timing leaks.", code: { node: "crypto.timingSafeEqual(expectedBuf, actualBuf);", python: "hmac.compare_digest(expected_hex, actual_hex)", go: "hmac.Equal(expectedMAC, actualMAC)" } },
       checksum: { pick: "Sigstore / minisign (Authenticity) + SHA-256 (Corruption)", avoid: "MD5, SHA-1, or same-server-only hashes", why: "A SHA-256 hash on the same server only catches accidental corruption—an attacker who compromises that server can swap both the file and the hash. Use cryptographic signatures (Sigstore/minisign) for authenticity.", code: { node: "// Verify signed release artifact (Sigstore/cosign or minisign) + SHA-256\ncrypto.createHash('sha256').update(buf).digest('hex');", python: "# Verify detached signature (minisign/cosign) before trusting checksum\nhashlib.sha256(data).hexdigest()", go: "// Use sigstore-go or minisign for authenticity; sha256 for integrity\nsha256.Sum256(data)" } },
@@ -838,7 +841,7 @@
       { title: "Step 2: Server Certificate Verification (ECDSA / Ed25519)", wire: "X.509 certificate + CA signature", secret: "Proves server owns api.myapp.com", eve: "Cannot MitM without trusted CA-signed private key." },
       { title: "Step 3: Encrypted Tunnel (AES-256-GCM)", wire: "Ciphertext + 96-bit Nonce + 128-bit Tag", secret: "Email, password, cookies encrypted", eve: "Sees only opaque bytes & packet lengths/timing; 1-bit flip aborts." },
       { title: "Step 4: Password Check (Argon2id — ~50–100ms)", wire: "Server-side only", secret: "Memory-hard hash compared in constant time", eve: "Stolen DB takes ~8,409 yrs on 8× GPUs (95⁸ printable ASCII)." },
-      { title: "Step 5: Session JWT Issued (Ed25519 / EdDSA or ECDSA P-256)", wire: "Encrypted response with signed JWT", secret: "Stateless auth (EdDSA preferred in prod for deterministic nonces; Tab 4 demos ES256 for Web Crypto compat)", eve: "Cannot forge `role: admin` without private key." }
+      { title: "Step 5: Session JWT Issued (ES256 / ECDSA P-256, &lt;1ms)", wire: "Encrypted response with signed JWT", secret: "Stateless auth matching the Break It lab (EdDSA/Ed25519 is also preferred in prod for deterministic nonces)", eve: "Cannot forge `role: admin` without private key." }
     ];
     function renderTls(i) {
       document.querySelectorAll('.tls-btn').forEach(b => b.dataset.active = (Number(b.dataset.tls) === i) ? 'true' : 'false');
@@ -1114,12 +1117,12 @@
 
     // Accurate 95^8 = 6.6342e15 math
     const kdfData = {
-      md5: { speed: '~1.3 Trillion / sec', time: '~85 minutes', verdict: 'Instant breach — never use', cls: 'text-[var(--error)]' },
-      sha256: { speed: '~180 Billion / sec', time: '~10.2 hours', verdict: 'Way too fast on GPUs', cls: 'text-[var(--error)]' },
-      pbkdf2: { speed: '~18 Million / sec', time: '~11.7 years', verdict: 'CPU-only; GPUs still scale well', cls: 'text-[var(--warning)]' },
-      bcrypt: { speed: '~1.2 Million / sec', time: '~175 years', verdict: 'Solid classic (72-byte limit)', cls: 'text-[var(--primary)]' },
-      argon2id_owasp: { speed: '~80,000 / sec', time: '~2,628 years', verdict: 'Memory-hard (OWASP baseline)', cls: 'text-[var(--success)]' },
-      argon2id_rfc: { speed: '~25,000 / sec', time: '~8,409 years', verdict: 'Memory-hard crushes GPU scaling (RFC 9106)', cls: 'text-[var(--success)]' }
+      md5: { speed: '~1.3 Trillion / sec (8× RTX 4090)', time: '~85 minutes (exhaustive 95⁸)', verdict: 'Instant breach — never use', cls: 'text-[var(--error)]' },
+      sha256: { speed: '~180 Billion / sec (8× RTX 4090)', time: '~10.2 hours (exhaustive 95⁸)', verdict: 'Way too fast on GPUs', cls: 'text-[var(--error)]' },
+      pbkdf2: { speed: '~150,000/sec (each guess needs about 1.2M SHA-256 compressions)', time: '~1,400 years (exhaustive 95⁸; real passwords fall faster)', verdict: 'CPU-only; GPUs scale better than memory-hard KDFs', cls: 'text-[var(--warning)]' },
+      bcrypt: { speed: '~1,000–2,000/sec (cost 12 is 128× slower than cost 5)', time: '~140,000 years (exhaustive 95⁸; real passwords fall faster)', verdict: 'Solid classic (72-byte limit)', cls: 'text-[var(--primary)]' },
+      argon2id_owasp: { speed: 'Benchmark on your hardware (OWASP baseline: 19 MiB, t=2, p=1)', time: '~8,400 years for a uniformly random 8-character password at 25,000 guesses/sec. Real passwords fall much faster to dictionary and rule-based attacks.', verdict: 'Memory-hard limits GPU advantage (OWASP baseline)', cls: 'text-[var(--success)]' },
+      argon2id_rfc: { speed: 'Benchmark on your hardware (RFC 9106 Option 2: 64 MiB, t=3, p=4)', time: '~8,400 years for a uniformly random 8-character password at 25,000 guesses/sec. Real passwords fall much faster to dictionary and rule-based attacks.', verdict: 'Memory-hard limits GPU advantage (RFC 9106).', cls: 'text-[var(--success)]' }
     };
     document.getElementById('kdf-algo').addEventListener('change', (e) => {
       const d = kdfData[e.target.value];
