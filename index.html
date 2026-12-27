@@ -817,7 +817,7 @@
       { name: "BLAKE3", cat: "hash", badge: "Modern Fast", cls: "text-[var(--success)]", how: "Parallel Merkle-tree hash.", pros: "5–10× faster than SHA-256.", cons: "Newer stdlib adoption.", ex: "Build caches, huge ISOs." },
       { name: "SHA-3 (Keccak)", cat: "hash", badge: "FIPS 202", cls: "text-[var(--success)]", how: "Sponge construction.", pros: "No length-extension flaw.", cons: "Slower in software.", ex: "Ethereum, PQC KDFs." },
       { name: "MD5 / SHA-1", cat: "hash", badge: "Broken", cls: "text-[var(--error)]", how: "Legacy Merkle-Damgård.", pros: "Non-security cache keys only.", cons: "Practical collision forgeries.", ex: "Retired everywhere." },
-      { name: "Argon2id", cat: "kdf", badge: "RFC 9106 / OWASP", cls: "text-[var(--success)]", how: "Memory-hard RAM matrix.", pros: "Crushes GPU/ASIC cracking.", cons: "Needs RAM tuning vs OOM.", ex: "Bitwarden, modern logins." },
+      { name: "Argon2id", cat: "kdf", badge: "RFC 9106 / OWASP", cls: "text-[var(--success)]", how: "Memory-hard RAM matrix.", pros: "Limits GPU/ASIC advantage.", cons: "Needs RAM tuning vs OOM.", ex: "Bitwarden, modern logins." },
       { name: "bcrypt", cat: "kdf", badge: "Good Classic", cls: "text-[var(--primary)]", how: "4 KB Eksblowfish rounds.", pros: "Built into most frameworks.", cons: "72-byte password truncation.", ex: "Rails, Django, Express." },
       { name: "PBKDF2-HMAC-SHA256", cat: "kdf", badge: "FIPS-140", cls: "text-[var(--warning)]", how: "600k+ HMAC iterations.", pros: "FIPS-140 approved.", cons: "Zero memory hardness.", ex: "Gov/Enterprise, WPA2." },
       { name: "Ed25519", cat: "asymmetric", badge: "RFC 8032", cls: "text-[var(--success)]", how: "Deterministic Curve25519 sigs.", pros: "32B keys, no RNG nonce bug.", cons: "Quantum-vulnerable long-term.", ex: "SSH, Git signing, JWT EdDSA." },
@@ -840,7 +840,7 @@
       { title: "Step 1: Ephemeral Key Exchange (X25519 + ML-KEM-768)", wire: "Client & Server public shares (+ unencrypted SNI domain name unless ECH is enabled)", secret: "256-bit session key derived locally", eve: "Cannot compute session key, BUT still sees metadata: target domain (SNI), IPs, packet sizes & timing. Encrypted Client Hello (ECH) is the emerging fix for SNI." },
       { title: "Step 2: Server Certificate Verification (ECDSA / Ed25519)", wire: "X.509 certificate + CA signature", secret: "Proves server owns api.myapp.com", eve: "Cannot MitM without trusted CA-signed private key." },
       { title: "Step 3: Encrypted Tunnel (AES-256-GCM)", wire: "Ciphertext + 96-bit Nonce + 128-bit Tag", secret: "Email, password, cookies encrypted", eve: "Sees only opaque bytes & packet lengths/timing; 1-bit flip aborts." },
-      { title: "Step 4: Password Check (Argon2id — ~50–100ms)", wire: "Server-side only", secret: "Memory-hard hash compared in constant time", eve: "Stolen DB takes ~8,409 yrs on 8× GPUs (95⁸ printable ASCII)." },
+      { title: "Step 4: Password Check (Argon2id — ~50–100ms)", wire: "Server-side only", secret: "Memory-hard hash compared in constant time", eve: "Uniformly random 8-char (95⁸) exhaustive search takes ~8,400 yrs at 25,000/sec (real passwords fall much faster to dictionary/rule attacks)." },
       { title: "Step 5: Session JWT Issued (ES256 / ECDSA P-256, &lt;1ms)", wire: "Encrypted response with signed JWT", secret: "Stateless auth matching the Break It lab (EdDSA/Ed25519 is also preferred in prod for deterministic nonces)", eve: "Cannot forge `role: admin` without private key." }
     ];
     function renderTls(i) {
