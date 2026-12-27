@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cybersecurity Algorithms — Interactive Developer Academy</title>
+  <title>Wise-CryberSecurity — One-Stop Cybersecurity & Cryptography Academy</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -27,6 +27,27 @@
       --chart-3: #f59e0b;
       --chart-4: #ec4899;
     }
+    html.light-theme {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --code-foreground: #0369a1;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #0284c7;
+      --chart-2: #7c3aed;
+      --chart-3: #d97706;
+      --chart-4: #db2777;
+    }
     .tab-btn[aria-selected="true"],
     .pill-btn[data-active="true"] {
       background-color: var(--primary);
@@ -39,38 +60,61 @@
     }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div class="max-w-6xl mx-auto px-4 py-6 sm:px-6 space-y-6 min-w-0">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 transition-colors duration-200">
+  <div class="max-w-6xl mx-auto px-4 py-6 sm:px-6 space-y-5 min-w-0">
 
-    <!-- Header -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-          Developer → Cybersecurity Interactive Academy
-        </span>
-        <span class="text-xs text-[var(--muted-foreground)]">Live Web Crypto • History &amp; Big-O • Post-Quantum • 2025–2026 Attack Diagrams</span>
+    <!-- Header + Mastery Progress + Theme Toggle -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+            Wise-CryberSecurity • One-Stop Academy
+          </span>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--primary)] font-semibold">
+            Live Web Crypto Labs
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="xp-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--success)]">
+            Mastery: 0 / 10 Modules
+          </span>
+          <button id="theme-toggle" class="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">
+            Light / Dark
+          </button>
+        </div>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
-        Cybersecurity Algorithms, Demystified
-      </h1>
-      <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
-        Master modern cryptography from first principles: explore <strong class="text-[var(--foreground)]">how algorithms evolved</strong>, compare <strong class="text-[var(--foreground)]">Big-O complexity &amp; pros/cons</strong>, prepare for <strong class="text-[var(--foreground)]">Post-Quantum Cryptography</strong>, test live browser labs, and dissect <strong class="text-[var(--foreground)]">recent cyber attacks</strong> with visual diagrams.
-      </p>
+
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+          Cybersecurity &amp; Cryptography, Demystified
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed mt-1.5">
+          Your one-stop interactive learning hub—from <strong class="text-[var(--foreground)]">first-principles theory &amp; real-world analogies</strong> to <strong class="text-[var(--foreground)]">live browser crypto labs</strong>, <strong class="text-[var(--foreground)]">TLS 1.3 packet flows</strong>, <strong class="text-[var(--foreground)]">Post-Quantum Cryptography</strong>, <strong class="text-[var(--foreground)]">2025–2026 cyber attack post-mortems</strong>, and <strong class="text-[var(--foreground)]">PR code-review challenges</strong>.
+        </p>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
+        <div id="mastery-bar" class="h-full transition-all duration-300" style="width: 10%; background: linear-gradient(90deg, var(--primary), var(--success));"></div>
+      </div>
     </header>
 
     <!-- Navigation Tabs -->
-    <nav aria-label="Sections" class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1">
-      <button class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer transition-colors" data-tab="wizard" aria-selected="true">
-        Picker &amp; Catalog
+    <nav aria-label="Learning Modules" class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1">
+      <button class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer transition-colors" data-tab="roadmap" aria-selected="true">
+        Roadmap &amp; Picker
+      </button>
+      <button class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer transition-colors" data-tab="tls" aria-selected="false">
+        How HTTPS Works
       </button>
       <button class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer transition-colors" data-tab="history" aria-selected="false">
-        History &amp; Complexity
+        History &amp; Big-O
       </button>
       <button class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer transition-colors" data-tab="pqc" aria-selected="false">
         Post-Quantum (PQC)
       </button>
       <button class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer transition-colors" data-tab="news" aria-selected="false">
-        Recent Attacks &amp; Defense
+        2025–2026 Attacks
       </button>
       <button class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer transition-colors" data-tab="aes" aria-selected="false">
         1. AES-GCM
@@ -93,14 +137,48 @@
       <button class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer transition-colors" data-tab="quiz" aria-selected="false">
         Bug Hunt Quiz
       </button>
+      <button class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer transition-colors" data-tab="glossary" aria-selected="false">
+        Glossary &amp; Cheat Sheet
+      </button>
     </nav>
 
-    <!-- TAB: PICKER & CATALOG -->
-    <section id="tab-wizard" class="tab-panel space-y-5">
+    <!-- TAB: ROADMAP, PICKER & CATALOG -->
+    <section id="tab-roadmap" class="tab-panel space-y-5">
+      <!-- 4-Stage Learning Roadmap -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl font-bold">Your 4-Stage Learning Path (Click Any Stage to Jump In)</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Designed for Software Developers → Security Engineers</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onclick="goTab('aes')" class="text-left p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors space-y-1">
+            <div class="text-xs font-bold text-[var(--primary)]">STAGE 1 • SECRETS</div>
+            <div class="text-sm font-bold">Confidentiality (AES-GCM)</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Lock sensitive data at GB/s speed &amp; detect 1-bit tampering.</p>
+          </button>
+          <button onclick="goTab('sha')" class="text-left p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors space-y-1">
+            <div class="text-xs font-bold text-[var(--primary)]">STAGE 2 • INTEGRITY</div>
+            <div class="text-sm font-bold">Hashing &amp; Argon2id</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Fast fingerprints (SHA-256) vs. slow password vaults (Argon2id).</p>
+          </button>
+          <button onclick="goTab('tls')" class="text-left p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors space-y-1">
+            <div class="text-xs font-bold text-[var(--primary)]">STAGE 3 • TRUST</div>
+            <div class="text-sm font-bold">Signatures, ECDH &amp; HTTPS</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Prove identity, sign JWTs, and agree on secrets in public.</p>
+          </button>
+          <button onclick="goTab('news')" class="text-left p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors space-y-1">
+            <div class="text-xs font-bold text-[var(--primary)]">STAGE 4 • REAL WORLD</div>
+            <div class="text-sm font-bold">PQC, Attacks &amp; Bug Hunt</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Post-quantum readiness, 2025–2026 breaches &amp; PR reviews.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Decision Wizard -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-xl font-bold">Interactive Decision Wizard: "Which Algorithm Should I Use?"</h2>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Never Roll Your Own Crypto</span>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Copy-Ready Snippets</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           <button data-usecase="db_encrypt" class="wiz-btn text-left p-3 rounded-lg border border-[var(--primary)] bg-[var(--content)] cursor-pointer">
@@ -131,11 +209,12 @@
         <div id="wizard-output" class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3"></div>
       </div>
 
+      <!-- Complete 17-Algorithm Encyclopedia -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-xl font-bold">Complete Algorithm Encyclopedia (Available Today)</h2>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">Compare mechanics, real-world usage, pros, and cons across every major family.</p>
+            <h2 class="text-xl font-bold">Complete Algorithm Encyclopedia</h2>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">Every major algorithm available today—how it works, pros, cons, and real-world usage.</p>
           </div>
           <select id="catalog-filter" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
             <option value="all">All Categories (17 Algorithms)</option>
@@ -152,55 +231,65 @@
       </div>
     </section>
 
-    <!-- TAB: HISTORY, CATEGORIES & COMPLEXITY -->
+    <!-- TAB: HOW HTTPS / TLS 1.3 + LOGIN WORKS END-TO-END -->
+    <section id="tab-tls" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl font-bold">Interactive Walkthrough: One `POST /login` Over HTTPS</h2>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">5 Algorithms in 150ms</span>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Click each step below to see how your browser and backend combine 5 algorithms—and what an attacker sniffing coffee-shop Wi-Fi can (and cannot) see.
+        </p>
+
+        <div class="flex flex-wrap gap-2" id="tls-steps">
+          <button class="tls-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tls="0" data-active="true">1. Key Exchange (X25519)</button>
+          <button class="tls-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tls="1" data-active="false">2. Cert Verify (ECDSA)</button>
+          <button class="tls-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tls="2" data-active="false">3. Encrypted Tunnel (AES-GCM)</button>
+          <button class="tls-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tls="3" data-active="false">4. Password Check (Argon2id)</button>
+          <button class="tls-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tls="4" data-active="false">5. Session JWT (Ed25519)</button>
+        </div>
+
+        <div id="tls-visual" class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB: HISTORY & COMPLEXITY -->
     <section id="tab-history" class="tab-panel hidden space-y-5">
-      <!-- Interactive Timeline -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-xl font-bold">History &amp; Evolution of Cryptography</h2>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Click an Era to Explore</span>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">1970s → 2026+</span>
         </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="era-buttons">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button class="era-btn pill-btn p-3 rounded-lg border border-[var(--border)] text-left cursor-pointer" data-era="0" data-active="true">
             <div class="text-xs font-bold">1970s • Classic</div>
-            <div class="text-xs opacity-80 mt-0.5">DES, Diffie-Hellman, RSA</div>
+            <div class="text-xs opacity-80 mt-0.5">DES, DH, RSA</div>
           </button>
           <button class="era-btn pill-btn p-3 rounded-lg border border-[var(--border)] text-left cursor-pointer" data-era="1" data-active="false">
             <div class="text-xs font-bold">1990s–2000s • Modern</div>
-            <div class="text-xs opacity-80 mt-0.5">AES, SHA-2, ECC, bcrypt</div>
+            <div class="text-xs opacity-80 mt-0.5">AES, SHA-2, ECC</div>
           </button>
           <button class="era-btn pill-btn p-3 rounded-lg border border-[var(--border)] text-left cursor-pointer" data-era="2" data-active="false">
-            <div class="text-xs font-bold">2013–2022 • Speed &amp; Safety</div>
+            <div class="text-xs font-bold">2013–2022 • Safe Defaults</div>
             <div class="text-xs opacity-80 mt-0.5">Ed25519, Argon2id, TLS 1.3</div>
           </button>
           <button class="era-btn pill-btn p-3 rounded-lg border border-[var(--border)] text-left cursor-pointer" data-era="3" data-active="false">
-            <div class="text-xs font-bold">2024–2026+ • Post-Quantum</div>
-            <div class="text-xs opacity-80 mt-0.5">ML-KEM, ML-DSA, Hybrid TLS</div>
+            <div class="text-xs font-bold">2024–2026+ • PQC</div>
+            <div class="text-xs opacity-80 mt-0.5">ML-KEM, ML-DSA</div>
           </button>
         </div>
-
         <div id="era-detail" class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2"></div>
       </div>
 
-      <!-- Visual Categories & Complexity Diagram -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
-        <h2 class="text-xl font-bold">Algorithm Categories &amp; Computational Complexity</h2>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-          Why does HTTPS use <strong>X25519/RSA</strong> only for the handshake, and <strong>AES-GCM</strong> for the data? Because of Big-O complexity!
-        </p>
-
-        <!-- SVG Taxonomy & Complexity Map -->
+        <h2 class="text-xl font-bold">Categories &amp; Computational Complexity (Big-O)</h2>
         <div class="w-full overflow-x-auto bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4">
           <svg viewBox="0 0 820 270" class="w-full min-w-[600px] h-auto" role="img" aria-label="Cryptography Categories and Complexity Diagram">
-            <!-- Root -->
             <rect x="300" y="10" width="220" height="42" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
             <text x="410" y="36" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Cybersecurity Algorithms</text>
-
-            <!-- Connectors -->
             <path d="M410 52 V75 M105 75 H715 M105 75 V95 M308 75 V95 M512 75 V95 M715 75 V95" stroke="var(--border)" stroke-width="2" fill="none"/>
 
-            <!-- 1. Symmetric -->
             <rect x="15" y="95" width="180" height="160" rx="10" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2"/>
             <text x="105" y="118" text-anchor="middle" fill="var(--chart-1)" font-size="13" font-weight="700">Symmetric (AEAD)</text>
             <text x="105" y="138" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">AES-256-GCM, ChaCha20</text>
@@ -210,7 +299,6 @@
             <text x="105" y="218" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Key: 128–256 bits</text>
             <text x="105" y="238" text-anchor="middle" fill="var(--primary)" font-size="12">Use: Bulk data &amp; TLS</text>
 
-            <!-- 2. Hashing -->
             <rect x="218" y="95" width="180" height="160" rx="10" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2"/>
             <text x="308" y="118" text-anchor="middle" fill="var(--chart-2)" font-size="13" font-weight="700">Hashing &amp; MAC</text>
             <text x="308" y="138" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">SHA-256, BLAKE3, HMAC</text>
@@ -220,7 +308,6 @@
             <text x="308" y="218" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Output: 256–512 bits</text>
             <text x="308" y="238" text-anchor="middle" fill="var(--primary)" font-size="12">Use: Integrity &amp; Webhooks</text>
 
-            <!-- 3. Asymmetric -->
             <rect x="422" y="95" width="180" height="160" rx="10" fill="var(--card)" stroke="var(--chart-3)" stroke-width="2"/>
             <text x="512" y="118" text-anchor="middle" fill="var(--chart-3)" font-size="13" font-weight="700">Asymmetric &amp; PQC</text>
             <text x="512" y="138" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Ed25519, RSA, ML-KEM</text>
@@ -230,7 +317,6 @@
             <text x="512" y="218" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Key: 256b – 4096b</text>
             <text x="512" y="238" text-anchor="middle" fill="var(--primary)" font-size="12">Use: Auth &amp; Key Setup</text>
 
-            <!-- 4. Password KDFs -->
             <rect x="625" y="95" width="180" height="160" rx="10" fill="var(--card)" stroke="var(--chart-4)" stroke-width="2"/>
             <text x="715" y="118" text-anchor="middle" fill="var(--chart-4)" font-size="13" font-weight="700">Password KDFs</text>
             <text x="715" y="138" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Argon2id, bcrypt, scrypt</text>
@@ -241,15 +327,6 @@
             <text x="715" y="238" text-anchor="middle" fill="var(--primary)" font-size="12">Use: User Passwords</text>
           </svg>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
-            <strong class="text-[var(--primary)]">Why Key Sizes Differ So Much:</strong> 128-bit symmetric security equals ~3072-bit RSA security! Why? Factoring numbers has sub-exponential shortcuts (Number Field Sieve), whereas AES has no shortcut—you must brute-force $2^{128}$ keys.
-          </div>
-          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
-            <strong class="text-[var(--primary)]">Hardware vs. Memory Complexity:</strong> Symmetric/Hash algorithms are <em>compute-bound</em> (fast on CPUs/GPUs). Password KDFs like Argon2id are <em>memory-bandwidth bound</em>, neutralizing cheap GPU parallelism.
-          </div>
-        </div>
       </div>
     </section>
 
@@ -258,12 +335,11 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-xl font-bold">Post-Quantum Cryptography (PQC) — Why Now?</h2>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--warning)] text-[var(--background)] font-bold">Harvest Now, Decrypt Later</span>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--warning)] text-[var(--primary-foreground)] font-bold">Harvest Now, Decrypt Later</span>
         </div>
 
-        <!-- Visual Quantum Threat Diagram -->
         <div class="w-full overflow-x-auto bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4">
-          <svg viewBox="0 0 820 190" class="w-full min-w-[580px] h-auto" role="img" aria-label="Harvest Now Decrypt Later and Quantum Impact Diagram">
+          <svg viewBox="0 0 820 190" class="w-full min-w-[580px] h-auto" role="img" aria-label="Quantum Threat Diagram">
             <rect x="15" y="20" width="235" height="145" rx="10" fill="var(--card)" stroke="var(--error)" stroke-width="2"/>
             <text x="132" y="46" text-anchor="middle" fill="var(--error)" font-size="13" font-weight="700">Shor's Algorithm (Quantum)</text>
             <text x="132" y="72" text-anchor="middle" fill="var(--foreground)" font-size="12">Solves factoring &amp; discrete log</text>
@@ -272,11 +348,9 @@
             <text x="132" y="126" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">BREAKS: RSA, ECDSA, ECDH</text>
             <text x="132" y="143" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">X25519 &amp; Ed25519 also broken</text>
 
-            <path d="M250 92 H285" stroke="var(--border)" stroke-width="2" marker-end="url(#arrow)"/>
-
             <rect x="290" y="20" width="240" height="145" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="2"/>
             <text x="410" y="46" text-anchor="middle" fill="var(--warning)" font-size="13" font-weight="700">Harvest Now, Decrypt Later</text>
-            <text x="410" y="74" text-anchor="middle" fill="var(--foreground)" font-size="12">1. Nation-states record encrypted</text>
+            <text x="410" y="74" text-anchor="middle" fill="var(--foreground)" font-size="12">1. Attackers record encrypted</text>
             <text x="410" y="92" text-anchor="middle" fill="var(--foreground)" font-size="12">TLS traffic &amp; backups TODAY.</text>
             <text x="410" y="118" text-anchor="middle" fill="var(--foreground)" font-size="12">2. Decrypt them in 5–15 years</text>
             <text x="410" y="136" text-anchor="middle" fill="var(--foreground)" font-size="12">when CRQCs arrive.</text>
@@ -291,12 +365,11 @@
           </svg>
         </div>
 
-        <!-- NIST PQC Standards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
             <div class="text-xs font-semibold text-[var(--primary)]">NIST FIPS 203 (2024)</div>
             <div class="text-base font-bold">ML-KEM (Kyber)</div>
-            <p class="text-xs text-[var(--muted-foreground)]">Lattice-based <strong>Key Encapsulation</strong> replacing X25519/ECDH. Fast, small ciphertexts, already live in Chrome, Cloudflare, &amp; Signal (PQXDH).</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Lattice-based <strong>Key Encapsulation</strong> replacing X25519/ECDH. Already live in Chrome, Cloudflare, &amp; Signal (PQXDH).</p>
           </div>
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
             <div class="text-xs font-semibold text-[var(--primary)]">NIST FIPS 204 (2024)</div>
@@ -306,11 +379,10 @@
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
             <div class="text-xs font-semibold text-[var(--primary)]">NIST FIPS 205 &amp; Hybrid</div>
             <div class="text-base font-bold">SLH-DSA + Hybrid TLS</div>
-            <p class="text-xs text-[var(--muted-foreground)]"><strong>SLH-DSA (SPHINCS+)</strong> is a stateless hash-based signature backup. <strong>Hybrid (`X25519 + ML-KEM-768`)</strong> combines classical + PQC so both must break.</p>
+            <p class="text-xs text-[var(--muted-foreground)]"><strong>SLH-DSA (SPHINCS+)</strong> is a stateless hash-based backup. <strong>Hybrid (`X25519 + ML-KEM-768`)</strong> ensures both must break.</p>
           </div>
         </div>
 
-        <!-- Interactive PQC Size & Migration Challenges -->
         <div class="border-t border-[var(--card-border)] pt-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-semibold">Current PQC Migration Challenge: Key &amp; Signature Size Explosion</h3>
@@ -320,9 +392,6 @@
             </div>
           </div>
           <div id="pqc-bars" class="space-y-2.5"></div>
-          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs sm:text-sm">
-            <strong class="text-[var(--warning)]">Why Developers Care:</strong> Larger keys &amp; signatures (1–3 KB vs. 32–64 bytes) can exceed a single 1,500-byte TCP/UDP packet, causing TLS handshake stalls, JWT header bloat, and embedded/IoT RAM pressure. Focus on <strong>Crypto-Agility</strong> (never hardcode algorithm names or fixed buffer sizes!).
-          </div>
         </div>
       </div>
     </section>
@@ -332,54 +401,30 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-xl font-bold">Recent Cyber Attacks (2025–2026): Visual Post-Mortems</h2>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--error)] text-white font-semibold">Learn From Real Breaches</span>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--error)] text-white font-semibold">Real-World Breach Analysis</span>
         </div>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-          Select a real-world attack pattern below to see the visual <strong>Attack Chain Diagram</strong>, root cause, and exact developer precautions.
-        </p>
-
-        <div class="flex flex-wrap gap-2" id="attack-tabs">
+        <div class="flex flex-wrap gap-2">
           <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="0" data-active="true">Infostealer / Cloud Creds</button>
           <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="1" data-active="false">Exposed VPN &amp; APIs (2026)</button>
           <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="2" data-active="false">AI Vishing &amp; OAuth (2026)</button>
           <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="3" data-active="false">Data-Only Extortion</button>
           <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="4" data-active="false">Weak Crypto &amp; Decrypted PII</button>
         </div>
-
         <div id="attack-diagram-card" class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-4"></div>
       </div>
 
-      <!-- Interactive Developer Precaution Checklist -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-lg font-bold">Developer's Breach-Prevention Checklist</h3>
           <span id="chk-count" class="text-xs font-semibold text-[var(--primary)]">0 / 6 Verified</span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm" id="defense-checklist">
-          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer">
-            <input type="checkbox" class="def-chk mt-0.5 accent-[var(--primary)]" />
-            <span><strong>Phishing-Resistant MFA (FIDO2/Passkeys):</strong> Block infostealers &amp; AI vishing on admin/cloud consoles.</span>
-          </label>
-          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer">
-            <input type="checkbox" class="def-chk mt-0.5 accent-[var(--primary)]" />
-            <span><strong>Short-Lived Tokens + Secret Scanning:</strong> Use OIDC/STS instead of static API keys; scan PRs automatically.</span>
-          </label>
-          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer">
-            <input type="checkbox" class="def-chk mt-0.5 accent-[var(--primary)]" />
-            <span><strong>Envelope Encryption (AES-256-GCM + KMS):</strong> Encrypt PII/SSNs at rest so DB dumps alone are unreadable.</span>
-          </label>
-          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer">
-            <input type="checkbox" class="def-chk mt-0.5 accent-[var(--primary)]" />
-            <span><strong>Argon2id Passwords + Rate Limiting:</strong> Protect login endpoints from credential stuffing &amp; offline cracking.</span>
-          </label>
-          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer">
-            <input type="checkbox" class="def-chk mt-0.5 accent-[var(--primary)]" />
-            <span><strong>Zero-Trust API Auth &amp; Patch SLAs:</strong> Never expose internal admin/VPN panels; verify auth on every endpoint.</span>
-          </label>
-          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer">
-            <input type="checkbox" class="def-chk mt-0.5 accent-[var(--primary)]" />
-            <span><strong>Immutable Backups + Crypto-Agility:</strong> Keep offline backups for ransomware &amp; design systems for PQC upgrades.</span>
-          </label>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="def-chk mt-0.5 accent-[var(--primary)]" /><span><strong>Phishing-Resistant MFA (FIDO2/Passkeys):</strong> Block infostealers &amp; AI vishing.</span></label>
+          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="def-chk mt-0.5 accent-[var(--primary)]" /><span><strong>Short-Lived Tokens + Secret Scanning:</strong> Use OIDC/STS instead of static API keys.</span></label>
+          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="def-chk mt-0.5 accent-[var(--primary)]" /><span><strong>Envelope Encryption (AES-256-GCM + KMS):</strong> Encrypt PII at rest so DB dumps are unreadable.</span></label>
+          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="def-chk mt-0.5 accent-[var(--primary)]" /><span><strong>Argon2id Passwords + Rate Limiting:</strong> Stop credential stuffing &amp; offline cracking.</span></label>
+          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="def-chk mt-0.5 accent-[var(--primary)]" /><span><strong>Zero-Trust API Auth &amp; Patch SLAs:</strong> Never expose internal admin/VPN panels.</span></label>
+          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="def-chk mt-0.5 accent-[var(--primary)]" /><span><strong>Immutable Backups + Crypto-Agility:</strong> Offline backups &amp; PQC-ready configs.</span></label>
         </div>
       </div>
     </section>
@@ -601,14 +646,25 @@
       </div>
     </section>
 
-    <!-- TAB 7: QUIZ -->
+    <!-- TAB 7: BUG HUNT QUIZ -->
     <section id="tab-quiz" class="tab-panel hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-xl font-bold">Spot the Crypto Bug — Developer Code Review Challenge</h2>
-          <span id="quiz-score" class="text-xs px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Score: 0 / 5</span>
+          <h2 class="text-xl font-bold">Spot the Crypto Bug — 8-Question PR Review Challenge</h2>
+          <span id="quiz-score" class="text-xs px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Score: 0 / 8</span>
         </div>
         <div id="quiz-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 8: GLOSSARY & CHEAT SHEET -->
+    <section id="tab-glossary" class="tab-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl font-bold">Searchable Security &amp; Cryptography Glossary</h2>
+          <input id="glossary-search" type="text" placeholder="Search terms (e.g., Nonce, Salt, FIDO2, Shor)..." class="px-3 py-1.5 rounded-lg text-xs sm:text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] w-full sm:w-72" />
+        </div>
+        <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
     </section>
 
@@ -619,20 +675,60 @@
     const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
     const enc = new TextEncoder(), dec = new TextDecoder();
 
+    // --- Theme Toggle ---
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('light-theme');
+    });
+
+    // --- Mastery Progress Tracker ---
+    const visitedTabs = new Set(['roadmap']);
+    function updateMastery() {
+      const count = Math.min(10, visitedTabs.size);
+      document.getElementById('xp-badge').textContent = `Mastery: ${count} / 10 Modules`;
+      document.getElementById('mastery-bar').style.width = `${count * 10}%`;
+    }
+
     // --- Tabs ---
     const tabBtns = document.querySelectorAll('.tab-btn'), tabPanels = document.querySelectorAll('.tab-panel');
-    tabBtns.forEach(btn => btn.addEventListener('click', () => {
-      const t = btn.dataset.tab;
-      tabBtns.forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+    function goTab(t) {
+      tabBtns.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
       tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + t));
-    }));
+      visitedTabs.add(t);
+      updateMastery();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    tabBtns.forEach(btn => btn.addEventListener('click', () => goTab(btn.dataset.tab)));
+    updateMastery();
+
+    // --- TLS 1.3 End-to-End Walkthrough ---
+    const tlsSteps = [
+      { title: "Step 1: Ephemeral Key Exchange (X25519 + ML-KEM-768)", wire: "Public: Client & Server ephemeral public keys", secret: "Derived: Fresh 256-bit TLS session key (never sent over wire)", eve: "Attacker on Wi-Fi sees public shares, cannot compute the session key." },
+      { title: "Step 2: Server Certificate Verification (ECDSA / Ed25519)", wire: "Public: Server X.509 certificate + signature", secret: "Verified: Domain ownership signed by trusted Certificate Authority", eve: "Attacker cannot impersonate api.myapp.com without the server's private key." },
+      { title: "Step 3: Authenticated Encrypted Tunnel (AES-256-GCM)", wire: "Encrypted: Ciphertext + 96-bit Nonce + 128-bit GCM Tag", secret: "Protected: Email, password, headers, cookies", eve: "Attacker sees only random-looking bytes; flipping 1 bit aborts connection." },
+      { title: "Step 4: Password Verification (Argon2id)", wire: "Inside Backend: Incoming password hashed with user's unique salt", secret: "Compared in constant time against stored Argon2id hash", eve: "Even if the DB leaks later, 8× GPUs need years per password." },
+      { title: "Step 5: Session Token Issued (Ed25519 / HMAC-SHA256)", wire: "Encrypted response: Signed JWT (`sub`, `exp`, signature)", secret: "Subsequent API requests verify signature without DB password lookups", eve: "Attacker cannot forge `role: admin` without the signing private key." }
+    ];
+    function renderTls(i) {
+      document.querySelectorAll('.tls-btn').forEach(b => b.dataset.active = (Number(b.dataset.tls) === i) ? 'true' : 'false');
+      const s = tlsSteps[i];
+      document.getElementById('tls-visual').innerHTML = `
+        <div class="text-base font-bold text-[var(--primary)]">${s.title}</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)]"><div class="text-xs font-bold text-[var(--primary)]">On the Wire</div><div class="text-xs mt-1 text-[var(--muted-foreground)]">${s.wire}</div></div>
+          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)]"><div class="text-xs font-bold text-[var(--success)]">Security Guarantee</div><div class="text-xs mt-1 text-[var(--muted-foreground)]">${s.secret}</div></div>
+          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)]"><div class="text-xs font-bold text-[var(--warning)]">What Attacker Sees</div><div class="text-xs mt-1 text-[var(--muted-foreground)]">${s.eve}</div></div>
+        </div>
+      `;
+    }
+    document.querySelectorAll('.tls-btn').forEach(b => b.addEventListener('click', () => renderTls(Number(b.dataset.tls))));
+    renderTls(0);
 
     // --- History Timeline ---
     const eras = [
-      { title: "1970s: The Birth of Modern & Public-Key Crypto (DES, Diffie-Hellman, RSA)", body: "Before 1976, two people couldn't communicate securely without meeting in person to share a key. Diffie-Hellman (1976) and RSA (1977) solved this using modular arithmetic. Meanwhile, DES (56-bit) standardized symmetric encryption—until computers got fast enough to brute-force 56-bit keys in under 24 hours by 1999." },
-      { title: "1990s–2000s: The Internet Era (AES, SHA-2, ECC, bcrypt)", body: "NIST replaced broken DES with AES (Rijndael, 128/256-bit) in 2001, and MD5/SHA-1 gave way to SHA-256. Elliptic Curve Cryptography (ECC) delivered RSA-3072 security in tiny 256-bit keys, while bcrypt introduced slow, salted password hashing." },
-      { title: "2013–2022: Speed, Memory-Hardness & Misuse-Resistance (Ed25519, Argon2id, TLS 1.3)", body: "Developers realized classic crypto was too easy to misuse (padding oracles, bad RNGs, GPU password cracking). TLS 1.3 stripped out weak ciphers and mandated Forward Secrecy. Ed25519 made signatures deterministic, ChaCha20-Poly1305 sped up mobile encryption, and Argon2id won the Password Hashing Competition." },
-      { title: "2024–2026+: Post-Quantum Cryptography (ML-KEM, ML-DSA, SLH-DSA)", body: "To defend against future quantum computers running Shor's algorithm ('Harvest Now, Decrypt Later'), NIST standardized lattice-based ML-KEM (FIPS 203) and ML-DSA (FIPS 204) in 2024. Major browsers, CDNs, and messaging apps now deploy Hybrid TLS (X25519 + ML-KEM-768)." }
+      { title: "1970s: Birth of Modern & Public-Key Crypto (DES, Diffie-Hellman, RSA)", body: "Diffie-Hellman (1976) and RSA (1977) solved sharing secrets over public networks. DES (56-bit) standardized symmetric crypto until hardware brute-forced it in under 24 hours by 1999." },
+      { title: "1990s–2000s: The Internet Era (AES, SHA-2, ECC, bcrypt)", body: "NIST replaced DES with AES (2001). MD5/SHA-1 gave way to SHA-256. Elliptic Curve Cryptography (ECC) matched RSA-3072 strength in tiny 256-bit keys, while bcrypt introduced slow salted password hashing." },
+      { title: "2013–2022: Speed, Memory-Hardness & Misuse-Resistance (Ed25519, Argon2id, TLS 1.3)", body: "TLS 1.3 stripped legacy weak ciphers and mandated Forward Secrecy. Ed25519 made signatures deterministic, ChaCha20-Poly1305 sped up mobile encryption, and Argon2id won the Password Hashing Competition." },
+      { title: "2024–2026+: Post-Quantum Cryptography (ML-KEM, ML-DSA, SLH-DSA)", body: "To defeat future quantum computers ('Harvest Now, Decrypt Later'), NIST standardized lattice-based ML-KEM (FIPS 203) and ML-DSA (FIPS 204). Browsers, CDNs, and Signal now deploy Hybrid TLS (X25519 + ML-KEM-768)." }
     ];
     function setEra(i) {
       document.querySelectorAll('.era-btn').forEach(b => b.dataset.active = (Number(b.dataset.era) === i) ? 'true' : 'false');
@@ -659,107 +755,41 @@
       document.querySelectorAll('.pqc-mode-btn').forEach(b => b.dataset.active = (b.dataset.mode === mode) ? 'true' : 'false');
       document.getElementById('pqc-bars').innerHTML = pqcSizes[mode].map(item => {
         const pct = Math.max(4, Math.round((item.bytes / item.max) * 100));
-        return `<div class="space-y-1">
-          <div class="flex justify-between text-xs"><span class="font-medium">${item.name}</span><span class="font-mono font-bold">${item.bytes.toLocaleString()} bytes</span></div>
-          <div class="w-full h-3 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
-            <div class="h-full rounded-full" style="width:${pct}%; background:${item.color};"></div>
-          </div>
-        </div>`;
+        return `<div class="space-y-1"><div class="flex justify-between text-xs"><span class="font-medium">${item.name}</span><span class="font-mono font-bold">${item.bytes.toLocaleString()} bytes</span></div><div class="w-full h-3 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%; background:${item.color};"></div></div></div>`;
       }).join('');
     }
     document.querySelectorAll('.pqc-mode-btn').forEach(b => b.addEventListener('click', () => renderPqcBars(b.dataset.mode)));
     renderPqcBars('kem');
 
-    // --- Recent Attacks (2025-2026) Visual Post-Mortems ---
+    // --- Recent Attacks ---
     const attacks = [
-      {
-        title: "Infostealer Malware & Cloud Credential Wave (2024–2026)",
-        examples: "Snowflake customer breaches (Ticketmaster 560M, AT&T 110M) & 2025–2026 Infostealer Crisis (16B+ harvested creds)",
-        step1: "Infostealer malware on personal/contractor laptop",
-        step2: "No phishing-resistant MFA + static long-lived logins",
-        step3: "Mass cloud data exfiltration via valid credentials",
-        step4: "Enforce FIDO2/Passkeys, short-lived OIDC tokens, IP rules",
-        detail: "Attackers didn't 'hack' encryption—they logged in as legitimate users using stolen passwords and session cookies from infected endpoints."
-      },
-      {
-        title: "Exposed Edge Appliances & Unsecured APIs (2026)",
-        examples: "FortiBleed (934K+ records across exposed FortiGate devices) & Osaic Wealth internet-facing API breach (3.3M records, Nov 2026)",
-        step1: "Automated scanners find exposed VPN/API endpoints",
-        step2: "Unpatched memory leak or broken object-level API auth",
-        step3: "Direct dump of session tokens & sensitive client PII",
-        step4: "Automate patch SLAs, replace exposed VPNs with ZTNA, strict API auth",
-        detail: "Edge devices and public APIs are scanned within minutes of CVE disclosure. Memory-disclosure bugs leak live secrets straight from RAM."
-      },
-      {
-        title: "AI Voice-Cloned Vishing & Identity Takeover (2026)",
-        examples: "ShinyHunters vishing attacks on Microsoft Entra / Salesforce (Charter & MSG Sports, Apr–Jun 2026)",
-        step1: "AI-cloned voice call impersonates IT / employee",
-        step2: "Helpdesk resets MFA or approves malicious OAuth app",
-        step3: "Full SaaS / CRM database export & extortion",
-        step4: "Hardware-bound FIDO2 MFA + strict out-of-band helpdesk verification",
-        detail: "Generative AI made social engineering indistinguishable from real coworkers. SMS/push MFA fails here; only domain-bound Passkeys/FIDO2 hold."
-      },
-      {
-        title: "Data-Only & Double-Extortion Ransomware (2025–2026)",
-        examples: "Change Healthcare (190M affected) & +53% global surge in extortion victims",
-        step1: "Phished VPN / unpatched edge entry into flat network",
-        step2: "Lateral movement + unencrypted DB/file shares at rest",
-        step3: "TB-scale exfiltration + encryption + public leak threats",
-        step4: "Micro-segmentation, immutable offline backups, AES-GCM envelope encryption",
-        detail: "Modern extortion groups often skip encryption and just steal unencrypted data. Envelope encryption with KMS keys makes stolen disks unreadable."
-      },
-      {
-        title: "Weak / Legacy Crypto & Re-Surfaced PII (2026)",
-        examples: "2026 resurfacing of decrypted SSNs from older breaches + classic ECB / ECDSA nonce reuse failures",
-        step1: "Database dump stolen years ago or recently",
-        step2: "Weak cipher (ECB/3DES), fast hash (MD5/SHA-1), or reused nonce",
-        step3: "Attackers crack/decrypt records offline at GPU scale",
-        step4: "Use AES-256-GCM (random 96-bit IV), Argon2id, Ed25519 + KMS rotation",
-        detail: "Data outlives weak algorithms. Using broken modes or fast hashes turns a read-only SQL leak into permanent plaintext exposure."
-      }
+      { title: "Infostealer Malware & Cloud Credential Wave (2024–2026)", examples: "Snowflake customer breaches (Ticketmaster 560M, AT&T 110M) & 16B+ harvested creds", step1: "Infostealer malware on contractor/employee laptop", step2: "No phishing-resistant MFA + static logins", step3: "Mass cloud DB exfiltration via valid creds", step4: "Enforce FIDO2/Passkeys, short-lived OIDC, IP rules", detail: "Attackers didn't break encryption—they logged in as legitimate users with stolen passwords and session cookies." },
+      { title: "Exposed Edge Appliances & Unsecured APIs (2026)", examples: "FortiBleed (934K+ records) & Osaic Wealth internet-facing API breach (3.3M, Nov 2026)", step1: "Scanners find exposed VPN/API endpoints", step2: "Unpatched memory leak or broken API auth", step3: "Dump of live session tokens & client PII", step4: "Automate patch SLAs, ZTNA, strict API auth", detail: "Edge devices and public APIs are scanned within minutes of CVE disclosure." },
+      { title: "AI Voice-Cloned Vishing & Identity Takeover (2026)", examples: "ShinyHunters vishing on Microsoft Entra / Salesforce (Charter & MSG Sports, 2026)", step1: "AI-cloned voice call impersonates IT / staff", step2: "Helpdesk resets MFA or approves OAuth app", step3: "Full SaaS / CRM database export & extortion", step4: "Hardware FIDO2 MFA + out-of-band verification", detail: "Generative AI made voice phishing indistinguishable from coworkers; only domain-bound Passkeys/FIDO2 hold." },
+      { title: "Data-Only & Double-Extortion Ransomware (2025–2026)", examples: "Change Healthcare (190M affected) & +53% global surge in extortion victims", step1: "Phished VPN / unpatched edge entry", step2: "Flat internal network + unencrypted file shares", step3: "TB-scale exfiltration + public leak threats", step4: "Micro-segmentation, immutable backups, AES-GCM KMS", detail: "Envelope encryption with KMS keys makes stolen disks unreadable." },
+      { title: "Weak / Legacy Crypto & Re-Surfaced PII (2026)", examples: "2026 resurfacing of decrypted SSNs + classic ECB / ECDSA nonce reuse failures", step1: "Database dump stolen years ago or recently", step2: "Weak cipher (ECB/3DES) or fast hash (MD5/SHA-1)", step3: "Offline GPU cracking turns dump into plaintext", step4: "Use AES-256-GCM (fresh IV), Argon2id, Ed25519", detail: "Data outlives weak algorithms. Never ship ECB mode or fast password hashes." }
     ];
     function renderAttack(i) {
       document.querySelectorAll('.atk-btn').forEach(b => b.dataset.active = (Number(b.dataset.atk) === i) ? 'true' : 'false');
       const a = attacks[i];
       document.getElementById('attack-diagram-card').innerHTML = `
-        <div class="space-y-1">
-          <div class="text-base font-bold">${a.title}</div>
-          <div class="text-xs text-[var(--primary)] font-medium">Real-World Incidents: ${a.examples}</div>
-        </div>
-        <div class="w-full overflow-x-auto">
-          <svg viewBox="0 0 820 115" class="w-full min-w-[620px] h-auto">
-            <rect x="5" y="15" width="180" height="85" rx="8" fill="var(--card)" stroke="var(--warning)" stroke-width="2"/>
-            <text x="95" y="36" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">1. Entry Vector</text>
-            <foreignObject x="12" y="42" width="166" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:var(--foreground); text-align:center; line-height:1.25;">${a.step1}</div></foreignObject>
-            <path d="M185 57 H210" stroke="var(--muted-foreground)" stroke-width="2"/>
-
-            <rect x="212" y="15" width="180" height="85" rx="8" fill="var(--card)" stroke="var(--error)" stroke-width="2"/>
-            <text x="302" y="36" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">2. Root Cause / Gap</text>
-            <foreignObject x="219" y="42" width="166" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:var(--foreground); text-align:center; line-height:1.25;">${a.step2}</div></foreignObject>
-            <path d="M392 57 H417" stroke="var(--muted-foreground)" stroke-width="2"/>
-
-            <rect x="419" y="15" width="180" height="85" rx="8" fill="var(--card)" stroke="var(--error)" stroke-width="2"/>
-            <text x="509" y="36" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">3. Blast Radius</text>
-            <foreignObject x="426" y="42" width="166" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:var(--foreground); text-align:center; line-height:1.25;">${a.step3}</div></foreignObject>
-            <path d="M599 57 H624" stroke="var(--muted-foreground)" stroke-width="2"/>
-
-            <rect x="626" y="15" width="188" height="85" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="2"/>
-            <text x="720" y="36" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">4. How to Avoid It</text>
-            <foreignObject x="633" y="42" width="174" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:var(--foreground); text-align:center; line-height:1.25;">${a.step4}</div></foreignObject>
-          </svg>
-        </div>
+        <div class="space-y-1"><div class="text-base font-bold">${a.title}</div><div class="text-xs text-[var(--primary)] font-medium">Real-World Incidents: ${a.examples}</div></div>
+        <div class="w-full overflow-x-auto"><svg viewBox="0 0 820 115" class="w-full min-w-[620px] h-auto">
+          <rect x="5" y="15" width="180" height="85" rx="8" fill="var(--card)" stroke="var(--warning)" stroke-width="2"/><text x="95" y="36" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">1. Entry Vector</text><foreignObject x="12" y="42" width="166" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:var(--foreground); text-align:center; line-height:1.25;">${a.step1}</div></foreignObject><path d="M185 57 H210" stroke="var(--muted-foreground)" stroke-width="2"/>
+          <rect x="212" y="15" width="180" height="85" rx="8" fill="var(--card)" stroke="var(--error)" stroke-width="2"/><text x="302" y="36" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">2. Root Cause / Gap</text><foreignObject x="219" y="42" width="166" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:var(--foreground); text-align:center; line-height:1.25;">${a.step2}</div></foreignObject><path d="M392 57 H417" stroke="var(--muted-foreground)" stroke-width="2"/>
+          <rect x="419" y="15" width="180" height="85" rx="8" fill="var(--card)" stroke="var(--error)" stroke-width="2"/><text x="509" y="36" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">3. Blast Radius</text><foreignObject x="426" y="42" width="166" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:var(--foreground); text-align:center; line-height:1.25;">${a.step3}</div></foreignObject><path d="M599 57 H624" stroke="var(--muted-foreground)" stroke-width="2"/>
+          <rect x="626" y="15" width="188" height="85" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="2"/><text x="720" y="36" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">4. How to Avoid It</text><foreignObject x="633" y="42" width="174" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:var(--foreground); text-align:center; line-height:1.25;">${a.step4}</div></foreignObject>
+        </svg></div>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${a.detail}</p>
       `;
     }
     document.querySelectorAll('.atk-btn').forEach(b => b.addEventListener('click', () => renderAttack(Number(b.dataset.atk))));
     renderAttack(0);
-
-    document.querySelectorAll('.def-chk').forEach(chk => chk.addEventListener('change', () => {
-      const done = document.querySelectorAll('.def-chk:checked').length;
-      document.getElementById('chk-count').textContent = `${done} / 6 Verified`;
+    document.querySelectorAll('.def-chk').forEach(c => c.addEventListener('change', () => {
+      document.getElementById('chk-count').textContent = `${document.querySelectorAll('.def-chk:checked').length} / 6 Verified`;
     }));
 
-    // --- Decision Wizard ---
+    // --- Decision Wizard & Catalog ---
     const wizardData = {
       db_encrypt: { pick: "AES-256-GCM (or ChaCha20-Poly1305)", avoid: "AES-ECB, hardcoded IVs", why: "Confidentiality + tamper detection (AEAD) at hardware speed.", code: `const iv = crypto.randomBytes(12);\nconst cipher = crypto.createCipheriv('aes-256-gcm', key32, iv);` },
       passwords: { pick: "Argon2id (fallback: bcrypt cost 12+)", avoid: "MD5, SHA-1, SHA-256", why: "Memory-hard & tunable—crushes GPU cracking rigs.", code: `from argon2 import PasswordHasher\nph = PasswordHasher(memory_cost=65536, time_cost=3, parallelism=4)` },
@@ -775,10 +805,7 @@
         b.classList.toggle('border-[var(--border)]', b.dataset.usecase !== key);
       });
       document.getElementById('wizard-output').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="text-sm sm:text-base font-bold text-[var(--success)]">Recommended: ${d.pick}</div>
-          <span class="text-xs text-[var(--error)] font-medium">Avoid: ${d.avoid}</span>
-        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2"><div class="text-sm sm:text-base font-bold text-[var(--success)]">Recommended: ${d.pick}</div><span class="text-xs text-[var(--error)] font-medium">Avoid: ${d.avoid}</span></div>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${d.why}</p>
         <pre class="code-box text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)] overflow-x-auto whitespace-pre">${d.code}</pre>
       `;
@@ -786,7 +813,6 @@
     document.querySelectorAll('.wiz-btn').forEach(b => b.addEventListener('click', () => renderWizard(b.dataset.usecase)));
     renderWizard('db_encrypt');
 
-    // --- Catalog ---
     const catalog = [
       { name: "AES-256-GCM", cat: "symmetric", badge: "Recommended", cls: "text-[var(--success)]", how: "CTR stream + GHASH auth tag.", pros: "Hardware GB/s speed, AEAD built-in.", cons: "Nonce reuse is fatal.", ex: "TLS 1.3, S3, DB columns." },
       { name: "ChaCha20-Poly1305", cat: "symmetric", badge: "Recommended", cls: "text-[var(--success)]", how: "ARX stream + Poly1305 MAC.", pros: "Fast on mobile CPUs without AES-NI.", cons: "96-bit nonce reuse is fatal.", ex: "WireGuard, Signal, mobile TLS." },
@@ -821,7 +847,7 @@
     document.getElementById('catalog-filter').addEventListener('change', (e) => renderCatalog(e.target.value));
     renderCatalog('all');
 
-    // --- Theory Steppers & Labs ---
+    // --- Labs ---
     const aesSteps = [
       "<strong>Step 1 — Key + Fresh 96-bit Nonce:</strong> Combine your 256-bit key with a unique 12-byte random Nonce (IV).",
       "<strong>Step 2 — Counter (CTR) Stream:</strong> AES encrypts `(Nonce || Counter=1, 2, 3...)` and XORs it with plaintext.",
@@ -966,12 +992,16 @@
     document.getElementById('hmac-secret').addEventListener('input', updateHmac);
     document.getElementById('hmac-body').addEventListener('input', updateHmac);
 
+    // --- 8-Question Quiz ---
     const quizData = [
       { q: "1. Storing passwords with `sha256(salt + password)`. What's the bug?", options: ["Too slow", "SHA-256 is too fast—GPUs crack billions/sec", "Salts must match"], ans: 1, exp: "Use Argon2id or bcrypt instead of raw SHA-256." },
       { q: "2. Encrypting SSNs with `aes-256-gcm` and hardcoded `iv = Buffer.alloc(12, 0)`. Risk?", options: ["Breaks confidentiality & auth on nonce reuse", "IV too long", "None"], ans: 0, exp: "Always generate a fresh random 12-byte IV per encryption." },
       { q: "3. Checking webhook signatures with `===`. Vulnerability?", options: ["Length-extension", "Timing side-channel attack", "ECB leak"], ans: 1, exp: "Use `crypto.timingSafeEqual()`." },
       { q: "4. Calling `jwt.verify(token, pubKey)` without pinning `algorithms`?", options: ["Key-confusion / `alg: none` attack", "Keys expire", "Needs MD5"], ans: 0, exp: "Pin `algorithms: ['EdDSA']` or `['ES256']`." },
-      { q: "5. Best algorithm to defend TLS key exchange against future quantum computers?", options: ["RSA-4096", "Hybrid X25519 + ML-KEM-768", "AES-ECB"], ans: 1, exp: "ML-KEM (NIST FIPS 203) paired with X25519 protects against Shor's algorithm & 'Harvest Now, Decrypt Later'." }
+      { q: "5. Best algorithm to defend TLS key exchange against future quantum computers?", options: ["RSA-4096", "Hybrid X25519 + ML-KEM-768", "AES-ECB"], ans: 1, exp: "ML-KEM (NIST FIPS 203) paired with X25519 protects against Shor's algorithm & 'Harvest Now, Decrypt Later'." },
+      { q: "6. Why did Adobe's classic 3DES-ECB password encryption fail?", options: ["Identical passwords produced identical ciphertexts (pattern leakage)", "3DES keys were 512-bit", "ECB is too slow"], ans: 0, exp: "ECB mode has no IV, leaking identical blocks—and passwords should be hashed with Argon2id, not encrypted." },
+      { q: "7. Which MFA method stops AI voice-cloned vishing and lookalike phishing domains?", options: ["SMS OTP codes", "Hardware-bound FIDO2 / Passkeys", "Email magic links"], ans: 1, exp: "FIDO2/WebAuthn binds cryptographically to the exact origin domain, so phishing sites cannot relay it." },
+      { q: "8. Why use Envelope Encryption (AES-GCM + Cloud KMS) for sensitive DB columns?", options: ["A raw SQL dump is unreadable without KMS decrypt permissions", "It compresses JSON", "It replaces TLS"], ans: 0, exp: "Separating data from KMS key access limits blast radius during backups or SQL leaks." }
     ];
     const answered = new Set(); let score = 0;
     document.getElementById('quiz-container').innerHTML = quizData.map((item, idx) => `
@@ -990,6 +1020,36 @@
       const e = document.getElementById(`quiz-exp-${qi}`); e.classList.remove('hidden');
       e.innerHTML = `<strong class="${ok ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${ok ? 'Correct!' : 'Not quite!'}</strong> ${quizData[qi].exp}`;
     }));
+
+    // --- Searchable Glossary ---
+    const glossary = [
+      { term: "AEAD", def: "Authenticated Encryption with Associated Data (e.g. AES-GCM, ChaCha20-Poly1305). Provides confidentiality + tamper detection together." },
+      { term: "Nonce / IV", def: "Number used ONCE. A fresh random value per encryption so identical plaintexts produce different ciphertexts." },
+      { term: "Salt", def: "Unique random bytes added to each user's password before hashing to defeat precomputed rainbow tables." },
+      { term: "Forward Secrecy", def: "Property of ephemeral ECDH/X25519 where past recorded traffic stays safe even if a server's long-term key leaks later." },
+      { term: "Shor's Algorithm", def: "Quantum algorithm that breaks RSA, ECDSA, and ECDH by solving factoring and discrete logs efficiently." },
+      { term: "Grover's Algorithm", def: "Quantum search algorithm that halves symmetric key security bits (AES-256 → 128-bit quantum-safe)." },
+      { term: "Harvest Now, Decrypt Later", def: "Adversaries recording encrypted traffic today to decrypt once large quantum computers exist." },
+      { term: "ML-KEM (Kyber)", def: "NIST FIPS 203 lattice-based Post-Quantum Key Encapsulation standard replacing X25519/ECDH." },
+      { term: "ML-DSA (Dilithium)", def: "NIST FIPS 204 lattice-based Post-Quantum Digital Signature standard replacing ECDSA/Ed25519." },
+      { term: "Crypto-Agility", def: "Designing systems so algorithms, key sizes, and protocols can be upgraded via config without rewriting apps." },
+      { term: "Timing Attack", def: "Side-channel attack measuring tiny response-time differences (e.g. `===` on HMACs) to guess secret bytes." },
+      { term: "FIDO2 / Passkeys", def: "Origin-bound public-key MFA immune to phishing, SIM swapping, and AI voice-cloned vishing." },
+      { term: "Envelope Encryption", def: "Encrypting data with a fast Data Encryption Key (DEK) and encrypting the DEK with a Cloud KMS master key." },
+      { term: "Avalanche Effect", def: "Changing 1 input bit in a cryptographic hash flips ~50% of the output bits unpredictably." }
+    ];
+    function renderGlossary(q = '') {
+      const ql = q.toLowerCase();
+      const filtered = glossary.filter(g => g.term.toLowerCase().includes(ql) || g.def.toLowerCase().includes(ql));
+      document.getElementById('glossary-grid').innerHTML = filtered.map(g => `
+        <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+          <div class="text-sm font-bold text-[var(--primary)]">${g.term}</div>
+          <div class="text-xs text-[var(--muted-foreground)] leading-relaxed">${g.def}</div>
+        </div>
+      `).join('');
+    }
+    document.getElementById('glossary-search').addEventListener('input', (e) => renderGlossary(e.target.value));
+    renderGlossary();
 
     initAesKey(); updateSha(); initSigKeys(); runEcdh(); updateHmac();
   </script>
