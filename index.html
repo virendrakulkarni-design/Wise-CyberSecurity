@@ -242,7 +242,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-xl font-bold">3. Key Management Lab: KMS Envelope Encryption &amp; Rotation</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Never store a single static key in `.env` forever. Wrap per-record Data Encryption Keys (DEKs) with a versioned KMS Key Encryption Key (KEK).</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Never store a single static key forever. Wrap per-record Data Encryption Keys (DEKs) with a versioned KMS Key Encryption Key (KEK), and rotate keys well before ~2³² random 96-bit IV encryptions per key (NIST SP 800-38D).</p>
           </div>
           <button id="kms-rotate-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--warning)] text-[var(--primary-foreground)] cursor-pointer">Rotate KMS Key (v1 → v2)</button>
         </div>
@@ -705,7 +705,7 @@
           go: `// ❌ VULNERABLE: Reusing zero nonce\nnonce := make([]byte, gcm.NonceSize())\nct := gcm.Seal(nil, nonce, plaintext, nil)`
         },
         fixed: {
-          node: `// ✅ FIXED: Fresh 96-bit CSPRNG nonce per encryption (NIST SP 800-38D)\nconst iv = crypto.randomBytes(12);\nconst cipher = crypto.createCipheriv('aes-256-gcm', key, iv);`,
+          node: `// ✅ FIXED: Fresh 96-bit IV (rotate key before ~2^32 msgs; NIST SP 800-38D)\nconst iv = crypto.randomBytes(12);\nconst cipher = crypto.createCipheriv('aes-256-gcm', key, iv);\nconst ct = Buffer.concat([cipher.update(pt, 'utf8'), cipher.final()]);\nconst tag = cipher.getAuthTag(); // Store iv + tag + ct\n// Decrypt: decipher.setAuthTag(tag) MUST be called before decipher.final()\nconst dec = crypto.createDecipheriv('aes-256-gcm', key, iv);\ndec.setAuthTag(tag);\nconst out = Buffer.concat([dec.update(ct), dec.final()]);`,
           python: `# ✅ FIXED: Fresh 96-bit os.urandom nonce (prefer libsodium/Tink in prod)\nnonce = os.urandom(12)\nct = AESGCM(key).encrypt(nonce, data, associated_data)`,
           go: `// ✅ FIXED: crypto/rand nonce\nnonce := make([]byte, gcm.NonceSize())\nio.ReadFull(rand.Reader, nonce)\nct := gcm.Seal(nonce, nonce, plaintext, aad)`
         }
@@ -787,7 +787,7 @@
     // --- Decision Wizard ---
     let wizLang = 'node', wizCase = 'db_encrypt';
     const wizardData = {
-      db_encrypt: { pick: "AES-256-GCM (or XChaCha20-Poly1305 via libsodium)", avoid: "AES-ECB, static IVs", why: "AEAD provides confidentiality + tamper detection. Wrap DEKs with KMS.", code: { node: "const iv = crypto.randomBytes(12);\nconst cipher = crypto.createCipheriv('aes-256-gcm', key32, iv);", python: "nonce = os.urandom(12)\nct = AESGCM(key).encrypt(nonce, data, aad)", go: "nonce := make([]byte, 12); io.ReadFull(rand.Reader, nonce)\nct := gcm.Seal(nonce, nonce, data, aad)" } },
+      db_encrypt: { pick: "AES-256-GCM (or XChaCha20-Poly1305 via libsodium)", avoid: "AES-ECB, static IVs", why: "AEAD provides confidentiality + tamper detection. Random 96-bit IVs are safe for ~2³² messages per key—rotate keys via KMS before reaching that limit.", code: { node: "const iv = crypto.randomBytes(12);\nconst c = crypto.createCipheriv('aes-256-gcm', key32, iv);\nconst ct = Buffer.concat([c.update(pt, 'utf8'), c.final()]);\nconst tag = c.getAuthTag(); // On decrypt: decipher.setAuthTag(tag) before final()", python: "nonce = os.urandom(12)\nct = AESGCM(key).encrypt(nonce, data, aad)", go: "nonce := make([]byte, 12); io.ReadFull(rand.Reader, nonce)\nct := gcm.Seal(nonce, nonce, data, aad)" } },
       passwords: { pick: "Argon2id (RFC 9106 / OWASP)", avoid: "MD5, SHA-1, raw SHA-256", why: "Memory-hard limits GPU advantage.", code: { node: "await argon2.hash(pw, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3 });", python: "PasswordHasher(memory_cost=65536, time_cost=3, parallelism=4).hash(pw)", go: "argon2.IDKey([]byte(pw), salt, 3, 64*1024, 4, 32)" } },
       jwt: { pick: "Ed25519 (EdDSA) or ECDSA P-256 (ES256)", avoid: "alg:none, unpinned algorithms", why: "Pin allowed algorithms, `aud`, and `exp` on every verify call.", code: { node: "jwt.verify(tok, pubKey, { algorithms: ['EdDSA', 'ES256'], audience: 'api' });", python: "jwt.decode(tok, pub_key, algorithms=['EdDSA', 'ES256'], audience='api')", go: "jwt.Parse(tok, kf, jwt.WithValidMethods([]string{\"EdDSA\"}))" } },
       webhooks: { pick: "HMAC-SHA256 + Raw Body + timingSafeEqual", avoid: "JSON.stringify(req.body), ===", why: "Hash exact raw bytes + timestamp to stop replay & timing leaks.", code: { node: "crypto.timingSafeEqual(expectedBuf, actualBuf);", python: "hmac.compare_digest(expected_hex, actual_hex)", go: "hmac.Equal(expectedMAC, actualMAC)" } },
@@ -813,20 +813,20 @@
       { name: "AES-256-GCM", cat: "symmetric", badge: "NIST SP 800-38D", cls: "text-[var(--success)]", how: "CTR stream + GHASH auth tag.", pros: "Hardware GB/s speed, AEAD.", cons: "Nonce reuse is fatal.", ex: "TLS 1.3, S3, DB columns." },
       { name: "ChaCha20-Poly1305", cat: "symmetric", badge: "RFC 8439", cls: "text-[var(--success)]", how: "ARX stream + Poly1305 MAC.", pros: "Fast on mobile without AES-NI.", cons: "96-bit nonce reuse fatal (use XChaCha20).", ex: "WireGuard, Signal." },
       { name: "AES-ECB / 3DES / RC4", cat: "symmetric", badge: "Broken / Avoid", cls: "text-[var(--error)]", how: "No IV / tiny blocks.", pros: "None.", cons: "Leaks patterns; Sweet32/RC4 breaks.", ex: "Deprecated legacy systems." },
-      { name: "SHA-256", cat: "hash", badge: "FIPS 180-4", cls: "text-[var(--success)]", how: "64-round compression → 256b.", pros: "Universal standard, hardware accel.", cons: "Too fast for passwords.", ex: "Git, Docker, TLS certs." },
-      { name: "BLAKE3", cat: "hash", badge: "Modern Fast", cls: "text-[var(--success)]", how: "Parallel Merkle-tree hash.", pros: "5–10× faster than SHA-256.", cons: "Newer stdlib adoption.", ex: "Build caches, huge ISOs." },
-      { name: "SHA-3 (Keccak)", cat: "hash", badge: "FIPS 202", cls: "text-[var(--success)]", how: "Sponge construction.", pros: "No length-extension flaw.", cons: "Slower in software.", ex: "Ethereum, PQC KDFs." },
-      { name: "MD5 / SHA-1", cat: "hash", badge: "Broken", cls: "text-[var(--error)]", how: "Legacy Merkle-Damgård.", pros: "Non-security cache keys only.", cons: "Practical collision forgeries.", ex: "Retired everywhere." },
+      { name: "SHA-256", cat: "hash", badge: "FIPS 180-4", cls: "text-[var(--success)]", how: "64-round compression → 256b.", pros: "Universal standard, hardware accel.", cons: "Too fast for passwords.", ex: "Git (opt-in SHA-256), Docker, TLS certs." },
+      { name: "BLAKE3", cat: "hash", badge: "Modern Fast", cls: "text-[var(--success)]", how: "Parallel Merkle-tree hash.", pros: "Often several times faster than SHA-256 (hardware-dependent).", cons: "Newer stdlib adoption.", ex: "Build caches, huge ISOs." },
+      { name: "SHA-3 (Keccak)", cat: "hash", badge: "FIPS 202", cls: "text-[var(--success)]", how: "Sponge construction.", pros: "No length-extension flaw.", cons: "Slower in software.", ex: "PQC KDFs (note: Ethereum uses Keccak-256, not FIPS 202 SHA3-256)." },
+      { name: "MD5 / SHA-1", cat: "hash", badge: "Broken for Security", cls: "text-[var(--error)]", how: "Legacy Merkle-Damgård.", pros: "Legacy compatibility only (use xxHash/BLAKE3 for non-security checksums).", cons: "Practical collision forgeries.", ex: "Legacy systems; Git still defaults to SHA-1." },
       { name: "Argon2id", cat: "kdf", badge: "RFC 9106 / OWASP", cls: "text-[var(--success)]", how: "Memory-hard RAM matrix.", pros: "Limits GPU/ASIC advantage.", cons: "Needs RAM tuning vs OOM.", ex: "Bitwarden, modern logins." },
-      { name: "bcrypt", cat: "kdf", badge: "Good Classic", cls: "text-[var(--primary)]", how: "4 KB Eksblowfish rounds.", pros: "Built into most frameworks.", cons: "72-byte password truncation.", ex: "Rails, Django, Express." },
-      { name: "PBKDF2-HMAC-SHA256", cat: "kdf", badge: "FIPS-140", cls: "text-[var(--warning)]", how: "600k+ HMAC iterations.", pros: "FIPS-140 approved.", cons: "Zero memory hardness.", ex: "Gov/Enterprise, WPA2." },
+      { name: "bcrypt", cat: "kdf", badge: "Good Classic", cls: "text-[var(--primary)]", how: "4 KB Eksblowfish rounds.", pros: "Widely supported across ecosystems.", cons: "72-byte password truncation.", ex: "Rails, Django (optional; defaults to PBKDF2), Express (via npm package)." },
+      { name: "PBKDF2-HMAC-SHA256", cat: "kdf", badge: "FIPS-140", cls: "text-[var(--warning)]", how: "600k+ HMAC iterations.", pros: "FIPS-140 approved.", cons: "Zero memory hardness.", ex: "Gov/Enterprise, WPA2, Django default." },
       { name: "Ed25519", cat: "asymmetric", badge: "RFC 8032", cls: "text-[var(--success)]", how: "Deterministic Curve25519 sigs.", pros: "32B keys, no RNG nonce bug.", cons: "Quantum-vulnerable long-term.", ex: "SSH, Git signing, JWT EdDSA." },
       { name: "ECDSA (P-256)", cat: "asymmetric", badge: "FIPS 186-5", cls: "text-[var(--success)]", how: "NIST elliptic curve sigs.", pros: "Universal TLS/WebCrypto.", cons: "Reusing `k` leaks private key.", ex: "HTTPS certs, JWT ES256." },
       { name: "RSA-2048 / 4096", cat: "asymmetric", badge: "Legacy", cls: "text-[var(--warning)]", how: "Prime factoring exponentiation.", pros: "Fast verify, legacy compat.", cons: "Huge keys, padding pitfalls.", ex: "Enterprise SAML, RS256." },
       { name: "X25519 / ECDH", cat: "kex", badge: "RFC 7748", cls: "text-[var(--success)]", how: "Elliptic curve key agreement.", pros: "Forward Secrecy.", cons: "Needs certs to stop MitM.", ex: "TLS 1.3, WhatsApp." },
-      { name: "HMAC-SHA256", cat: "mac", badge: "RFC 2104", cls: "text-[var(--success)]", how: "Two-pass keyed hash.", pros: "Stops length-extension.", cons: "Needs `timingSafeEqual`.", ex: "Stripe/GitHub webhooks." },
+      { name: "HMAC-SHA256", cat: "mac", badge: "RFC 2104", cls: "text-[var(--success)]", how: "Two-pass keyed hash.", pros: "Stops length-extension.", cons: "Verification must be constant-time.", ex: "Stripe/GitHub webhooks." },
       { name: "ML-KEM (Kyber)", cat: "pqc", badge: "NIST FIPS 203", cls: "text-[var(--primary)]", how: "Module-Lattice KEM.", pros: "Quantum-safe, fast.", cons: "1,184B public key (vs 32B).", ex: "Chrome, Cloudflare, Signal." },
-      { name: "ML-DSA (Dilithium)", cat: "pqc", badge: "NIST FIPS 204", cls: "text-[var(--primary)]", how: "Module-Lattice Signatures.", pros: "Quantum-safe signing.", cons: "3.3 KB signatures bloat JWTs; ecosystem rollout still early.", ex: "Designed for next-gen TLS & code signing." }
+      { name: "ML-DSA (Dilithium)", cat: "pqc", badge: "NIST FIPS 204", cls: "text-[var(--primary)]", how: "Module-Lattice Signatures.", pros: "Quantum-safe signing.", cons: "3.3 KB signatures bloat JWTs; ecosystem rollout still early.", ex: "Planned for next-gen TLS & code signing." }
     ];
     function renderCatalog(f) {
       const items = f === 'all' ? catalog : catalog.filter(c => c.cat === f);
