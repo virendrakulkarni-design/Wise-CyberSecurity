@@ -75,9 +75,6 @@
           <span class="inline-flex items-center text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
             Wise-CyberSecurity • One-Stop Academy
           </span>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">
-            Last reviewed: Dec 2026
-          </span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <span id="xp-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--success)]">
@@ -976,7 +973,7 @@
       jwt_rs256: { label: "JWT (RSA-2048)", status: "Quantum-Vulnerable", cls: "text-[var(--warning)]", action: "Plan migration to Ed25519 now, ML-DSA (FIPS 204) long-term." },
       db_aes256: { label: "AES-256-GCM", status: "Quantum-Safe (128-bit post-Grover)", cls: "text-[var(--success)]", action: "Keep! Ensure random 96-bit IVs & KMS rotation." },
       pw_argon2: { label: "Argon2id", status: "Quantum-Safe & Best Practice", cls: "text-[var(--success)]", action: "Keep! Verify RFC 9106 / OWASP memory cost." },
-      legacy_md5: { label: "MD5 / SHA-1", status: "BROKEN — Urgent Fix", cls: "text-[var(--error)]", action: "Replace immediately with SHA-256 or BLAKE3." },
+      legacy_md5: { label: "MD5 / SHA-1", status: "Broken for Security (OK for accidental corruption only)", cls: "text-[var(--error)]", action: "Attackers can craft collisions—replace with SHA-256/BLAKE3 + signatures (Sigstore/minisign) for tamper resistance." },
       pqc_hybrid: { label: "Hybrid X25519 + ML-KEM-768", status: "PQC Ready", cls: "text-[var(--success)]", action: "Optimal defense against Harvest Now, Decrypt Later." }
     };
     function renderCBOM() {
