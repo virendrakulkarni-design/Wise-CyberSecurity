@@ -1,13 +1,13 @@
-# Wise-CryberSecurity
+# Wise-CyberSecurity
 
-Interactive Cybersecurity Algorithms Academy for software developers transitioning into cybersecurity.
+One-stop interactive Cybersecurity & Cryptography Academy for software developers.
 
-## Live Demo
-👉 **https://virendrakulkarni-design.github.io/Wise-CryberSecurity/**
+## Live Site
+👉 **https://virendrakulkarni-design.github.io/Wise-CyberSecurity/**
 
-## What's Inside
-- **Algorithm Picker & 17-Algorithm Catalog**: Decision wizard + pros/cons for Symmetric, Hashing, Password KDFs, Signatures, Key Exchange, MACs, and Post-Quantum Cryptography.
-- **History & Big-O Complexity**: Interactive 1970s → 2026+ timeline and visual taxonomy/complexity map.
-- **Post-Quantum Cryptography (PQC)**: Shor's vs. Grover's algorithms, Harvest Now Decrypt Later, NIST ML-KEM / ML-DSA / SLH-DSA, and key/signature size comparisons.
-- **Recent Cyber Attacks (2025–2026)**: Visual attack-chain diagrams and a 6-point developer breach-prevention checklist.
-- **Live Browser Web Crypto Labs**: Real AES-256-GCM encryption/tamper test, SHA-256 avalanche bit-diff, Argon2id vs. GPU cracking simulator, ECDSA P-256 JWT signing, ECDH + Paint-Mixing simulator, HMAC-SHA256 webhooks, and a 5-question "Spot the Crypto Bug" quiz.
+## Highlights
+- **Accuracy & Primary Sources**: Cites NIST SP 800-38D, FIPS 203/204/205, RFC 8446, RFC 9106, and OWASP Cheat Sheets.
+- **How Crypto Fails in Real Code**: Live AES-GCM nonce-reuse XOR leak, HMAC raw-body & replay window pitfalls, JWT `alg:none` / key-confusion attacks, and KMS envelope encryption + key rotation.
+- **Vulnerable vs. Fixed Code**: Side-by-side Node.js, Python, and Go examples for every core algorithm.
+- **"Break It" Mini-API Lab**: Exploit a timing oracle, JWT `alg:none` flaw, and nonce-reuse leak, then apply the patch.
+- **Planning & Study Tools**: 5-Minute Threat Model Builder, Crypto Bill of Materials (CBOM) PQC auditor, Crypto Time Machine, Crypto Hall of Shame, `localStorage` mastery progress, and Anki flashcard export.
