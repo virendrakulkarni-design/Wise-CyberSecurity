@@ -16,7 +16,7 @@
 - **Holistic Starting Point**: Begins with **Theory, Categories & Evolution** (`#history`)—why 6 distinct algorithm categories exist, how each family works, and why older methods broke—before diving into code.
 - **Live Browser Crypto Labs (Zero Install)**: Run real AES-256-GCM encryption + 1-bit tamper detection, AES-GCM nonce-reuse XOR leaks, SHA-256 avalanche, ECDSA P-256 signing, ECDH + Mallory MITM + HKDF-SHA-256, and GitHub/Stripe HMAC webhooks directly in your browser using the Web Crypto API.
 - **5-Language Vulnerable vs. Fixed Code**: Side-by-side Vulnerable vs. Fixed snippets in **Node.js, Python, Go, C#, and Java**.
-- **Break It CTF Lab + Scoreboard & Certificate (`#breakit`)**: Exploit HMAC timing leaks, JWT `alg: none` privilege escalation, and AES-GCM nonce-reuse leaks, apply the patches, capture all 3 flags, copy a shareable result, and print a completion certificate.
+- **Break It CTF Lab + Self-Reported Scoreboard (`#breakit`)**: Exploit HMAC timing leaks, JWT `alg: none` privilege escalation, and AES-GCM nonce-reuse leaks, apply the patches, capture all 3 flags, copy a shareable result, and print a self-reported lab summary.
 - **Free Student Toolbelt & Timed Certification Prep Kits (`#tools`)**: Client-side JWT Decoder, Password Entropy Meter, HTTP Security Headers Auditor, plus timed practice exams for **CompTIA Security+ (SY0-701 / V8)**, **ISC2 CC**, **AWS Security (SCS-C02)**, **Azure (AZ-500)**, **CompTIA CySA+**, **EC-Council CEH v13**, and **ISC2 CISSP**.
 - **Production Tools You Can Reuse**: 5-Minute Threat Model & CBOM Auditor (`#threat`), Decision Wizard (`#roadmap`), Post-Quantum Cryptography (FIPS 203 / 204 / 205) (`#pqc`), 8-Question PR Review Quiz (`#quiz`), and Searchable Glossary + Anki `.tsv` export (`#glossary`).
 
@@ -30,7 +30,7 @@ Catch the exact pitfalls taught in the academy—static IVs, ECB mode, weak pass
 semgrep --config https://raw.githubusercontent.com/virendrakulkarni-design/Wise-CyberSecurity/main/rules/wise-cybersecurity.yml .
 ```
 
-See [rules/wise-cybersecurity.yml](rules/wise-cybersecurity.yml) for the full rule list.
+See [rules/wise-cybersecurity.yml](rules/wise-cybersecurity.yml) for the full rule list and [rules/tests/](rules/tests/) for the positive/negative test suite.
 
 ---
 
@@ -47,7 +47,7 @@ See [rules/wise-cybersecurity.yml](rules/wise-cybersecurity.yml) for the full ru
 | 6 | Key Exchange (ECDH + MITM + HKDF) | [#ecdh](https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#ecdh) |
 | 7 | Webhook Security (HMAC-SHA256) | [#hmac](https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#hmac) |
 | 8 | HTTPS (TLS 1.3), Passkeys, PKCE & KMS | [#tls](https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#tls) |
-| 9 | Break It CTF Lab, Scoreboard & Certificate | [#breakit](https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#breakit) |
+| 9 | Break It CTF Lab & Self-Reported Scoreboard | [#breakit](https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#breakit) |
 | 10 | Threat Model & CBOM Auditor | [#threat](https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#threat) |
 | 11 | Post-Quantum Cryptography (PQC) | [#pqc](https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#pqc) |
 | 12 | 2025–2026 Attacks & Hall of Shame | [#news](https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#news) |
@@ -61,8 +61,8 @@ See [rules/wise-cybersecurity.yml](rules/wise-cybersecurity.yml) for the full ru
 
 Every push to `main` runs [.github/workflows/verify-snippets.yml](.github/workflows/verify-snippets.yml):
 1. **5-Language Syntax & Compilation:** `node --check` (Node.js), `py_compile` (Python), `gofmt` (Go), `javac` against JDK crypto APIs + JWT/Argon2 stubs (Java), and `dotnet build` against .NET 8 BCL + JWT/Argon2 stubs (C#).
-2. **Security-Logic Assertions:** Checks that constant-time comparison results are inspected, `TokenValidationParameters` invokes `ValidateToken` with `ValidIssuer`, and `SSLParameters`/`SslClientAuthenticationOptions` are wired to `HttpClient`.
-3. **Runtime Crypto Invariants & Ruleset Check:** Executes real Node.js `node:crypto` and Python `hmac`/`hashlib` tests (AES-GCM round-trip, 1-bit tamper rejection, nonce-reuse XOR leak, and constant-time HMAC) and validates `rules/wise-cybersecurity.yml`.
+2. **Security-Logic Assertions:** Line-level checks that constant-time comparison results are inspected, `TokenValidationParameters` invokes `ValidateToken` with `ValidIssuer`, and `SSLParameters`/`SslClientAuthenticationOptions` are wired to `HttpClient`.
+3. **Runtime Crypto Invariants & Semgrep CLI:** Executes real Node.js `node:crypto` and Python `hmac`/`hashlib` tests (AES-GCM round-trip, 1-bit tamper rejection, nonce-reuse XOR leak, and constant-time HMAC) and runs `semgrep --validate` + `semgrep --test` against `rules/tests/`.
 
 ---
 
