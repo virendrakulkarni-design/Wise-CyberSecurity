@@ -91,16 +91,16 @@
 
       <div>
         <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
-          Cybersecurity &amp; Cryptography, Demystified
+          Cybersecurity &amp; Cryptography for Developers
         </h1>
         <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed mt-1.5">
-          Built for software engineers: learn <strong class="text-[var(--foreground)]">how algorithms work</strong>, <strong class="text-[var(--foreground)]">how developers accidentally break them</strong>, and how to ship <strong class="text-[var(--foreground)]">production-safe code</strong>.
+          Learn how the core algorithms work, where real code breaks them, and what to ship in production.
         </p>
       </div>
 
       <!-- Production Disclaimer -->
       <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs sm:text-sm">
-        <strong class="text-[var(--warning)]">Don't Roll Your Own Crypto:</strong> The live browser labs here use the built-in <strong>Web Crypto API</strong> for zero-install education. In production applications, prefer high-level, misuse-resistant libraries like <strong>libsodium</strong> (`sodium-native` / `PyNaCl`), <strong>Google Tink</strong>, or managed cloud KMS SDKs.
+        <strong class="text-[var(--warning)]">Don't roll your own crypto:</strong> These browser labs use the Web Crypto API so you can run them without installing anything. In production, use high-level libraries like <strong>libsodium</strong> (`sodium-native` / `PyNaCl`), <strong>Google Tink</strong>, or your cloud KMS SDK.
       </div>
 
       <div class="w-full h-2 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
@@ -256,7 +256,7 @@
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
             <div class="text-xs font-bold text-[var(--primary)]">OAUTH 2.1 / OIDC WITH PKCE (RFC 7636)</div>
             <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-              SPAs &amp; mobile apps cannot keep a `client_secret`. Instead, the app generates a random `code_verifier`, hashes it with <strong>SHA-256</strong> (`code_challenge`), and sends the challenge at `/authorize`. At `/token`, it proves possession of `code_verifier`—plus servers must enforce <strong>exact `redirect_uri` matching</strong> (never prefix/wildcard match!).
+              SPAs and mobile apps cannot keep a `client_secret`. Instead, the app generates a random `code_verifier`, hashes it with <strong>SHA-256</strong> (`code_challenge`), and sends the challenge at `/authorize`. At `/token`, it proves it holds `code_verifier`. Servers also need exact `redirect_uri` matching, never prefix or wildcard rules.
             </p>
           </div>
         </div>
@@ -267,7 +267,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-xl font-bold">3. Key Management Lab: KMS Envelope Encryption &amp; Rotation</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Never store a single static key forever. Wrap per-record Data Encryption Keys (DEKs) with a versioned KMS Key Encryption Key (KEK), and rotate keys well before ~2³² random 96-bit IV encryptions per key (NIST SP 800-38D).</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Avoid keeping one static key forever. Wrap each record's Data Encryption Key (DEK) with a versioned KMS Key Encryption Key (KEK), and rotate before reaching ~2³² random 96-bit IV encryptions per key (NIST SP 800-38D).</p>
           </div>
           <button id="kms-rotate-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--warning)] text-[var(--primary-foreground)] cursor-pointer">Rotate KMS Key (v1 → v2)</button>
         </div>
@@ -345,8 +345,8 @@
     <!-- 4. THREAT MODEL IN 5 MIN & CRYPTO BILL OF MATERIALS (CBOM) -->
     <section id="tab-threat" class="tab-panel hidden space-y-5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
-        <h2 class="text-xl font-bold">1. Threat Model in 5 Minutes — Your Personal App Checklist</h2>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Check what your application does to generate an instant, tailored cryptographic &amp; AppSec checklist:</p>
+        <h2 class="text-xl font-bold">1. Five-Minute Threat Model Checklist</h2>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Pick what your app handles to build a matching security checklist:</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs sm:text-sm">
           <label class="flex items-center gap-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="tm-chk accent-[var(--primary)]" value="pii" checked /> Stores PII / SSNs / Secrets</label>
           <label class="flex items-center gap-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="tm-chk accent-[var(--primary)]" value="auth" checked /> Has User Logins / Sessions</label>
@@ -360,10 +360,10 @@
       <!-- Crypto Bill of Materials (CBOM) -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-xl font-bold">2. Crypto Bill of Materials (CBOM) — PQC &amp; Risk Auditor</h2>
+          <h2 class="text-xl font-bold">2. Crypto Bill of Materials (CBOM) Auditor</h2>
           <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Crypto-Agility Readiness</span>
         </div>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Select the algorithms currently running in your stack to flag broken primitives and Post-Quantum migration priorities:</p>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Select the algorithms running in your stack to flag broken primitives and Post-Quantum migration priorities:</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs" id="cbom-selectors">
           <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="cbom-chk accent-[var(--primary)]" value="tls_x25519" checked /> TLS 1.3 (X25519)</label>
           <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="cbom-chk accent-[var(--primary)]" value="jwt_rs256" checked /> JWTs (RSA-2048 / RS256)</label>
@@ -455,23 +455,23 @@
 
       <!-- Crypto Hall of Shame -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
-        <h2 class="text-xl font-bold">Crypto Hall of Shame — Famous Real-World Implementation Bugs</h2>
+        <h2 class="text-xl font-bold">Crypto Hall of Shame: Real-World Implementation Bugs</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--error)] space-y-1.5">
             <div class="font-bold text-[var(--error)]">Java "Psychic Signatures" (CVE-2022-21449)</div>
-            <p class="text-xs text-[var(--muted-foreground)]">Java 15–18's ECDSA implementation failed to check that `(r, s)` weren't `(0, 0)`. An all-zero signature passed verification for <em>any</em> payload and <em>any</em> public key! <strong>Lesson:</strong> Always write negative unit tests with malformed/zero signatures.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Java 15–18's ECDSA code never checked that `(r, s)` weren't `(0, 0)`. An all-zero signature verified for <em>any</em> payload and <em>any</em> public key. Write negative unit tests with malformed and zeroed signatures.</p>
           </div>
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--error)] space-y-1.5">
             <div class="font-bold text-[var(--error)]">Heartbleed (CVE-2014-0160)</div>
-            <p class="text-xs text-[var(--muted-foreground)]">A missing bounds check in OpenSSL's TLS heartbeat extension let attackers read 64 KB of server RAM per request—leaking private keys and session cookies. <strong>Lesson:</strong> Memory-safe languages &amp; fuzzing matter as much as math.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">A missing bounds check in OpenSSL's TLS heartbeat extension let attackers read 64 KB of server RAM per request, exposing private keys and session cookies. Memory safety and fuzzing matter as much as the math.</p>
           </div>
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--warning)] space-y-1.5">
             <div class="font-bold text-[var(--warning)]">ROBOT (RSA Bleichenbacher Oracle)</div>
-            <p class="text-xs text-[var(--muted-foreground)]">Legacy RSA PKCS#1 v1.5 decryption returned subtly different errors/timings for bad padding, letting attackers decrypt TLS traffic or forge signatures. <strong>Lesson:</strong> Retire RSA PKCS#1 v1.5; use ECDHE/X25519 &amp; RSA-OAEP.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Legacy RSA PKCS#1 v1.5 decryption returned subtly different errors or timings for bad padding, letting attackers decrypt TLS traffic or forge signatures. Retire RSA PKCS#1 v1.5 and use ECDHE/X25519 or RSA-OAEP.</p>
           </div>
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--warning)] space-y-1.5">
             <div class="font-bold text-[var(--warning)]">Sony PS3 ECDSA Nonce Reuse (2010)</div>
-            <p class="text-xs text-[var(--muted-foreground)]">Attackers used two signatures that shared one nonce. That let them solve for the nonce and then the private key. <strong>Lesson:</strong> Use deterministic Ed25519 (RFC 8032) or RFC 6979.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Attackers used two signatures that shared one nonce, solved for that nonce, and recovered the private key. Use deterministic Ed25519 (RFC 8032) or RFC 6979.</p>
           </div>
         </div>
       </div>
@@ -480,12 +480,12 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-3">
         <h2 class="text-xl font-bold">AppSec Essentials Beyond Crypto</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">1. Broken Access Control (IDOR)</strong><p class="mt-1 text-[var(--muted-foreground)]">Always verify `record.ownerId === req.user.id` on every endpoint—never trust client-supplied IDs alone.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">1. Broken Access Control (IDOR)</strong><p class="mt-1 text-[var(--muted-foreground)]">Check `record.ownerId === req.user.id` on every endpoint instead of trusting client-supplied IDs.</p></div>
           <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">2. SQL / Command Injection</strong><p class="mt-1 text-[var(--muted-foreground)]">Use parameterized queries (`$1`, `?`) and `execFile(cmd, args)` instead of string concatenation.</p></div>
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">3. XSS &amp; CSRF</strong><p class="mt-1 text-[var(--muted-foreground)]">Escape output by context, enforce CSP, and pair `SameSite=Lax/Strict` cookies with anti-CSRF tokens.</p></div>
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">4. SSRF &amp; Open Redirects</strong><p class="mt-1 text-[var(--muted-foreground)]">Block private/metadata IPs (`169.254.169.254`, `10.0.0.0/8`) on outbound fetches and use strict exact-match `redirect_uri` allowlists.</p></div>
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">5. CSPRNG vs. `Math.random()`</strong><p class="mt-1 text-[var(--muted-foreground)]">Never use `Math.random()` or `random.random()` for tokens/reset links—they are predictable. Use `crypto.randomBytes`, `secrets`, or `RandomNumberGenerator`.</p></div>
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">6. Secrets &amp; Log Hygiene</strong><p class="mt-1 text-[var(--muted-foreground)]">Redact `Authorization` headers, cookies, and API keys from logs/APM traces; store secrets in KMS/Vault, not committed `.env` files.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">3. XSS &amp; CSRF</strong><p class="mt-1 text-[var(--muted-foreground)]">Escape output by context, enforce a Content Security Policy, and pair `SameSite=Lax/Strict` cookies with anti-CSRF tokens.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">4. SSRF &amp; Open Redirects</strong><p class="mt-1 text-[var(--muted-foreground)]">Block private and metadata IPs (`169.254.169.254`, `10.0.0.0/8`) on outbound fetches and use exact-match `redirect_uri` allowlists.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">5. CSPRNG vs. `Math.random()`</strong><p class="mt-1 text-[var(--muted-foreground)]">Never use `Math.random()` or `random.random()` for tokens or reset links because they are predictable. Use `crypto.randomBytes`, `secrets`, or `RandomNumberGenerator`.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">6. Secrets &amp; Log Hygiene</strong><p class="mt-1 text-[var(--muted-foreground)]">Strip `Authorization` headers, cookies, and API keys from logs and APM traces; keep secrets in KMS or Vault, never in git.</p></div>
         </div>
       </div>
     </section>
@@ -1099,10 +1099,10 @@
 
     // --- 5-Min Threat Model & CBOM ---
     const tmRules = {
-      pii: "🔐 Encrypt PII at rest with <strong>AES-256-GCM + Cloud KMS envelope encryption</strong> (only protects against DB dumps if KMS keys &amp; IAM decrypt permissions are stored/isolated separately from the DB).",
-      auth: "🛡️ Hash passwords with <strong>Argon2id (RFC 9106 / OWASP)</strong> + enable <strong>FIDO2/Passkeys</strong> + short session lifetimes / device-bound sessions.",
-      jwt: "✍️ Sign JWTs with <strong>Ed25519/ES256</strong>, pin allowed `algorithms`, and enforce `exp` &amp; `aud`.",
-      webhooks: "📩 Verify <strong>raw request body bytes</strong> + timestamp replay window (&lt;5 min) using <strong>HMAC-SHA256 + timingSafeEqual</strong>.",
+      pii: "🔐 Encrypt PII at rest with <strong>AES-256-GCM + Cloud KMS envelope encryption</strong> (this only protects against DB dumps when KMS keys and IAM decrypt permissions live separately from the DB).",
+      auth: "🛡️ Hash passwords with <strong>Argon2id (RFC 9106 / OWASP)</strong>, enable <strong>FIDO2/Passkeys</strong>, and pair them with short session lifetimes or device-bound sessions.",
+      jwt: "✍️ Sign JWTs with <strong>Ed25519/ES256</strong>, pin allowed `algorithms`, and enforce `exp` and `aud`.",
+      webhooks: "📩 Verify <strong>raw request body bytes</strong> and a timestamp replay window (&lt;5 min) using <strong>HMAC-SHA256 + timingSafeEqual</strong>.",
       archive: "⚛️ Data retained 5+ years faces <strong>Harvest Now, Decrypt Later</strong>: deploy <strong>Hybrid X25519 + ML-KEM-768</strong> for transport."
     };
     function renderTM() {
@@ -1117,10 +1117,10 @@
     const cbomRules = {
       tls_x25519: { label: "TLS 1.3 (X25519)", status: "PQC Migration Planned", cls: "text-[var(--warning)]", action: "Upgrade ingress/CDN to Hybrid X25519 + ML-KEM-768." },
       jwt_rs256: { label: "JWT (RSA-2048)", status: "Quantum-Vulnerable", cls: "text-[var(--warning)]", action: "Plan migration to Ed25519 now, ML-DSA (FIPS 204) long-term." },
-      db_aes256: { label: "AES-256-GCM", status: "Quantum-Safe (128-bit post-Grover)", cls: "text-[var(--success)]", action: "Keep! Ensure random 96-bit IVs & KMS rotation." },
-      pw_argon2: { label: "Argon2id", status: "Quantum-Safe & Best Practice", cls: "text-[var(--success)]", action: "Keep! Verify RFC 9106 / OWASP memory cost." },
-      legacy_md5: { label: "MD5 / SHA-1", status: "Broken for Security (OK for accidental corruption only)", cls: "text-[var(--error)]", action: "Attackers can craft collisions—replace with SHA-256/BLAKE3 + signatures (Sigstore/minisign) for tamper resistance." },
-      pqc_hybrid: { label: "Hybrid X25519 + ML-KEM-768", status: "PQC Ready", cls: "text-[var(--success)]", action: "Optimal defense against Harvest Now, Decrypt Later." }
+      db_aes256: { label: "AES-256-GCM", status: "Quantum-Safe (128-bit post-Grover)", cls: "text-[var(--success)]", action: "Keep it, with random 96-bit IVs and KMS rotation." },
+      pw_argon2: { label: "Argon2id", status: "Quantum-Safe & Best Practice", cls: "text-[var(--success)]", action: "Keep it, and check RFC 9106 / OWASP memory settings." },
+      legacy_md5: { label: "MD5 / SHA-1", status: "Broken for Security (OK for accidental corruption only)", cls: "text-[var(--error)]", action: "Attackers can craft collisions. Replace with SHA-256/BLAKE3 + signatures (Sigstore/minisign) for tamper resistance." },
+      pqc_hybrid: { label: "Hybrid X25519 + ML-KEM-768", status: "PQC Ready", cls: "text-[var(--success)]", action: "Protects against Harvest Now, Decrypt Later." }
     };
     function renderCBOM() {
       const checked = [...document.querySelectorAll('.cbom-chk:checked')].map(c => c.value);
@@ -1431,17 +1431,17 @@
       { term: "Salt", def: "Unique random bytes per user password before hashing to defeat rainbow tables." },
       { term: "Forward Secrecy", def: "Ephemeral X25519/ECDH keys ensure past traffic stays safe even if long-term server keys leak." },
       { term: "HKDF (RFC 5869)", def: "HMAC-based Key Derivation Function that expands a shared secret into separate domain-separated encryption & MAC keys." },
-      { term: "CSPRNG", def: "Cryptographically Secure Pseudo-Random Number Generator (`crypto.randomBytes`, `secrets`, `RandomNumberGenerator`)—required for keys, nonces, and tokens." },
+      { term: "CSPRNG", def: "Cryptographically Secure Pseudo-Random Number Generator (`crypto.randomBytes`, `secrets`, `RandomNumberGenerator`), required for keys, nonces, and tokens." },
       { term: "Shor's Algorithm", def: "Quantum algorithm breaking RSA, ECDSA, and ECDH in polynomial time." },
       { term: "Grover's Algorithm", def: "Quantum search halving symmetric key bits (AES-256 remains 128-bit quantum-safe)." },
       { term: "Harvest Now, Decrypt Later", def: "Recording encrypted traffic today to decrypt once quantum computers arrive." },
       { term: "ML-KEM (FIPS 203)", def: "NIST lattice-based Post-Quantum Key Encapsulation standard." },
       { term: "ML-DSA (FIPS 204)", def: "NIST lattice-based Post-Quantum Digital Signature standard." },
-      { term: "Crypto-Agility", def: "Designing systems to swap algorithms/keys via config without code rewrites." },
-      { term: "Timing Attack", def: "Side-channel measuring response-time differences (e.g. `===` on HMACs) to guess secrets." },
-      { term: "FIDO2 / Passkeys", def: "Origin-bound public-key MFA that stops credential phishing & AI vishing (pair with short sessions/DBSC against post-login cookie theft)." },
-      { term: "PKCE (RFC 7636)", def: "OAuth 2.1 extension using SHA-256 `code_challenge` so public clients safely exchange auth codes." },
-      { term: "Envelope Encryption", def: "Encrypting data with a DEK and wrapping that DEK with a Cloud KMS KEK stored & IAM-isolated separately from the DB." }
+      { term: "Crypto-Agility", def: "Designing systems to swap algorithms and keys via config without rewriting application code." },
+      { term: "Timing Attack", def: "Side-channel measuring response-time differences (such as `===` on HMACs) to guess secrets." },
+      { term: "FIDO2 / Passkeys", def: "Origin-bound public-key MFA that stops credential phishing and AI vishing (pair with short sessions or DBSC against post-login cookie theft)." },
+      { term: "PKCE (RFC 7636)", def: "OAuth 2.1 extension using a SHA-256 `code_challenge` so public clients can safely exchange auth codes." },
+      { term: "Envelope Encryption", def: "Encrypting data with a DEK and wrapping that DEK with a Cloud KMS KEK stored and IAM-isolated separately from the DB." }
     ];
     function renderGlossary(q = '') {
       const ql = q.toLowerCase();
