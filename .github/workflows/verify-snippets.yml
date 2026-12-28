@@ -49,7 +49,7 @@ jobs:
           JS
 
           python3 - <<'PY'
-          import json, os, shutil, subprocess, tempfile
+          import json, os, re, shutil, subprocess, tempfile
 
           with open("/tmp/snippets.json") as f:
               data = json.load(f)
@@ -116,19 +116,21 @@ jobs:
                   {code}
               }}""")
 
-              # Security logic & wiring assertions (line-level)
+              # Security logic & wiring assertions (strip comments so comments cannot satisfy checks)
+              code_nc = re.sub(r'/\*[\s\S]*?\*/', '', code)
+              code_nc = "\n".join(re.sub(r'(//|#).*$', '', ln) for ln in code_nc.splitlines())
               for fn in ("timingSafeEqual(", "compare_digest(", "MessageDigest.isEqual(", "FixedTimeEquals("):
-                  for line in code.splitlines():
+                  for line in code_nc.splitlines():
                       if fn in line and not any(tok in line for tok in ("if ", "if(", "return ", "const ", "bool ", "boolean ", ":=")):
                           issues.append((name, f"discarded {fn[:-1]} result on line: {line.strip()}"))
-              if "TokenValidationParameters" in code and ".vuln." not in name:
-                  if "ValidateToken(" not in code or "ValidIssuer" not in code:
+              if "TokenValidationParameters" in code_nc and ".vuln." not in name:
+                  if "ValidateToken(" not in code_nc or "ValidIssuer" not in code_nc:
                       issues.append((name, "TokenValidationParameters missing ValidateToken() or ValidIssuer"))
-              if "jwt.Parse(" in code and ".vuln." not in name and "err" not in code:
+              if "jwt.Parse(" in code_nc and ".vuln." not in name and "err" not in code_nc:
                   issues.append((name, "jwt.Parse() missing error check"))
-              if "SslClientAuthenticationOptions" in code and "SocketsHttpHandler" not in code:
+              if "SslClientAuthenticationOptions" in code_nc and "SocketsHttpHandler" not in code_nc:
                   issues.append((name, "SslClientAuthenticationOptions not wired to SocketsHttpHandler"))
-              if "SSLParameters" in code and "HttpClient" not in code:
+              if "SSLParameters" in code_nc and "HttpClient" not in code_nc:
                   issues.append((name, "SSLParameters not wired to HttpClient"))
 
           # Compile Java snippets with javac

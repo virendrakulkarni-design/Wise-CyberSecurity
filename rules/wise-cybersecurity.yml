@@ -75,7 +75,16 @@ rules:
           ...
           crypto.createCipheriv("aes-256-gcm", $KEY, $IV);
       - pattern: crypto.createCipheriv("aes-256-gcm", $KEY, Buffer.alloc(12, 0))
-      - pattern: crypto.createCipheriv("aes-256-gcm", $KEY, Buffer.from("...", ...))
+      - patterns:
+          - pattern: crypto.createCipheriv("aes-256-gcm", $KEY, Buffer.from($S, ...))
+          - metavariable-regex:
+              metavariable: $S
+              regex: '^["''`]'
+      - patterns:
+          - pattern: crypto.createCipheriv("aes-256-gcm", $KEY, $S)
+          - metavariable-regex:
+              metavariable: $S
+              regex: '^["''`]'
 
   - id: wise-cybersecurity.static-iv-nonce-py
     languages: [python]
@@ -97,24 +106,30 @@ rules:
     languages: [java]
     severity: ERROR
     message: >
-      Zeroed IV array passed to GCMParameterSpec. Fill IV with SecureRandom.nextBytes(iv) before every encryption.
+      Zeroed or hardcoded IV passed to GCMParameterSpec. Fill IV with SecureRandom.nextBytes(iv) before every encryption.
       Lab: https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#aes
     metadata:
       category: security
       cwe: "CWE-329: Generation of Predictable IV with CBC Mode"
       references:
         - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#aes
-    patterns:
-      - pattern: |
-          byte[] $IV = new byte[12];
-          ...
-          new GCMParameterSpec(128, $IV);
-      - pattern-not: |
-          byte[] $IV = new byte[12];
-          ...
-          $RNG.nextBytes($IV);
-          ...
-          new GCMParameterSpec(128, $IV);
+    pattern-either:
+      - patterns:
+          - pattern: |
+              byte[] $IV = new byte[12];
+              ...
+              new GCMParameterSpec(128, $IV);
+          - pattern-not: |
+              byte[] $IV = new byte[12];
+              ...
+              $RNG.nextBytes($IV);
+              ...
+              new GCMParameterSpec(128, $IV);
+      - patterns:
+          - pattern: new GCMParameterSpec(128, $S.getBytes(...))
+          - metavariable-regex:
+              metavariable: $S
+              regex: '^"'
 
   # --- 3. Weak Password Hashes ---
   - id: wise-cybersecurity.weak-password-hash-js

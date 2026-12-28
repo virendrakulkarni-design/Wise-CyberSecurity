@@ -13,6 +13,16 @@ function badStaticIv(key) {
   return crypto.createCipheriv('aes-256-gcm', key, iv);
 }
 
+function badStringIv(key) {
+  // ruleid: wise-cybersecurity.static-iv-nonce-js
+  return crypto.createCipheriv('aes-256-gcm', key, Buffer.from('static123456'));
+}
+
+function badRawStringIv(key) {
+  // ruleid: wise-cybersecurity.static-iv-nonce-js
+  return crypto.createCipheriv('aes-256-gcm', key, 'static123456');
+}
+
 function okRandomIv(key) {
   // ok: wise-cybersecurity.static-iv-nonce-js
   const iv = crypto.randomBytes(12);
