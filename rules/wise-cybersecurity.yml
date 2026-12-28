@@ -1,0 +1,109 @@
+rules:
+  - id: wise-cybersecurity.aes-ecb-mode
+    languages: [javascript, typescript, python, go, java, csharp]
+    severity: ERROR
+    message: >
+      AES-ECB mode leaks plaintext patterns because identical 16-byte blocks produce identical ciphertext.
+      Use AES-256-GCM or ChaCha20-Poly1305 (AEAD) instead.
+      Lab: https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#aes
+    metadata:
+      category: security
+      cwe: "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      references:
+        - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#aes
+    pattern-either:
+      - pattern: crypto.createCipheriv("aes-128-ecb", ...)
+      - pattern: crypto.createCipheriv("aes-256-ecb", ...)
+      - pattern: Cipher.getInstance("AES/ECB/PKCS5Padding")
+      - pattern: Cipher.getInstance("AES/ECB/NoPadding")
+      - pattern: CipherMode.ECB
+      - pattern: AES.new($KEY, AES.MODE_ECB)
+
+  - id: wise-cybersecurity.static-iv-nonce
+    languages: [javascript, typescript, python, java]
+    severity: ERROR
+    message: >
+      Hardcoded or static IV/nonce detected. Reusing an IV with AES-GCM leaks the XOR of plaintexts
+      and can expose the authentication key. Generate a fresh 12-byte CSPRNG nonce per encryption.
+      Lab: https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#aes
+    metadata:
+      category: security
+      cwe: "CWE-329: Generation of Predictable IV with CBC Mode"
+      references:
+        - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#aes
+    pattern-either:
+      - pattern: crypto.createCipheriv("aes-256-gcm", $KEY, "...")
+      - pattern: crypto.createCipheriv("aes-256-gcm", $KEY, Buffer.from("...", ...))
+      - pattern: $AES.encrypt(b"...", ...)
+      - pattern: new GCMParameterSpec(128, "...".getBytes(...))
+
+  - id: wise-cybersecurity.weak-password-hash
+    languages: [javascript, typescript, python, go, java, csharp]
+    severity: WARNING
+    message: >
+      Fast hashes (MD5, SHA-1, or raw SHA-256) are vulnerable to GPU brute-forcing when used for passwords.
+      Use memory-hard Argon2id (RFC 9106) or bcrypt instead.
+      Lab: https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#argon
+    metadata:
+      category: security
+      cwe: "CWE-916: Use of Password Hash With Insufficient Computational Effort"
+      references:
+        - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#argon
+    pattern-either:
+      - pattern: hashlib.md5($PW)
+      - pattern: hashlib.sha1($PW)
+      - pattern: crypto.createHash("md5").update($PW)
+      - pattern: crypto.createHash("sha1").update($PW)
+      - pattern: md5.Sum($PW)
+      - pattern: MessageDigest.getInstance("MD5")
+
+  - id: wise-cybersecurity.tls-verify-disabled
+    languages: [python, javascript, typescript, go]
+    severity: ERROR
+    message: >
+      TLS certificate verification is disabled, exposing traffic to Man-in-the-Middle (MitM) interception.
+      Remove verify=False / rejectUnauthorized: false / InsecureSkipVerify: true.
+      Lab: https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#tls
+    metadata:
+      category: security
+      cwe: "CWE-295: Improper Certificate Validation"
+      references:
+        - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#tls
+    pattern-either:
+      - pattern: requests.$METHOD(..., verify=False, ...)
+      - pattern: "rejectUnauthorized: false"
+      - pattern: "InsecureSkipVerify: true"
+
+  - id: wise-cybersecurity.jwt-unverified-or-unpinned
+    languages: [javascript, typescript, python]
+    severity: ERROR
+    message: >
+      JWT verification is disabled or missing algorithm pinning, allowing alg:none or HS/RS key-confusion attacks.
+      Always pin allowed asymmetric algorithms (e.g., ['EdDSA', 'ES256']) and verify audience & expiration.
+      Lab: https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#sig
+    metadata:
+      category: security
+      cwe: "CWE-347: Improper Verification of Cryptographic Signature"
+      references:
+        - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#sig
+    pattern-either:
+      - pattern: jwt.decode($TOK)
+      - pattern: jwt.decode($TOK, ..., options={"verify_signature": False}, ...)
+      - pattern: jwt.verify($TOK, $KEY)
+
+  - id: wise-cybersecurity.non-constant-time-hmac
+    languages: [javascript, typescript, python]
+    severity: WARNING
+    message: >
+      Comparing HMAC signatures with === or == leaks timing side-channels.
+      Use crypto.timingSafeEqual (Node.js) or hmac.compare_digest (Python) on raw bytes.
+      Lab: https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#hmac
+    metadata:
+      category: security
+      cwe: "CWE-208: Observable Timing Discrepancy"
+      references:
+        - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#hmac
+    pattern-either:
+      - pattern: $SIG === $EXPECTED
+      - pattern: $EXPECTED === $SIG
+      - pattern: $SIG == $EXPECTED
