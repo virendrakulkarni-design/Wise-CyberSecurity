@@ -456,7 +456,7 @@
             <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="threat" aria-selected="false">9. Threat Model &amp; CBOM</button>
             <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="pqc" aria-selected="false">10. Post-Quantum</button>
             <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="news" aria-selected="false">11. Attacks &amp; Bugs</button>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="history" aria-selected="false">12. History &amp; Speed</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="history" aria-selected="false">12. Theory, Categories &amp; Evolution</button>
           </div>
           <div class="space-y-1 border-t border-[var(--sidebar-border)] pt-2.5">
             <div class="px-2 text-[11px] font-semibold uppercase text-[var(--sidebar-muted)]">Review &amp; Tools (13–15)</div>
@@ -816,6 +816,128 @@
           </svg>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">Diagram abbreviations: AEAD = Authenticated Encryption with Associated Data; MAC = Message Authentication Code; HMAC = Hash-based Message Authentication Code; HW = Hardware; PQC = Post-Quantum Cryptography; RSA = Rivest-Shamir-Adleman; ML-KEM = Module-Lattice-Based Key-Encapsulation Mechanism; KDF = Key Derivation Function.</p>
+      </div>
+
+      <!-- Holistic Categories & Why Each Exists -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-xl font-bold">Why 6 Distinct Categories? The Holistic Security Picture</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">No single algorithm can solve every security problem. Real systems like HTTPS (TLS 1.3), Signal, and cloud APIs combine <strong>six specialized categories</strong>—each built for a different threat model and performance budget.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <div class="flex items-center justify-between"><strong class="text-sm text-[var(--primary)]">1. Symmetric Encryption (AEAD)</strong><span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[10px]">AES-GCM · ChaCha20</span></div>
+            <p class="text-[var(--muted-foreground)]"><strong>The Need:</strong> Fast confidentiality + tamper detection for gigabytes of data (TLS traffic, DB fields, disk encryption) using one shared secret key.</p>
+            <p><strong>Why asymmetric isn't used here:</strong> RSA/ECC are ~1,000× slower and have tiny payload limits.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <div class="flex items-center justify-between"><strong class="text-sm text-[var(--primary)]">2. Cryptographic Hashing</strong><span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[10px]">SHA-256 · SHA-3 · BLAKE3</span></div>
+            <p class="text-[var(--muted-foreground)]"><strong>The Need:</strong> Keyless, deterministic 256-bit fingerprints for integrity checks, Merkle trees, Git commits, and certificate digests.</p>
+            <p><strong>Why it's not encryption:</strong> Hashing is strictly one-way—there is no key and no decryption.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <div class="flex items-center justify-between"><strong class="text-sm text-[var(--primary)]">3. Message Authentication (MAC)</strong><span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[10px]">HMAC-SHA256 · Poly1305</span></div>
+            <p class="text-[var(--muted-foreground)]"><strong>The Need:</strong> Prove a message or webhook came from someone holding a shared secret key—and wasn't modified in transit.</p>
+            <p><strong>Why plain SHA-256 fails:</strong> Anyone can recompute a raw SHA-256 hash; HMAC binds a secret key.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <div class="flex items-center justify-between"><strong class="text-sm text-[var(--primary)]">4. Asymmetric Signatures</strong><span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[10px]">Ed25519 · ECDSA · ML-DSA</span></div>
+            <p class="text-[var(--muted-foreground)]"><strong>The Need:</strong> Publicly verifiable proof of origin &amp; non-repudiation (JWTs, TLS certs, Git/Sigstore releases). Sign with private key; anyone verifies with public key.</p>
+            <p><strong>Why HMAC isn't enough:</strong> HMAC requires sharing the same secret with every verifier.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <div class="flex items-center justify-between"><strong class="text-sm text-[var(--primary)]">5. Key Exchange &amp; KEMs</strong><span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[10px]">X25519 · ECDHE · ML-KEM</span></div>
+            <p class="text-[var(--muted-foreground)]"><strong>The Need:</strong> Establish a fresh shared symmetric key over an untrusted network without ever sending the secret key, enabling Perfect Forward Secrecy.</p>
+            <p><strong>Why it's paired with signatures:</strong> Key exchange alone doesn't prove identity (stops MITM).</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <div class="flex items-center justify-between"><strong class="text-sm text-[var(--primary)]">6. Password &amp; Key KDFs</strong><span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[10px]">Argon2id · bcrypt · HKDF</span></div>
+            <p class="text-[var(--muted-foreground)]"><strong>The Need:</strong> Two opposite jobs: <em>slow down</em> offline GPU cracking of human passwords (Argon2id) and <em>cleanly derive</em> subkeys from high-entropy secrets (HKDF).</p>
+            <p><strong>Why SHA-256 fails for passwords:</strong> Fast hashes let GPUs test billions of guesses/sec.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Theory of All Algorithm Families -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-xl font-bold">How the Algorithms Actually Work (Core Theory)</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">Under the hood, modern cryptography relies on a handful of clean mathematical building blocks:</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <strong class="text-sm text-[var(--primary)]">Symmetric Ciphers: SPN vs ARX + AEAD</strong>
+            <p class="text-[var(--muted-foreground)] leading-relaxed"><strong>AES-GCM:</strong> Runs 14 rounds (for 256-bit keys) of a Substitution-Permutation Network (<code>SubBytes</code>, <code>ShiftRows</code>, <code>MixColumns</code>, <code>AddRoundKey</code>) in Counter (CTR) mode to turn a block cipher into a keystream, then computes a polynomial <code>GHASH</code> authentication tag over AAD + ciphertext.</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed"><strong>ChaCha20-Poly1305:</strong> Uses constant-time Add-Rotate-XOR (ARX) operations with zero lookup tables (immune to cache-timing attacks) paired with Poly1305 one-time MAC.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <strong class="text-sm text-[var(--primary)]">Hashing: Compression, Sponges &amp; Trees</strong>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Every secure hash provides three guarantees: <strong>Preimage resistance</strong> (can't invert), <strong>Second-preimage resistance</strong> (can't match an existing input), and <strong>Collision resistance</strong> (can't find two inputs with the same digest) plus the <strong>Avalanche Effect</strong> (1 bit flip changes ~50% of output bits).</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed"><strong>Constructions:</strong> SHA-256 uses sequential Merkle–Damgård compression; SHA-3 uses a Keccak <em>Sponge</em> (absorb blocks, squeeze output); BLAKE3 uses a parallel <em>Merkle tree</em> for multi-core SIMD speed.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <strong class="text-sm text-[var(--primary)]">MACs &amp; HMAC Construction</strong>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Plain Merkle–Damgård hashes like SHA-256 suffer from <em>length-extension attacks</em> if you naively compute <code>SHA256(key || msg)</code>. <strong>HMAC</strong> wraps the hash twice: <code>H((K ⊕ opad) || H((K ⊕ ipad) || msg))</code>, neutralizing length extension and proving key possession.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <strong class="text-sm text-[var(--primary)]">Asymmetric Trapdoors: Factoring vs Elliptic Curves</strong>
+            <p class="text-[var(--muted-foreground)] leading-relaxed"><strong>RSA:</strong> Security relies on the hardness of factoring <code>N = p × q</code> (2048–4096 bits needed).<br><strong>ECC (P-256 / Curve25519):</strong> Relies on the Elliptic Curve Discrete Logarithm Problem (ECDLP)—easy to multiply point <code>G</code> by scalar <code>k</code>, infeasible to recover <code>k</code> from <code>k·G</code>. Achieves 128-bit security with tiny 256-bit keys. <strong>Ed25519</strong> derives nonces deterministically so nonce reuse can never leak the private key.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <strong class="text-sm text-[var(--primary)]">Password KDFs vs Key Expansion (HKDF)</strong>
+            <p class="text-[var(--muted-foreground)] leading-relaxed"><strong>Argon2id:</strong> Allocates a large RAM matrix (e.g., 19–64 MiB) and mixes data-independent (Argon2i, side-channel safe) and data-dependent (Argon2d, GPU/ASIC-resistant) passes. Filling RAM starves massively parallel GPUs.<br><strong>HKDF:</strong> Fast two-step <em>Extract-and-Expand</em> (RFC 5869) that turns an ECDH/ML-KEM shared secret into separate AES-GCM and HMAC subkeys.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <strong class="text-sm text-[var(--primary)]">Post-Quantum Math: Lattices &amp; Hash Trees</strong>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">Shor's quantum algorithm solves factoring (RSA) and ECDLP (ECC) in polynomial time. <strong>ML-KEM (FIPS 203)</strong> and <strong>ML-DSA (FIPS 204)</strong> rely on Module Learning With Errors (MLWE)—finding a secret vector in a noisy high-dimensional lattice—while <strong>SLH-DSA (FIPS 205)</strong> relies purely on stateless hash trees.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evolution of Techniques -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-xl font-bold">Evolution of Techniques: Why Old Methods Were Replaced</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">Every modern algorithm exists because an earlier technique broke in production. Follow the 4 upgrade paths:</p>
+        </div>
+        <div class="space-y-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <strong class="text-[var(--primary)]">1. Symmetric Encryption Evolution</strong>
+            <div class="flex flex-wrap items-center gap-1.5 leading-relaxed">
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--error)]">DES (56-bit, cracked 1998)</span><span>→</span>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--warning)]">3DES (slow, 64-bit Sweet32)</span><span>→</span>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--warning)]">AES-CBC (unauthenticated; padding oracles)</span><span>→</span>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--success)] font-semibold text-[var(--success)]">AES-256-GCM &amp; ChaCha20-Poly1305 (AEAD)</span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <strong class="text-[var(--primary)]">2. Cryptographic Hashing Evolution</strong>
+            <div class="flex flex-wrap items-center gap-1.5 leading-relaxed">
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--error)]">MD5 (collisions, Flame 2012)</span><span>→</span>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--error)]">SHA-1 (SHAttered PDF 2017)</span><span>→</span>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--success)] font-semibold text-[var(--success)]">SHA-256 (Merkle–Damgård standard)</span><span>→</span>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--success)] font-semibold text-[var(--success)]">SHA-3 (Sponge) &amp; BLAKE3 (SIMD Tree)</span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <strong class="text-[var(--primary)]">3. Password Storage Evolution</strong>
+            <div class="flex flex-wrap items-center gap-1.5 leading-relaxed">
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--error)]">Plaintext / Unsalted MD5 (rainbow tables)</span><span>→</span>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--error)]">Salted SHA-256 (GPU-crackable)</span><span>→</span>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--warning)]">PBKDF2 / bcrypt (CPU/4KB cache)</span><span>→</span>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--success)] font-semibold text-[var(--success)]">Argon2id (Memory-hard + Side-channel safe)</span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <strong class="text-[var(--primary)]">4. Key Exchange &amp; Signatures Evolution</strong>
+            <div class="flex flex-wrap items-center gap-1.5 leading-relaxed">
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--error)]">Static RSA Key Transport (no PFS, ROBOT)</span><span>→</span>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--warning)]">ECDSA (random nonce risk, PS3)</span><span>→</span>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--success)] font-semibold text-[var(--success)]">X25519 + Ed25519 (PFS + deterministic)</span><span>→</span>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--primary)] font-semibold text-[var(--primary)]">Hybrid X25519+ML-KEM &amp; ML-DSA (PQC)</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
