@@ -13,9 +13,11 @@
   <meta property="og:title" content="Wise-CyberSecurity — Interactive Cryptography &amp; AppSec Academy" />
   <meta property="og:description" content="Learn AES-256-GCM, Argon2id, ECDSA, ECDH, JWTs, HMAC webhooks, and Post-Quantum Cryptography with live browser labs and 5-language Vulnerable vs. Fixed code." />
   <meta property="og:url" content="https://virendrakulkarni-design.github.io/Wise-CyberSecurity/" />
+  <meta property="og:image" content="https://virendrakulkarni-design.github.io/Wise-CyberSecurity/assets/cyber-champ-banner.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Wise-CyberSecurity — Interactive Cryptography &amp; AppSec Academy" />
   <meta name="twitter:description" content="15 interactive labs and 5-language Vulnerable vs. Fixed examples covering AES-GCM, Argon2id, JWTs, webhooks, and Post-Quantum Cryptography." />
+  <meta name="twitter:image" content="https://virendrakulkarni-design.github.io/Wise-CyberSecurity/assets/cyber-champ-banner.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -345,6 +347,9 @@
           </span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <span id="visit-badge" class="text-xs font-bold tabular-nums px-3 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]" title="Total page visits">
+            Visits: —
+          </span>
           <span id="xp-badge" class="text-xs font-bold tabular-nums px-3 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--success)]">
             Mastery: 1 / 15 Modules
           </span>
@@ -418,11 +423,18 @@
     <!-- Main Layout: LHS Navigation (Ordered Beginner Journey: Start Here + Steps 1-14) + Content -->
     <div class="flex flex-col lg:flex-row lg:items-start gap-5">
       <aside class="lg:w-64 lg:shrink-0 lg:sticky lg:top-6 bg-[var(--sidebar-bg)] text-[var(--sidebar-fg)] border border-[var(--sidebar-border)] rounded-xl p-3 sm:p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold uppercase text-[var(--sidebar-muted)]">Learning Path (15)</span>
-          <button id="nav-mobile-toggle" type="button" aria-expanded="false" aria-controls="lhs-nav" class="lg:hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--sidebar-hover)] text-[var(--sidebar-fg)] border border-[var(--sidebar-border)] cursor-pointer">
+        <div class="flex items-center gap-3 pb-3 border-b border-[var(--sidebar-border)]">
+          <img src="assets/cyber-champ-crest.png" alt="Cyber Security Champ Crest" class="w-12 h-12 rounded-full ring-2 ring-[var(--primary)] shrink-0" />
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[var(--sidebar-fg)] truncate">Cyber Security Champ</div>
+            <div class="text-[11px] font-mono text-[var(--sidebar-muted)] truncate">Practical Security Lab</div>
+          </div>
+          <button id="nav-mobile-toggle" type="button" aria-expanded="false" aria-controls="lhs-nav" class="ml-auto lg:hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--sidebar-hover)] text-[var(--sidebar-fg)] border border-[var(--sidebar-border)] cursor-pointer shrink-0">
             Menu ▾
           </button>
+        </div>
+        <div class="hidden lg:flex items-center justify-between px-1">
+          <span class="text-[11px] font-bold uppercase text-[var(--sidebar-muted)]">Learning Path (15)</span>
         </div>
         <nav id="lhs-nav" aria-label="Learning Modules" class="hidden lg:block space-y-3">
           <div class="space-y-1">
@@ -458,6 +470,43 @@
 
     <!-- START HERE: ROADMAP & QUICK REFERENCE -->
     <section id="tab-roadmap" class="tab-panel space-y-5">
+      <!-- Channel Banner Showcase + Live Insights -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
+          <div class="xl:col-span-7 space-y-3">
+            <div class="text-xs font-mono font-bold uppercase text-[var(--success)]">// PRACTICAL CYBERSECURITY FOR STUDENTS &amp; DEVS</div>
+            <h2 class="text-xl sm:text-2xl font-bold text-balance">Live Insights &amp; Cyber Security Champ Hub</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] border-t-2 border-t-[var(--primary)]">
+                <div class="text-[11px] uppercase font-semibold text-[var(--muted-foreground)]">Page Visits</div>
+                <div id="insight-total-visits" class="text-lg sm:text-xl font-bold tabular-nums text-[var(--primary)] mt-0.5">—</div>
+                <div id="insight-visit-source" class="text-[10px] text-[var(--muted-foreground)]">Loading counter...</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] border-t-2 border-t-[var(--success)]">
+                <div class="text-[11px] uppercase font-semibold text-[var(--muted-foreground)]">Your Views</div>
+                <div id="insight-local-visits" class="text-lg sm:text-xl font-bold tabular-nums text-[var(--success)] mt-0.5">1</div>
+                <div class="text-[10px] text-[var(--muted-foreground)]">This browser</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] border-t-2 border-t-[var(--warning)]">
+                <div class="text-[11px] uppercase font-semibold text-[var(--muted-foreground)]">Completed</div>
+                <div id="insight-modules-done" class="text-lg sm:text-xl font-bold tabular-nums text-[var(--foreground)] mt-0.5">1 / 15</div>
+                <div class="text-[10px] text-[var(--muted-foreground)]">Modules visited</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] border-t-2 border-t-[var(--chart-4)]">
+                <div class="text-[11px] uppercase font-semibold text-[var(--muted-foreground)]">Top Module</div>
+                <div id="insight-top-module" class="text-xs sm:text-sm font-bold text-[var(--foreground)] mt-1 truncate">Start Here</div>
+                <div class="text-[10px] text-[var(--muted-foreground)]">Most explored</div>
+              </div>
+            </div>
+          </div>
+          <div class="xl:col-span-5">
+            <div class="rounded-xl overflow-hidden border border-[var(--primary)] bg-[var(--content)]">
+              <img src="assets/cyber-champ-banner.png" alt="Cyber Security Champ — Master real security tools and concepts in 60 seconds" class="w-full h-auto block" />
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Beginner Start Here Hero -->
       <div class="bg-[var(--card)] border border-[var(--primary)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -1163,6 +1212,54 @@
       setTimeout(() => { e.target.textContent = 'Copy CSS Tokens'; }, 1200);
     });
 
+    // --- Live Page Visits & Insights Counter ---
+    let tabHits = JSON.parse(localStorage.getItem('wcs_tab_hits') || '{"roadmap":1}');
+    function updateInsightsUI() {
+      const doneEl = document.getElementById('insight-modules-done');
+      if (doneEl && typeof visitedTabs !== 'undefined') {
+        doneEl.textContent = `${Math.min(15, visitedTabs.size)} / 15`;
+      }
+      const topEl = document.getElementById('insight-top-module');
+      if (topEl && typeof learningOrder !== 'undefined') {
+        const topEntry = Object.entries(tabHits).sort((a, b) => b[1] - a[1])[0];
+        if (topEntry) {
+          const mod = learningOrder.find(m => m.id === topEntry[0]);
+          topEl.textContent = mod ? mod.label : topEntry[0];
+        }
+      }
+    }
+    async function initVisitInsights() {
+      const localCount = (Number(localStorage.getItem('wcs_local_visits') || '0')) + 1;
+      localStorage.setItem('wcs_local_visits', String(localCount));
+      const localEl = document.getElementById('insight-local-visits');
+      if (localEl) localEl.textContent = localCount.toLocaleString();
+
+      const totalEl = document.getElementById('insight-total-visits');
+      const srcEl = document.getElementById('insight-visit-source');
+      const badgeEl = document.getElementById('visit-badge');
+      const setVisits = (n, label) => {
+        const formatted = Number(n).toLocaleString();
+        if (totalEl) totalEl.textContent = formatted;
+        if (badgeEl) badgeEl.textContent = `Visits: ${formatted}`;
+        if (srcEl) srcEl.textContent = label;
+      };
+      setVisits(localCount, 'Local browser count');
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3000);
+        const res = await fetch('https://api.counterapi.dev/v1/virendrakulkarni-design-wise-cybersecurity/visits/up', { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.count === 'number') setVisits(data.count, 'Global live counter');
+        }
+      } catch {
+        // Keep graceful local browser count if offline or blocked
+      }
+      updateInsightsUI();
+    }
+    initVisitInsights();
+
     const learningOrder = [
       { id: 'roadmap', step: 0, label: 'Start Here', stage: 'Overview', goal: 'Pick your starting point or jump into quick-reference tools.' },
       { id: 'aes', step: 1, label: 'AES-GCM Encryption', stage: 'Stage 1: Protect Stored Data', goal: 'Encrypt data, detect 1-bit tampering, and see why reusing a nonce breaks security.' },
@@ -1242,6 +1339,7 @@
       const c = Math.min(TOTAL_MODULES, visitedTabs.size);
       document.getElementById('xp-badge').textContent = `Mastery: ${c} / ${TOTAL_MODULES} Modules`;
       document.getElementById('mastery-bar').style.transform = `scaleX(${c / TOTAL_MODULES})`;
+      updateInsightsUI();
       tabBtns.forEach(b => {
         b.dataset.visited = (b.dataset.tab !== 'roadmap' && visitedTabs.has(b.dataset.tab)) ? 'true' : 'false';
       });
@@ -1275,6 +1373,8 @@
       tabBtns.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
       tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + t));
       visitedTabs.add(t);
+      tabHits[t] = (tabHits[t] || 0) + 1;
+      localStorage.setItem('wcs_tab_hits', JSON.stringify(tabHits));
       updateMastery();
       if (updateHash && location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
       window.scrollTo({ top: 0, behavior: 'smooth' });
