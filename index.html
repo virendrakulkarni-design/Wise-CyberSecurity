@@ -7,6 +7,7 @@
   <meta name="description" content="Free interactive cybersecurity and cryptography guide for software developers: live AES-GCM, Argon2id, ECDSA, ECDH, HKDF, and JWT labs with Node.js, Python, Go, C#, and Java examples." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://virendrakulkarni-design.github.io/Wise-CyberSecurity/" />
+  <link rel="icon" type="image/png" href="assets/cyber-champ-logo.png" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Wise-CyberSecurity" />
   <meta property="og:title" content="Wise-CyberSecurity — Interactive Cryptography &amp; AppSec Academy" />
@@ -84,7 +85,38 @@
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root, html[data-theme="nordic-arctic"] {
+    :root, html[data-theme="cyber-champ"] {
+      --background: #060c14;
+      --content: #0b1523;
+      --card: rgba(13, 23, 38, 0.94);
+      --border: #17344a;
+      --card-border: #132b3e;
+      --foreground: #f0f9ff;
+      --muted-foreground: #94a3b8;
+      --primary: #00e5ff;
+      --primary-foreground: #03151a;
+      --secondary: #102438;
+      --secondary-foreground: #cffafe;
+      --code-foreground: #38bdf8;
+      --success: #00e676;
+      --warning: #ffb300;
+      --error: #ff5252;
+      --error-foreground: #ffffff;
+      --chart-1: #00e5ff;
+      --chart-2: #00e676;
+      --chart-3: #ffb300;
+      --chart-4: #a78bfa;
+      --sidebar-bg: #040911;
+      --sidebar-fg: #e6f7ff;
+      --sidebar-muted: #5eead4;
+      --sidebar-border: #122c42;
+      --sidebar-hover: rgba(0, 229, 255, 0.10);
+      --bg-glow-1: rgba(0, 229, 255, 0.16);
+      --bg-glow-2: rgba(0, 230, 118, 0.08);
+      --bg-grid: rgba(0, 229, 255, 0.045);
+      --card-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.7);
+    }
+    html[data-theme="nordic-arctic"] {
       --background: #edf4f5;
       --content: #f6fafb;
       --card: #ffffff;
@@ -307,9 +339,9 @@
     <header class="bg-[var(--card)] border border-[var(--border)] border-t-2 border-t-[var(--primary)] rounded-xl p-5 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
-            <svg class="w-3.5 h-3.5 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 5-3.5 8.5-7 9.5C8.5 20.5 5 17 5 12V6l7-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l1.75 1.75L15 10.5"/></svg>
-            Wise-CyberSecurity • One-Stop Academy
+          <span class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--success)] border border-[var(--border)]">
+            <img src="assets/cyber-champ-logo.png" alt="Cyber Security Champ" class="w-5 h-5 rounded-full ring-1 ring-[var(--primary)]" />
+            // Cyber Security Champ • Wise-CyberSecurity
           </span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -320,6 +352,7 @@
             Reset
           </button>
           <select id="theme-select" aria-label="Select Color Theme" class="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">
+            <option value="cyber-champ">● Cyber Security Champ</option>
             <option value="nordic-arctic">● Nordic Arctic</option>
             <option value="midnight-cyber">● Midnight Cyber</option>
             <option value="emerald-vault">● Emerald Vault</option>
@@ -337,7 +370,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <strong class="text-sm text-[var(--foreground)]">Live Theme &amp; Style Guide</strong>
-            <span id="sg-theme-name" class="ml-2 px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--primary)] font-semibold">Nordic Arctic</span>
+            <span id="sg-theme-name" class="ml-2 px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--primary)] font-semibold">Cyber Security Champ</span>
           </div>
           <div class="flex gap-2">
             <button id="sg-copy-tokens" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">Copy CSS Tokens</button>
@@ -352,13 +385,20 @@
         </div>
       </div>
 
-      <div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-balance">
-          Cybersecurity &amp; Cryptography for Developers
-        </h1>
-        <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed text-pretty mt-1.5">
-          Learn how the core algorithms work, where real code breaks them, and what to ship in production.
-        </p>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <h1 class="text-2xl sm:text-3xl font-bold text-balance">
+            Cybersecurity &amp; Cryptography for Developers
+          </h1>
+          <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed text-pretty">
+            Master real security tools &amp; concepts: learn how core algorithms work, where real code breaks them, and what to ship in production.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-[11px] font-bold uppercase">
+          <span class="px-2.5 py-1 rounded-md border border-[var(--primary)] text-[var(--primary)] bg-[var(--content)]">Free Tools</span>
+          <span class="px-2.5 py-1 rounded-md border border-[var(--success)] text-[var(--success)] bg-[var(--content)]">Live Browser Labs</span>
+          <span class="px-2.5 py-1 rounded-md border border-[var(--warning)] text-[var(--warning)] bg-[var(--content)]">5 Languages</span>
+        </div>
       </div>
 
       <!-- Production Disclaimer -->
@@ -1078,6 +1118,7 @@
 
     // --- Theme Picker & Live Style Guide ---
     const themeNames = {
+      'cyber-champ': 'Cyber Security Champ',
       'nordic-arctic': 'Nordic Arctic',
       'midnight-cyber': 'Midnight Cyber',
       'emerald-vault': 'Emerald Vault',
@@ -1089,7 +1130,7 @@
       const swatches = document.getElementById('sg-swatches');
       const nameEl = document.getElementById('sg-theme-name');
       if (!swatches || !nameEl) return;
-      const t = document.documentElement.dataset.theme || 'nordic-arctic';
+      const t = document.documentElement.dataset.theme || 'cyber-champ';
       nameEl.textContent = themeNames[t] || t;
       const cs = getComputedStyle(document.documentElement);
       swatches.innerHTML = sgTokenKeys.map(k => {
@@ -1098,14 +1139,14 @@
       }).join('');
     }
     function applyTheme(t) {
-      if (!themeNames[t]) t = 'nordic-arctic';
+      if (!themeNames[t]) t = 'cyber-champ';
       document.documentElement.dataset.theme = t;
       localStorage.setItem('wcs_theme', t);
       const sel = document.getElementById('theme-select');
       if (sel) sel.value = t;
       renderStyleGuide();
     }
-    applyTheme(localStorage.getItem('wcs_theme') || 'nordic-arctic');
+    applyTheme(localStorage.getItem('wcs_theme') || 'cyber-champ');
     document.getElementById('theme-select')?.addEventListener('change', (e) => applyTheme(e.target.value));
     document.getElementById('style-guide-btn')?.addEventListener('click', () => {
       document.getElementById('style-guide-panel')?.classList.toggle('hidden');
