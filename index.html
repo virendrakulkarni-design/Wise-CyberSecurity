@@ -166,6 +166,7 @@
             <button class="wiz-lang-btn pill-btn px-2.5 py-1 rounded text-xs border border-[var(--border)] cursor-pointer" data-lang="node" data-active="true">Node.js</button>
             <button class="wiz-lang-btn pill-btn px-2.5 py-1 rounded text-xs border border-[var(--border)] cursor-pointer" data-lang="python" data-active="false">Python</button>
             <button class="wiz-lang-btn pill-btn px-2.5 py-1 rounded text-xs border border-[var(--border)] cursor-pointer" data-lang="go" data-active="false">Go</button>
+            <button class="wiz-lang-btn pill-btn px-2.5 py-1 rounded text-xs border border-[var(--border)] cursor-pointer" data-lang="csharp" data-active="false">C# (.NET)</button>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -735,60 +736,70 @@
         vuln: {
           node: `// ❌ VULNERABLE: Hardcoded zero IV (reusing nonce leaks plaintext XORs)\nconst iv = Buffer.alloc(12, 0);\nconst cipher = crypto.createCipheriv('aes-256-gcm', key, iv);`,
           python: `# ❌ VULNERABLE: Static nonce in AES-GCM\nnonce = b'\\x00' * 12\nct = AESGCM(key).encrypt(nonce, data, None)`,
-          go: `// ❌ VULNERABLE: Reusing zero nonce\nnonce := make([]byte, gcm.NonceSize())\nct := gcm.Seal(nil, nonce, plaintext, nil)`
+          go: `// ❌ VULNERABLE: Reusing zero nonce\nnonce := make([]byte, gcm.NonceSize())\nct := gcm.Seal(nil, nonce, plaintext, nil)`,
+          csharp: `// ❌ VULNERABLE: Zeroed 12-byte nonce reused across encryptions\nbyte[] nonce = new byte[12]; // All zeros!\nusing var aes = new AesGcm(key, 16);\naes.Encrypt(nonce, pt, ct, tag);`
         },
         fixed: {
           node: `// ✅ FIXED: Fresh 96-bit IV (rotate key before ~2^32 msgs; NIST SP 800-38D)\nconst iv = crypto.randomBytes(12);\nconst cipher = crypto.createCipheriv('aes-256-gcm', key, iv);\nconst ct = Buffer.concat([cipher.update(pt, 'utf8'), cipher.final()]);\nconst tag = cipher.getAuthTag(); // Store iv + tag + ct\n// Decrypt: decipher.setAuthTag(tag) MUST be called before decipher.final()\nconst dec = crypto.createDecipheriv('aes-256-gcm', key, iv);\ndec.setAuthTag(tag);\nconst out = Buffer.concat([dec.update(ct), dec.final()]);`,
           python: `# ✅ FIXED: Fresh 96-bit os.urandom nonce (tag appended & verified automatically)\nnonce = os.urandom(12)\nct = AESGCM(key).encrypt(nonce, data, aad)\npt = AESGCM(key).decrypt(nonce, ct, aad)`,
-          go: `// ✅ FIXED: crypto/rand nonce (AEAD appends & verifies 16-byte tag automatically)\nnonce := make([]byte, gcm.NonceSize())\nio.ReadFull(rand.Reader, nonce)\nout := gcm.Seal(nonce, nonce, plaintext, aad)\npt, err := gcm.Open(nil, out[:12], out[12:], aad)`
+          go: `// ✅ FIXED: crypto/rand nonce (AEAD appends & verifies 16-byte tag automatically)\nnonce := make([]byte, gcm.NonceSize())\nio.ReadFull(rand.Reader, nonce)\nout := gcm.Seal(nonce, nonce, plaintext, aad)\npt, err := gcm.Open(nil, out[:12], out[12:], aad)`,
+          csharp: `// ✅ FIXED: Fresh 96-bit CSPRNG nonce + 16-byte tag (.NET 8+ AesGcm)\nbyte[] nonce = RandomNumberGenerator.GetBytes(12), tag = new byte[16], ct = new byte[pt.Length];\nusing var aes = new AesGcm(key, 16);\naes.Encrypt(nonce, pt, ct, tag, aad); // Store nonce + tag + ct\naes.Decrypt(nonce, ct, tag, outPt, aad); // Verifies tag automatically`
         }
       },
       sha: {
         vuln: {
           node: `// ❌ VULNERABLE: Using fast SHA-256 as a MAC (length-extension attack)\nconst sig = crypto.createHash('sha256').update(secret + body).digest('hex');`,
           python: `# ❌ VULNERABLE: Naive H(secret + msg)\nsig = hashlib.sha256(secret + body).hexdigest()`,
-          go: `// ❌ VULNERABLE: Raw SHA-256 with secret prefix\nh := sha256.Sum256(append(secret, body...))`
+          go: `// ❌ VULNERABLE: Raw SHA-256 with secret prefix\nh := sha256.Sum256(append(secret, body...))`,
+          csharp: `// ❌ VULNERABLE: Raw SHA256(secret + body) allows length-extension\nbyte[] sig = SHA256.HashData([..secret, ..body]);`
         },
         fixed: {
           node: `// ✅ FIXED: Use HMAC-SHA256 for keyed auth; SHA-256/BLAKE3 for integrity only\nconst sig = crypto.createHmac('sha256', secret).update(body).digest('hex');`,
           python: `# ✅ FIXED: hmac.new with SHA-256\nsig = hmac.new(secret, body, hashlib.sha256).hexdigest()`,
-          go: `// ✅ FIXED: crypto/hmac\nmac := hmac.New(sha256.New, secret); mac.Write(body)`
+          go: `// ✅ FIXED: crypto/hmac\nmac := hmac.New(sha256.New, secret); mac.Write(body)`,
+          csharp: `// ✅ FIXED: Use HMACSHA256 for keyed authentication\nbyte[] sig = HMACSHA256.HashData(secret, body);`
         }
       },
       argon: {
         vuln: {
           node: `// ❌ VULNERABLE: Salted SHA-256 (~180B guesses/sec on 8× GPUs!)\nconst hash = crypto.createHash('sha256').update(salt + password).digest('hex');`,
           python: `# ❌ VULNERABLE: Fast hash for passwords\nhash_val = hashlib.sha256(salt + password.encode()).hexdigest()`,
-          go: `// ❌ VULNERABLE: Fast SHA-256\nh := sha256.Sum256([]byte(salt + password))`
+          go: `// ❌ VULNERABLE: Fast SHA-256\nh := sha256.Sum256([]byte(salt + password))`,
+          csharp: `// ❌ VULNERABLE: Fast SHA-256 for user passwords\nbyte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(salt + password));`
         },
         fixed: {
           node: `// ✅ FIXED: Argon2id (RFC 9106 Option 2: 64 MiB, t=3, p=4)\nconst hash = await argon2.hash(password, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3, parallelism: 4 });`,
           python: `# ✅ FIXED: argon2-cffi (RFC 9106)\nph = PasswordHasher(memory_cost=65536, time_cost=3, parallelism=4)\nhash_val = ph.hash(password)`,
-          go: `// ✅ FIXED: golang.org/x/crypto/argon2\nhash := argon2.IDKey([]byte(pw), salt, 3, 64*1024, 4, 32)`
+          go: `// ✅ FIXED: golang.org/x/crypto/argon2\nhash := argon2.IDKey([]byte(pw), salt, 3, 64*1024, 4, 32)`,
+          csharp: `// ✅ FIXED: Konscious.Security.Cryptography.Argon2id (RFC 9106 Option 2)\nusing var argon2 = new Argon2id(Encoding.UTF8.GetBytes(pw)) {\n  Salt = salt, MemorySize = 65536, Iterations = 3, DegreeOfParallelism = 4\n};\nbyte[] hash = argon2.GetBytes(32);`
         }
       },
       sig: {
         vuln: {
           node: `// ❌ VULNERABLE: No algorithm pinning (allows alg:none & HS/RS key confusion)\nconst claims = jwt.verify(token, publicKey);`,
           python: `# ❌ VULNERABLE: Unpinned algorithms\nclaims = jwt.decode(token, pub_key, options={"verify_signature": True})`,
-          go: `// ❌ VULNERABLE: Accepting any signing method without checking\ntoken, _ := jwt.Parse(tokStr, func(t *jwt.Token) (any, error) { return pubKey, nil })`
+          go: `// ❌ VULNERABLE: Accepting any signing method without checking\ntoken, _ := jwt.Parse(tokStr, func(t *jwt.Token) (any, error) { return pubKey, nil })`,
+          csharp: `// ❌ VULNERABLE: Validating without ValidAlgorithms or audience checks\nhandler.ValidateToken(tok, new TokenValidationParameters { IssuerSigningKey = pubKey }, out _);`
         },
         fixed: {
           node: `// ✅ FIXED: Pin algorithm, issuer, and audience (RFC 8725)\nconst claims = jwt.verify(token, publicKey, { algorithms: ['EdDSA', 'ES256'], audience: 'api.myapp.com' });`,
           python: `# ✅ FIXED: Explicit algorithms + aud/exp checks\nclaims = jwt.decode(token, pub_key, algorithms=["EdDSA", "ES256"], audience="api.myapp.com")`,
-          go: `// ✅ FIXED: jwt.WithValidMethods + WithAudience\njwt.Parse(tokStr, keyFunc, jwt.WithValidMethods([]string{"EdDSA", "ES256"}), jwt.WithAudience("api.myapp.com"))`
+          go: `// ✅ FIXED: jwt.WithValidMethods + WithAudience\njwt.Parse(tokStr, keyFunc, jwt.WithValidMethods([]string{"EdDSA", "ES256"}), jwt.WithAudience("api.myapp.com"))`,
+          csharp: `// ✅ FIXED: Pin ValidAlgorithms, ValidAudience & ValidateLifetime\nvar tvp = new TokenValidationParameters {\n  IssuerSigningKey = pubKey, ValidAlgorithms = [SecurityAlgorithms.EcdsaSha256],\n  ValidAudience = "api.myapp.com", ValidateLifetime = true\n};`
         }
       },
       hmac: {
         vuln: {
           node: `// ❌ VULNERABLE: Parsed JSON + === timing leak + no timestamp check\nconst expected = hmac(secret, JSON.stringify(req.body));\nif (req.headers['x-sig'] === expected) { ... }`,
           python: `# ❌ VULNERABLE: Re-serialized JSON + ==\nexpected = hmac.new(sec, json.dumps(req.json).encode(), 'sha256').hexdigest()\nif sig == expected: ...`,
-          go: `// ❌ VULNERABLE: String == comparison\nif headerSig == expectedHex { ... }`
+          go: `// ❌ VULNERABLE: String == comparison\nif headerSig == expectedHex { ... }`,
+          csharp: `// ❌ VULNERABLE: Timing leak via SequenceEqual/== on parsed JSON\nif (computedHex == headerSig) { ... }`
         },
         fixed: {
           node: `// ✅ FIXED: Raw body + 5-min replay window + timingSafeEqual\nif (Math.abs(Date.now()/1000 - ts) > 300) throw Error('Expired');\ncrypto.timingSafeEqual(Buffer.from(expected), Buffer.from(actual));`,
           python: `# ✅ FIXED: Raw request.data + replay check + compare_digest\nif abs(time.time() - ts) > 300: raise ValueError("Expired")\nhmac.compare_digest(expected, actual)`,
-          go: `// ✅ FIXED: Raw body bytes + hmac.Equal (constant-time)\nif !hmac.Equal(expectedMAC, actualMAC) { return ErrInvalid }`
+          go: `// ✅ FIXED: Raw body bytes + hmac.Equal (constant-time)\nif !hmac.Equal(expectedMAC, actualMAC) { return ErrInvalid }`,
+          csharp: `// ✅ FIXED: Raw UTF-8 body + 5-min replay check + FixedTimeEquals\nif (Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - ts) > 300) throw new UnauthorizedAccessException();\nbool ok = CryptographicOperations.FixedTimeEquals(expectedMac, actualMac);`
         }
       }
     };
@@ -803,7 +814,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Vulnerable ❌ vs. Fixed ✅ Code</span>
             <div class="flex flex-wrap gap-1">
-              ${['node', 'python', 'go'].map(l => `<button class="cb-lang px-2 py-0.5 rounded text-xs border border-[var(--border)] cursor-pointer ${l===lang?'bg-[var(--primary)] text-[var(--primary-foreground)]':'bg-[var(--content)]'}" data-l="${l}">${l==='node'?'Node.js':l==='python'?'Python':'Go'}</button>`).join('')}
+              ${['node', 'python', 'go', 'csharp'].map(l => `<button class="cb-lang px-2 py-0.5 rounded text-xs border border-[var(--border)] cursor-pointer ${l===lang?'bg-[var(--primary)] text-[var(--primary-foreground)]':'bg-[var(--content)]'}" data-l="${l}">${l==='node'?'Node.js':l==='python'?'Python':l==='go'?'Go':'C# (.NET)'}</button>`).join('')}
               <button class="cb-copy px-2 py-0.5 rounded text-xs border border-[var(--success)] text-[var(--success)] bg-[var(--content)] cursor-pointer">Copy Fixed</button>
             </div>
           </div>
@@ -826,12 +837,12 @@
     // --- Decision Wizard ---
     let wizLang = 'node', wizCase = 'db_encrypt';
     const wizardData = {
-      db_encrypt: { pick: "AES-256-GCM (or XChaCha20-Poly1305 via libsodium)", avoid: "AES-ECB, static IVs", why: "AEAD provides confidentiality + tamper detection. Random 96-bit IVs are safe for ~2³² messages per key—rotate keys via KMS before reaching that limit.", code: { node: "const iv = crypto.randomBytes(12);\nconst c = crypto.createCipheriv('aes-256-gcm', key32, iv);\nconst ct = Buffer.concat([c.update(pt, 'utf8'), c.final()]);\nconst tag = c.getAuthTag(); // On decrypt: decipher.setAuthTag(tag) before final()", python: "nonce = os.urandom(12)\nct = AESGCM(key).encrypt(nonce, data, aad)", go: "nonce := make([]byte, 12); io.ReadFull(rand.Reader, nonce)\nct := gcm.Seal(nonce, nonce, data, aad)" } },
-      passwords: { pick: "Argon2id (RFC 9106 / OWASP)", avoid: "MD5, SHA-1, raw SHA-256", why: "Memory-hard limits GPU advantage.", code: { node: "await argon2.hash(pw, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3 });", python: "PasswordHasher(memory_cost=65536, time_cost=3, parallelism=4).hash(pw)", go: "argon2.IDKey([]byte(pw), salt, 3, 64*1024, 4, 32)" } },
-      jwt: { pick: "Ed25519 (EdDSA) or ECDSA P-256 (ES256)", avoid: "alg:none, unpinned algorithms", why: "Pin allowed algorithms, `aud`, and `exp` on every verify call.", code: { node: "jwt.verify(tok, pubKey, { algorithms: ['EdDSA', 'ES256'], audience: 'api' });", python: "jwt.decode(tok, pub_key, algorithms=['EdDSA', 'ES256'], audience='api')", go: "jwt.Parse(tok, kf, jwt.WithValidMethods([]string{\"EdDSA\"}))" } },
-      webhooks: { pick: "HMAC-SHA256 + Raw Body + timingSafeEqual", avoid: "JSON.stringify(req.body), ===", why: "Hash exact raw bytes + timestamp to stop replay & timing leaks.", code: { node: "crypto.timingSafeEqual(expectedBuf, actualBuf);", python: "hmac.compare_digest(expected_hex, actual_hex)", go: "hmac.Equal(expectedMAC, actualMAC)" } },
-      checksum: { pick: "Sigstore / minisign (Authenticity) + SHA-256 (Corruption)", avoid: "MD5, SHA-1, or same-server-only hashes", why: "A SHA-256 hash on the same server only catches accidental corruption—an attacker who compromises that server can swap both the file and the hash. Use cryptographic signatures (Sigstore/minisign) for authenticity.", code: { node: "// Verify signed release artifact (Sigstore/cosign or minisign) + SHA-256\ncrypto.createHash('sha256').update(buf).digest('hex');", python: "# Verify detached signature (minisign/cosign) before trusting checksum\nhashlib.sha256(data).hexdigest()", go: "// Use sigstore-go or minisign for authenticity; sha256 for integrity\nsha256.Sum256(data)" } },
-      key_exchange: { pick: "Hybrid X25519 + ML-KEM-768 (TLS 1.3)", avoid: "Static RSA key transport", why: "Forward secrecy + Post-Quantum protection.", code: { node: "// Terminate TLS 1.3 with hybrid PQC groups at ingress/CDN", python: "# Enforce TLS 1.3+ with cert verification", go: "tls.Config{MinVersion: tls.VersionTLS13}" } }
+      db_encrypt: { pick: "AES-256-GCM (or XChaCha20-Poly1305 via libsodium)", avoid: "AES-ECB, static IVs", why: "AEAD provides confidentiality + tamper detection. Random 96-bit IVs are safe for ~2³² messages per key—rotate keys via KMS before reaching that limit.", code: { node: "const iv = crypto.randomBytes(12);\nconst c = crypto.createCipheriv('aes-256-gcm', key32, iv);\nconst ct = Buffer.concat([c.update(pt, 'utf8'), c.final()]);\nconst tag = c.getAuthTag(); // On decrypt: decipher.setAuthTag(tag) before final()", python: "nonce = os.urandom(12)\nct = AESGCM(key).encrypt(nonce, data, aad)\npt = AESGCM(key).decrypt(nonce, ct, aad)", go: "nonce := make([]byte, 12); io.ReadFull(rand.Reader, nonce)\nout := gcm.Seal(nonce, nonce, data, aad)\npt, err := gcm.Open(nil, out[:12], out[12:], aad)", csharp: "byte[] nonce = RandomNumberGenerator.GetBytes(12), tag = new byte[16], ct = new byte[pt.Length];\nusing var aes = new AesGcm(key32, 16);\naes.Encrypt(nonce, pt, ct, tag, aad);\naes.Decrypt(nonce, ct, tag, outPt, aad);" } },
+      passwords: { pick: "Argon2id (RFC 9106 / OWASP)", avoid: "MD5, SHA-1, raw SHA-256", why: "Memory-hard limits GPU advantage.", code: { node: "await argon2.hash(pw, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3 });", python: "PasswordHasher(memory_cost=65536, time_cost=3, parallelism=4).hash(pw)", go: "argon2.IDKey([]byte(pw), salt, 3, 64*1024, 4, 32)", csharp: "using var a2 = new Argon2id(Encoding.UTF8.GetBytes(pw)) { Salt = salt, MemorySize = 65536, Iterations = 3, DegreeOfParallelism = 4 };\nbyte[] hash = a2.GetBytes(32);" } },
+      jwt: { pick: "Ed25519 (EdDSA) or ECDSA P-256 (ES256)", avoid: "alg:none, unpinned algorithms", why: "Pin allowed algorithms, `aud`, and `exp` on every verify call.", code: { node: "jwt.verify(tok, pubKey, { algorithms: ['EdDSA', 'ES256'], audience: 'api' });", python: "jwt.decode(tok, pub_key, algorithms=['EdDSA', 'ES256'], audience='api')", go: "jwt.Parse(tok, kf, jwt.WithValidMethods([]string{\"EdDSA\"}))", csharp: "new TokenValidationParameters { IssuerSigningKey = pubKey, ValidAlgorithms = [SecurityAlgorithms.EcdsaSha256], ValidAudience = \"api\", ValidateLifetime = true };" } },
+      webhooks: { pick: "HMAC-SHA256 + Raw Body + timingSafeEqual", avoid: "JSON.stringify(req.body), ===", why: "Hash exact raw bytes + timestamp to stop replay & timing leaks.", code: { node: "crypto.timingSafeEqual(expectedBuf, actualBuf);", python: "hmac.compare_digest(expected_hex, actual_hex)", go: "hmac.Equal(expectedMAC, actualMAC)", csharp: "CryptographicOperations.FixedTimeEquals(expectedMac, actualMac);" } },
+      checksum: { pick: "Sigstore / minisign (Authenticity) + SHA-256 (Corruption)", avoid: "MD5, SHA-1, or same-server-only hashes", why: "A SHA-256 hash on the same server only catches accidental corruption—an attacker who compromises that server can swap both the file and the hash. Use cryptographic signatures (Sigstore/minisign) for authenticity.", code: { node: "// Verify signed release artifact (Sigstore/cosign or minisign) + SHA-256\ncrypto.createHash('sha256').update(buf).digest('hex');", python: "# Verify detached signature (minisign/cosign) before trusting checksum\nhashlib.sha256(data).hexdigest()", go: "// Use sigstore-go or minisign for authenticity; sha256 for integrity\nsha256.Sum256(data)", csharp: "// Verify detached signature (Sigstore/minisign) for authenticity; SHA256 for corruption\nbyte[] hash = SHA256.HashData(fileBytes);" } },
+      key_exchange: { pick: "Hybrid X25519 + ML-KEM-768 (TLS 1.3)", avoid: "Static RSA key transport", why: "Forward secrecy + Post-Quantum protection.", code: { node: "// Terminate TLS 1.3 with hybrid PQC groups at ingress/CDN", python: "# Enforce TLS 1.3+ with cert verification", go: "tls.Config{MinVersion: tls.VersionTLS13}", csharp: "// Enforce TLS 1.3 in Kestrel / HttpClient\nnew SslClientAuthenticationOptions { EnabledSslProtocols = SslProtocols.Tls13 };" } }
     };
     function renderWizard() {
       const d = wizardData[wizCase];
