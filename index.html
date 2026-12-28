@@ -1417,11 +1417,12 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       setTimeout(() => { e.target.textContent = 'Copy CSS Tokens'; }, 1200);
     });
 
-    // --- Live Page Visits & Insights Counter ---
-    let tabHits = JSON.parse(localStorage.getItem('wcs_tab_hits') || '{"roadmap":1}');
+    // --- Local Page Visits & Insights Counter (Zero Third-Party Tracking) ---
+    let tabHits = JSON.parse(localStorage.getItem('wcs_tab_hits') || '{"history":1}');
+    let visitedTabs = new Set(JSON.parse(localStorage.getItem('wcs_visited') || '["history"]'));
     function updateInsightsUI() {
       const doneEl = document.getElementById('insight-modules-done');
-      if (doneEl && typeof visitedTabs !== 'undefined') {
+      if (doneEl) {
         doneEl.textContent = `${Math.min(16, visitedTabs.size)} / 16`;
       }
       const topEl = document.getElementById('insight-top-module');
@@ -1433,7 +1434,7 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
         }
       }
     }
-    async function initVisitInsights() {
+    function initVisitInsights() {
       const localCount = (Number(localStorage.getItem('wcs_local_visits') || '0')) + 1;
       localStorage.setItem('wcs_local_visits', String(localCount));
       const localEl = document.getElementById('insight-local-visits');
@@ -1442,28 +1443,12 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       const totalEl = document.getElementById('insight-total-visits');
       const srcEl = document.getElementById('insight-visit-source');
       const badgeEl = document.getElementById('visit-badge');
-      const setVisits = (n, label) => {
-        const formatted = Number(n).toLocaleString();
-        if (totalEl) totalEl.textContent = formatted;
-        if (badgeEl) badgeEl.textContent = `Visits: ${formatted}`;
-        if (srcEl) srcEl.textContent = label;
-      };
-      setVisits(localCount, 'Local browser count');
-      try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 3000);
-        const res = await fetch('https://api.counterapi.dev/v1/virendrakulkarni-design-wise-cybersecurity/visits/up', { signal: ctrl.signal });
-        clearTimeout(timer);
-        if (res.ok) {
-          const data = await res.json();
-          if (typeof data.count === 'number') setVisits(data.count, 'Global live counter');
-        }
-      } catch {
-        // Keep graceful local browser count if offline or blocked
-      }
+      const formatted = localCount.toLocaleString();
+      if (totalEl) totalEl.textContent = formatted;
+      if (badgeEl) badgeEl.textContent = `Visits: ${formatted}`;
+      if (srcEl) srcEl.textContent = 'Local browser only (no external tracking)';
       updateInsightsUI();
     }
-    initVisitInsights();
 
     const learningOrder = [
       { id: 'roadmap', step: 0, label: 'Overview & Wizard', stage: 'Overview', goal: 'Pick your starting point or jump into quick-reference tools.' },
@@ -1490,7 +1475,7 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       { title: 'STAGE 4 • TEST, TOOLS & EXAMS', steps: ['quiz', 'glossary', 'tools'], desc: 'Quiz, glossary, free security tools, and certification prep kits.' }
     ];
     const TOTAL_MODULES = learningOrder.length;
-    let visitedTabs = new Set(JSON.parse(localStorage.getItem('wcs_visited') || '["history"]'));
+    initVisitInsights();
     const tabBtns = document.querySelectorAll('.tab-btn'), tabPanels = document.querySelectorAll('.tab-panel');
 
     function getNextUnvisited() {
