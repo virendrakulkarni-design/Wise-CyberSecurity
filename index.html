@@ -84,10 +84,41 @@
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
+    :root, html[data-theme="nordic-arctic"] {
+      --background: #edf4f5;
+      --content: #f6fafb;
+      --card: #ffffff;
+      --border: #cfe0e3;
+      --card-border: #dce9eb;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --secondary: #e2eff1;
+      --secondary-foreground: #0f2e30;
+      --code-foreground: #0369a1;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --error-foreground: #ffffff;
+      --chart-1: #0284c7;
+      --chart-2: #0d9488;
+      --chart-3: #d97706;
+      --chart-4: #7c3aed;
+      --sidebar-bg: #0b393b;
+      --sidebar-fg: #f0fdfa;
+      --sidebar-muted: #7dd3c8;
+      --sidebar-border: #134e4a;
+      --sidebar-hover: rgba(255, 255, 255, 0.08);
+      --bg-glow-1: rgba(13, 148, 136, 0.09);
+      --bg-glow-2: rgba(2, 132, 199, 0.08);
+      --bg-grid: rgba(11, 57, 59, 0.035);
+      --card-shadow: 0 6px 20px -10px rgba(11, 57, 59, 0.14);
+    }
+    html[data-theme="midnight-cyber"] {
       --background: #070b14;
       --content: #0f172a;
-      --card: rgba(17, 25, 43, 0.92);
+      --card: rgba(17, 25, 43, 0.94);
       --border: #263554;
       --card-border: #1e2b45;
       --foreground: #f8fafc;
@@ -105,36 +136,108 @@
       --chart-2: #8b5cf6;
       --chart-3: #f59e0b;
       --chart-4: #ec4899;
+      --sidebar-bg: #091020;
+      --sidebar-fg: #f1f5f9;
+      --sidebar-muted: #64748b;
+      --sidebar-border: #1e293b;
+      --sidebar-hover: rgba(56, 189, 248, 0.10);
       --bg-glow-1: rgba(6, 182, 212, 0.14);
       --bg-glow-2: rgba(99, 102, 241, 0.11);
       --bg-grid: rgba(56, 189, 248, 0.045);
       --card-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
     }
-    html.light-theme {
-      --background: #edf2f7;
-      --content: #f8fafc;
-      --card: rgba(255, 255, 255, 0.94);
-      --border: #cbd5e1;
-      --card-border: #dbe4ef;
+    html[data-theme="emerald-vault"] {
+      --background: #071411;
+      --content: #0d211c;
+      --card: #102923;
+      --border: #1f473d;
+      --card-border: #193b32;
+      --foreground: #ecfdf5;
+      --muted-foreground: #86efac;
+      --primary: #10b981;
+      --primary-foreground: #022c22;
+      --secondary: #16382f;
+      --secondary-foreground: #d1fae5;
+      --code-foreground: #34d399;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --error-foreground: #ffffff;
+      --chart-1: #10b981;
+      --chart-2: #06b6d4;
+      --chart-3: #f59e0b;
+      --chart-4: #a78bfa;
+      --sidebar-bg: #05231c;
+      --sidebar-fg: #ecfdf5;
+      --sidebar-muted: #6ee7b7;
+      --sidebar-border: #114237;
+      --sidebar-hover: rgba(16, 185, 129, 0.12);
+      --bg-glow-1: rgba(16, 185, 129, 0.14);
+      --bg-glow-2: rgba(20, 184, 166, 0.10);
+      --bg-grid: rgba(16, 185, 129, 0.045);
+      --card-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+    }
+    html[data-theme="indigo-atelier"] {
+      --background: #f1f3f9;
+      --content: #f8f9fc;
+      --card: #ffffff;
+      --border: #d5daea;
+      --card-border: #e2e6f3;
       --foreground: #0f172a;
       --muted-foreground: #475569;
-      --primary: #0284c7;
+      --primary: #4f46e5;
       --primary-foreground: #ffffff;
-      --secondary: #e2e8f0;
-      --secondary-foreground: #1e293b;
-      --code-foreground: #0369a1;
+      --secondary: #e8ebf7;
+      --secondary-foreground: #1e1b4b;
+      --code-foreground: #4338ca;
       --success: #16a34a;
       --warning: #d97706;
       --error: #dc2626;
       --error-foreground: #ffffff;
-      --chart-1: #0284c7;
-      --chart-2: #7c3aed;
+      --chart-1: #4f46e5;
+      --chart-2: #0284c7;
       --chart-3: #d97706;
       --chart-4: #db2777;
-      --bg-glow-1: rgba(2, 132, 199, 0.10);
-      --bg-glow-2: rgba(99, 102, 241, 0.08);
-      --bg-grid: rgba(2, 132, 199, 0.055);
-      --card-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+      --sidebar-bg: #1e1b4b;
+      --sidebar-fg: #eef2ff;
+      --sidebar-muted: #a5b4fc;
+      --sidebar-border: #312e81;
+      --sidebar-hover: rgba(255, 255, 255, 0.10);
+      --bg-glow-1: rgba(79, 70, 229, 0.08);
+      --bg-glow-2: rgba(14, 165, 233, 0.07);
+      --bg-grid: rgba(79, 70, 229, 0.04);
+      --card-shadow: 0 6px 20px -10px rgba(30, 27, 75, 0.12);
+    }
+    html[data-theme="amber-terminal"] {
+      --background: #12100e;
+      --content: #1c1917;
+      --card: #221e1b;
+      --border: #3f3832;
+      --card-border: #322c27;
+      --foreground: #fafaf9;
+      --muted-foreground: #a8a29e;
+      --primary: #f59e0b;
+      --primary-foreground: #1c1917;
+      --secondary: #292524;
+      --secondary-foreground: #e7e5e4;
+      --code-foreground: #fbbf24;
+      --success: #22c55e;
+      --warning: #fb923c;
+      --error: #ef4444;
+      --error-foreground: #ffffff;
+      --chart-1: #f59e0b;
+      --chart-2: #fb923c;
+      --chart-3: #38bdf8;
+      --chart-4: #a78bfa;
+      --sidebar-bg: #181512;
+      --sidebar-fg: #fef3c7;
+      --sidebar-muted: #a8a29e;
+      --sidebar-border: #352f29;
+      --sidebar-hover: rgba(245, 158, 11, 0.12);
+      --bg-glow-1: rgba(245, 158, 11, 0.12);
+      --bg-glow-2: rgba(234, 88, 12, 0.08);
+      --bg-grid: rgba(245, 158, 11, 0.035);
+      --card-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.6);
     }
     body {
       background-color: var(--background);
@@ -150,10 +253,14 @@
       box-shadow: var(--card-shadow);
     }
     .tab-btn {
+      color: var(--sidebar-fg);
+      background-color: transparent;
+      border-color: transparent;
       transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
     }
     .tab-btn:not([aria-selected="true"]):hover {
-      border-color: var(--primary);
+      background-color: var(--sidebar-hover);
+      border-color: var(--sidebar-border);
     }
     .tab-btn[aria-selected="true"],
     .pill-btn[data-active="true"] {
@@ -162,7 +269,7 @@
       border-color: var(--primary);
     }
     .tab-btn[data-visited="true"]:not([aria-selected="true"]) {
-      border-color: var(--success);
+      border-color: rgba(34, 197, 94, 0.45);
     }
     .tab-btn[data-visited="true"]:not([aria-selected="true"])::before {
       content: "✓ ";
@@ -212,9 +319,36 @@
           <button id="reset-progress" class="px-2.5 py-1 rounded-full text-xs bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)] cursor-pointer" title="Reset saved progress">
             Reset
           </button>
-          <button id="theme-toggle" class="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">
-            Light / Dark
+          <select id="theme-select" aria-label="Select Color Theme" class="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">
+            <option value="nordic-arctic">● Nordic Arctic</option>
+            <option value="midnight-cyber">● Midnight Cyber</option>
+            <option value="emerald-vault">● Emerald Vault</option>
+            <option value="indigo-atelier">● Indigo Atelier</option>
+            <option value="amber-terminal">● Amber Terminal</option>
+          </select>
+          <button id="style-guide-btn" type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
+            Style Guide
           </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Live Style Guide Panel -->
+      <div id="style-guide-panel" class="hidden p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong class="text-sm text-[var(--foreground)]">Live Theme &amp; Style Guide</strong>
+            <span id="sg-theme-name" class="ml-2 px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--primary)] font-semibold">Nordic Arctic</span>
+          </div>
+          <div class="flex gap-2">
+            <button id="sg-copy-tokens" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">Copy CSS Tokens</button>
+            <button id="sg-close" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">Close</button>
+          </div>
+        </div>
+        <div id="sg-swatches" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px] text-[var(--muted-foreground)]">
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]"><strong class="text-[var(--foreground)]">Typography:</strong> Sans UI + <code>tabular-nums</code> counters + monospace code blocks.</div>
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]"><strong class="text-[var(--foreground)]">Surface Hierarchy:</strong> Deep sidebar (<code>--sidebar-bg</code>), tinted canvas (<code>--background</code>), elevated cards (<code>--card</code>).</div>
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]"><strong class="text-[var(--foreground)]">Semantic States:</strong> <code>--primary</code> active actions, <code>--success</code> verified, <code>--warning</code> caution, <code>--error</code> exploit/alert.</div>
         </div>
       </div>
 
@@ -243,39 +377,39 @@
 
     <!-- Main Layout: LHS Navigation (Ordered Beginner Journey: Start Here + Steps 1-14) + Content -->
     <div class="flex flex-col lg:flex-row lg:items-start gap-5">
-      <aside class="lg:w-64 lg:shrink-0 lg:sticky lg:top-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+      <aside class="lg:w-64 lg:shrink-0 lg:sticky lg:top-6 bg-[var(--sidebar-bg)] text-[var(--sidebar-fg)] border border-[var(--sidebar-border)] rounded-xl p-3 sm:p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold uppercase text-[var(--primary)]">Learning Path (15)</span>
-          <button id="nav-mobile-toggle" type="button" aria-expanded="false" aria-controls="lhs-nav" class="lg:hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">
+          <span class="text-xs font-bold uppercase text-[var(--sidebar-muted)]">Learning Path (15)</span>
+          <button id="nav-mobile-toggle" type="button" aria-expanded="false" aria-controls="lhs-nav" class="lg:hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--sidebar-hover)] text-[var(--sidebar-fg)] border border-[var(--sidebar-border)] cursor-pointer">
             Menu ▾
           </button>
         </div>
         <nav id="lhs-nav" aria-label="Learning Modules" class="hidden lg:block space-y-3">
           <div class="space-y-1">
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="roadmap" aria-selected="true">Start Here</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="roadmap" aria-selected="true">Start Here</button>
           </div>
-          <div class="space-y-1 border-t border-[var(--card-border)] pt-2.5">
-            <div class="px-2 text-[11px] font-semibold uppercase text-[var(--muted-foreground)]">Core Crypto (1–6)</div>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="aes" aria-selected="false">1. AES-GCM</button>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="sha" aria-selected="false">2. SHA-256</button>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="argon" aria-selected="false">3. Argon2id</button>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="sig" aria-selected="false">4. Signatures &amp; JWT</button>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="ecdh" aria-selected="false">5. Key Exchange</button>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="hmac" aria-selected="false">6. Webhooks (HMAC)</button>
+          <div class="space-y-1 border-t border-[var(--sidebar-border)] pt-2.5">
+            <div class="px-2 text-[11px] font-semibold uppercase text-[var(--sidebar-muted)]">Core Crypto (1–6)</div>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="aes" aria-selected="false">1. AES-GCM</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="sha" aria-selected="false">2. SHA-256</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="argon" aria-selected="false">3. Argon2id</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="sig" aria-selected="false">4. Signatures &amp; JWT</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="ecdh" aria-selected="false">5. Key Exchange</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="hmac" aria-selected="false">6. Webhooks (HMAC)</button>
           </div>
-          <div class="space-y-1 border-t border-[var(--card-border)] pt-2.5">
-            <div class="px-2 text-[11px] font-semibold uppercase text-[var(--muted-foreground)]">Systems &amp; Threats (7–12)</div>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="tls" aria-selected="false">7. HTTPS, Auth &amp; KMS</button>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="breakit" aria-selected="false">8. Break It Lab</button>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="threat" aria-selected="false">9. Threat Model &amp; CBOM</button>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="pqc" aria-selected="false">10. Post-Quantum</button>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="news" aria-selected="false">11. Attacks &amp; Bugs</button>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="history" aria-selected="false">12. History &amp; Speed</button>
+          <div class="space-y-1 border-t border-[var(--sidebar-border)] pt-2.5">
+            <div class="px-2 text-[11px] font-semibold uppercase text-[var(--sidebar-muted)]">Systems &amp; Threats (7–12)</div>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="tls" aria-selected="false">7. HTTPS, Auth &amp; KMS</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="breakit" aria-selected="false">8. Break It Lab</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="threat" aria-selected="false">9. Threat Model &amp; CBOM</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="pqc" aria-selected="false">10. Post-Quantum</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="news" aria-selected="false">11. Attacks &amp; Bugs</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="history" aria-selected="false">12. History &amp; Speed</button>
           </div>
-          <div class="space-y-1 border-t border-[var(--card-border)] pt-2.5">
-            <div class="px-2 text-[11px] font-semibold uppercase text-[var(--muted-foreground)]">Review &amp; Reference (13–14)</div>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="quiz" aria-selected="false">13. Quiz</button>
-            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="glossary" aria-selected="false">14. Glossary</button>
+          <div class="space-y-1 border-t border-[var(--sidebar-border)] pt-2.5">
+            <div class="px-2 text-[11px] font-semibold uppercase text-[var(--sidebar-muted)]">Review &amp; Reference (13–14)</div>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="quiz" aria-selected="false">13. Quiz</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="glossary" aria-selected="false">14. Glossary</button>
           </div>
         </nav>
       </aside>
@@ -942,11 +1076,50 @@
     const toB64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
     const enc = new TextEncoder(), dec = new TextDecoder();
 
-    // --- Theme & localStorage Progress ---
-    if (localStorage.getItem('wcs_theme') === 'light') document.documentElement.classList.add('light-theme');
-    document.getElementById('theme-toggle').addEventListener('click', () => {
-      document.documentElement.classList.toggle('light-theme');
-      localStorage.setItem('wcs_theme', document.documentElement.classList.contains('light-theme') ? 'light' : 'dark');
+    // --- Theme Picker & Live Style Guide ---
+    const themeNames = {
+      'nordic-arctic': 'Nordic Arctic',
+      'midnight-cyber': 'Midnight Cyber',
+      'emerald-vault': 'Emerald Vault',
+      'indigo-atelier': 'Indigo Atelier',
+      'amber-terminal': 'Amber Terminal'
+    };
+    const sgTokenKeys = ['--background', '--sidebar-bg', '--card', '--primary', '--success', '--warning', '--error'];
+    function renderStyleGuide() {
+      const swatches = document.getElementById('sg-swatches');
+      const nameEl = document.getElementById('sg-theme-name');
+      if (!swatches || !nameEl) return;
+      const t = document.documentElement.dataset.theme || 'nordic-arctic';
+      nameEl.textContent = themeNames[t] || t;
+      const cs = getComputedStyle(document.documentElement);
+      swatches.innerHTML = sgTokenKeys.map(k => {
+        const val = cs.getPropertyValue(k).trim();
+        return `<div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--card-border)] space-y-1"><div class="h-6 rounded border border-[var(--border)]" style="background:${val};"></div><div class="font-mono text-[10px] font-bold text-[var(--foreground)]">${k}</div><div class="font-mono text-[10px] text-[var(--muted-foreground)] truncate">${val}</div></div>`;
+      }).join('');
+    }
+    function applyTheme(t) {
+      if (!themeNames[t]) t = 'nordic-arctic';
+      document.documentElement.dataset.theme = t;
+      localStorage.setItem('wcs_theme', t);
+      const sel = document.getElementById('theme-select');
+      if (sel) sel.value = t;
+      renderStyleGuide();
+    }
+    applyTheme(localStorage.getItem('wcs_theme') || 'nordic-arctic');
+    document.getElementById('theme-select')?.addEventListener('change', (e) => applyTheme(e.target.value));
+    document.getElementById('style-guide-btn')?.addEventListener('click', () => {
+      document.getElementById('style-guide-panel')?.classList.toggle('hidden');
+      renderStyleGuide();
+    });
+    document.getElementById('sg-close')?.addEventListener('click', () => {
+      document.getElementById('style-guide-panel')?.classList.add('hidden');
+    });
+    document.getElementById('sg-copy-tokens')?.addEventListener('click', (e) => {
+      const cs = getComputedStyle(document.documentElement);
+      const css = `:root {\n${sgTokenKeys.map(k => `  ${k}: ${cs.getPropertyValue(k).trim()};`).join('\n')}\n}`;
+      navigator.clipboard?.writeText(css);
+      e.target.textContent = 'Copied!';
+      setTimeout(() => { e.target.textContent = 'Copy CSS Tokens'; }, 1200);
     });
 
     const learningOrder = [
