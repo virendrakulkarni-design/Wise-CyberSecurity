@@ -1,6 +1,6 @@
 rules:
   - id: wise-cybersecurity.aes-ecb-mode
-    languages: [javascript, typescript, python, go, java, csharp]
+    languages: [javascript, typescript, python, java, csharp]
     severity: ERROR
     message: >
       AES-ECB mode leaks plaintext patterns because identical 16-byte blocks produce identical ciphertext.
@@ -23,7 +23,7 @@ rules:
     languages: [javascript, typescript, python, java]
     severity: ERROR
     message: >
-      Hardcoded or static IV/nonce detected. Reusing an IV with AES-GCM leaks the XOR of plaintexts
+      Hardcoded or zeroed IV/nonce detected. Reusing an IV with AES-GCM leaks the XOR of plaintexts
       and can expose the authentication key. Generate a fresh 12-byte CSPRNG nonce per encryption.
       Lab: https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#aes
     metadata:
@@ -32,16 +32,26 @@ rules:
       references:
         - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#aes
     pattern-either:
-      - pattern: crypto.createCipheriv("aes-256-gcm", $KEY, "...")
+      - pattern: |
+          $IV = Buffer.alloc(12, 0);
+          ...
+          crypto.createCipheriv("aes-256-gcm", $KEY, $IV);
+      - pattern: crypto.createCipheriv("aes-256-gcm", $KEY, Buffer.alloc(12, 0))
       - pattern: crypto.createCipheriv("aes-256-gcm", $KEY, Buffer.from("...", ...))
-      - pattern: $AES.encrypt(b"...", ...)
-      - pattern: new GCMParameterSpec(128, "...".getBytes(...))
+      - pattern: |
+          $NONCE = b"\x00" * 12
+          ...
+          $AES.encrypt($NONCE, ...)
+      - pattern: |
+          byte[] $IV = new byte[12];
+          ...
+          new GCMParameterSpec(128, $IV)
 
   - id: wise-cybersecurity.weak-password-hash
     languages: [javascript, typescript, python, go, java, csharp]
     severity: WARNING
     message: >
-      Fast hashes (MD5, SHA-1, or raw SHA-256) are vulnerable to GPU brute-forcing when used for passwords.
+      Fast hashes (MD5, SHA-1) are vulnerable to GPU brute-forcing when used for passwords.
       Use memory-hard Argon2id (RFC 9106) or bcrypt instead.
       Lab: https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#argon
     metadata:
@@ -56,12 +66,15 @@ rules:
       - pattern: crypto.createHash("sha1").update($PW)
       - pattern: md5.Sum($PW)
       - pattern: MessageDigest.getInstance("MD5")
+      - pattern: MD5.HashData($PW)
+      - pattern: MD5.Create()
+      - pattern: SHA1.HashData($PW)
 
   - id: wise-cybersecurity.tls-verify-disabled
     languages: [python, javascript, typescript, go]
     severity: ERROR
     message: >
-      TLS certificate verification is disabled, exposing traffic to Man-in-the-Middle (MitM) interception.
+      TLS certificate verification is disabled, exposing traffic to Man-in-the-Middle (MITM) interception.
       Remove verify=False / rejectUnauthorized: false / InsecureSkipVerify: true.
       Lab: https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#tls
     metadata:
@@ -71,8 +84,8 @@ rules:
         - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#tls
     pattern-either:
       - pattern: requests.$METHOD(..., verify=False, ...)
-      - pattern: "rejectUnauthorized: false"
-      - pattern: "InsecureSkipVerify: true"
+      - pattern: "{ ..., rejectUnauthorized: false, ... }"
+      - pattern: "tls.Config{ ..., InsecureSkipVerify: true, ... }"
 
   - id: wise-cybersecurity.jwt-unverified-or-unpinned
     languages: [javascript, typescript, python]
