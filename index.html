@@ -750,6 +750,28 @@
           <div id="brk3-log" class="code-box text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)]">Click Compute C1 ⊕ C2 ⊕ P1 to recover Message 2.</div>
         </div>
       </div>
+
+      <!-- CTF Scoreboard, Shareable Result & Printable Certificate -->
+      <div id="ctf-scoreboard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold">CTF Scoreboard &amp; Completion Certificate</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Exploit each challenge to capture its flag, then apply all 3 patches to unlock your shareable result &amp; printable certificate.</p>
+          </div>
+          <span id="ctf-score-pill" class="text-xs font-bold tabular-nums px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">Flags: 0 / 3 • Patches: 0 / 3</span>
+        </div>
+        <div id="ctf-badges" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="ctf-learner-name" type="text" placeholder="Your name for certificate (optional)" aria-label="Learner name for certificate" class="px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] flex-1 min-w-[200px]" />
+          <button id="ctf-copy-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer">Copy Shareable Result</button>
+          <button id="ctf-cert-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Print / Save Certificate</button>
+        </div>
+        <div id="ctf-cert-card" class="p-4 rounded-xl bg-[var(--content)] border border-[var(--primary)] space-y-1.5 text-xs">
+          <div class="font-mono text-[11px] uppercase text-[var(--primary)] font-bold">Cyber Security Champ Academy • Wise-CyberSecurity</div>
+          <div class="text-base font-bold" id="ctf-cert-title">Break It CTF Achievement</div>
+          <div class="text-[var(--muted-foreground)]" id="ctf-cert-body">Capture flags and apply patches above to record your completion on this device.</div>
+        </div>
+      </div>
     </section>
 
     <!-- STEP 9: THREAT MODEL IN 5 MIN & CRYPTO BILL OF MATERIALS (CBOM) -->
@@ -1897,11 +1919,57 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       document.querySelectorAll('.brk-btn').forEach(x => x.dataset.active = (x === b) ? 'true' : 'false');
       document.querySelectorAll('.brk-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'brk-' + b.dataset.brk));
     }));
+    const ctfMeta = [
+      { id: 'timing', flag: 'FLAG{TIMING_LEAK}', name: '1. HMAC Timing Oracle' },
+      { id: 'jwt', flag: 'FLAG{JWT_ALG_NONE}', name: '2. JWT alg: none' },
+      { id: 'nonce', flag: 'FLAG{NONCE_REUSE}', name: '3. GCM Nonce Reuse' }
+    ];
+    let ctfState = JSON.parse(localStorage.getItem('wcs_ctf') || '{"flags":[],"patches":[]}');
+    function renderCtfScoreboard() {
+      const fSet = new Set(ctfState.flags || []), pSet = new Set(ctfState.patches || []);
+      const pill = document.getElementById('ctf-score-pill');
+      if (pill) pill.textContent = `Flags: ${fSet.size} / 3 • Patches: ${pSet.size} / 3`;
+      const badges = document.getElementById('ctf-badges');
+      if (badges) {
+        badges.innerHTML = ctfMeta.map(m => {
+          const gotF = fSet.has(m.id), gotP = pSet.has(m.id);
+          return `<div class="p-3 rounded-lg bg-[var(--content)] border ${gotF && gotP ? 'border-[var(--success)]' : 'border-[var(--card-border)]'} space-y-1">
+            <div class="font-bold">${m.name}</div>
+            <div class="${gotF ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${gotF ? '🚩 ' + m.flag : '⬜ Flag not captured'}</div>
+            <div class="${gotP ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${gotP ? '🛡️ Patched' : '⬜ Not patched yet'}</div>
+          </div>`;
+        }).join('');
+      }
+      const nameVal = (document.getElementById('ctf-learner-name')?.value || '').trim();
+      const who = nameVal ? escHtml(nameVal) : 'Cyber Security Champ Learner';
+      const titleEl = document.getElementById('ctf-cert-title');
+      const bodyEl = document.getElementById('ctf-cert-body');
+      if (titleEl) titleEl.textContent = fSet.size === 3 && pSet.size === 3 ? `Certificate of Completion — ${who}` : `Break It CTF Progress — ${who}`;
+      if (bodyEl) bodyEl.textContent = `Captured ${fSet.size}/3 exploit flags and applied ${pSet.size}/3 production patches on Wise-CyberSecurity (${new Date().toISOString().slice(0, 10)}).`;
+    }
+    function recordCtf(kind, id) {
+      const arr = ctfState[kind] || (ctfState[kind] = []);
+      if (!arr.includes(id)) arr.push(id);
+      localStorage.setItem('wcs_ctf', JSON.stringify(ctfState));
+      renderCtfScoreboard();
+    }
+    document.getElementById('ctf-learner-name')?.addEventListener('input', renderCtfScoreboard);
+    document.getElementById('ctf-copy-btn')?.addEventListener('click', (e) => {
+      const fCount = (ctfState.flags || []).length, pCount = (ctfState.patches || []).length;
+      const txt = `I captured ${fCount}/3 CTF flags (FLAG{TIMING_LEAK}, FLAG{JWT_ALG_NONE}, FLAG{NONCE_REUSE}) and patched ${pCount}/3 crypto bugs on Wise-CyberSecurity! https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#breakit`;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      e.target.textContent = 'Copied Result!';
+      setTimeout(() => { e.target.textContent = 'Copy Shareable Result'; }, 1400);
+    });
+    document.getElementById('ctf-cert-btn')?.addEventListener('click', () => window.print());
+    renderCtfScoreboard();
+
     let brk1Patched = false;
     document.getElementById('brk1-patch').addEventListener('click', () => {
       brk1Patched = true;
       document.getElementById('brk1-state').textContent = 'Mode: PATCHED (timingSafeEqual — constant time)';
       document.getElementById('brk1-state').className = 'text-xs font-bold text-[var(--success)]';
+      recordCtf('patches', 'timing');
     });
     document.getElementById('brk1-attack').addEventListener('click', () => {
       const secret = 'a7f3c9';
@@ -1913,8 +1981,9 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       for (let i = 0; i < secret.length; i++) {
         out += `Pos ${i}: '${secret[i]}' took ${(15 * (i + 1)).toFixed(1)}ms (others ${(15 * i + 1).toFixed(1)}ms) -> recovered '${secret.slice(0, i + 1)}'\n`;
       }
-      out += `✅ EXPLOITED! Full secret token recovered: ${secret}`;
+      out += `✅ EXPLOITED! Full secret token recovered: ${secret} — FLAG{TIMING_LEAK}`;
       document.getElementById('brk1-log').textContent = out;
+      recordCtf('flags', 'timing');
     });
 
     let brk2Patched = false;
@@ -1922,6 +1991,7 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       brk2Patched = true;
       document.getElementById('brk2-state').textContent = "Mode: PATCHED (algorithms: ['ES256'] pinned)";
       document.getElementById('brk2-state').className = 'text-xs font-bold text-[var(--success)]';
+      recordCtf('patches', 'jwt');
     });
     document.getElementById('brk2-attack').addEventListener('click', () => {
       const hdr = JSON.parse(document.getElementById('brk2-header').value);
@@ -1929,7 +1999,8 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       if (brk2Patched) {
         document.getElementById('brk2-log').innerHTML = `<span class="text-[var(--success)] font-bold">401 Unauthorized:</span> Rejected alg="${hdr.alg}". Only ES256 is permitted.`;
       } else if (hdr.alg === 'none' && pay.role === 'admin') {
-        document.getElementById('brk2-log').innerHTML = `<span class="text-[var(--error)] font-bold">200 OK — EXPLOITED!</span> Server accepted unsigned alg="none" token and granted admin access to ${pay.sub}!`;
+        document.getElementById('brk2-log').innerHTML = `<span class="text-[var(--error)] font-bold">200 OK — EXPLOITED!</span> Server accepted unsigned alg="none" token and granted admin access to ${escHtml(pay.sub)}! <code>FLAG{JWT_ALG_NONE}</code>`;
+        recordCtf('flags', 'jwt');
       } else {
         document.getElementById('brk2-log').innerHTML = `<span class="text-[var(--warning)] font-semibold">403 Forbidden:</span> Current token has alg="${hdr.alg}", role="${pay.role}". Edit header to <code>"alg":"none"</code> and payload to <code>"role":"admin"</code> to exploit!`;
       }
@@ -1940,6 +2011,7 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       brk3Patched = true;
       document.getElementById('brk3-state').textContent = 'Mode: PATCHED (Fresh 96-bit Random IV per message)';
       document.getElementById('brk3-state').className = 'text-xs font-bold text-[var(--success)]';
+      recordCtf('patches', 'nonce');
     });
     document.getElementById('brk3-attack').addEventListener('click', async () => {
       if (brk3Patched) {
@@ -1954,6 +2026,7 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       const recovered = new Uint8Array(p1.length);
       for (let i = 0; i < p1.length; i++) recovered[i] = c1[i] ^ c2[i] ^ p1[i];
       document.getElementById('brk3-log').textContent = `C1 ⊕ C2 ⊕ P1 = "${dec.decode(recovered)}" ✅ EXPLOITED without the AES key!`;
+      recordCtf('flags', 'nonce');
     });
 
     // --- 5-Min Threat Model & CBOM ---
