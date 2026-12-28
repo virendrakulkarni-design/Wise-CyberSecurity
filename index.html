@@ -881,6 +881,19 @@
     };
     const wizDepMap = { db_encrypt: 'aes', passwords: 'argon', jwt: 'sig', webhooks: 'hmac', checksum: 'checksum', key_exchange: 'key_exchange' };
 
+    const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const renderDepBar = (dep, btnHtml = '') => dep
+      ? `<div class="mb-2 px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[11px] flex flex-wrap items-center justify-between gap-2"><span class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Package:</strong> <code>${escHtml(dep.pkg)}</code></span><div class="flex items-center gap-2 max-w-full"><code class="text-[var(--primary)] font-mono truncate max-w-full">${escHtml(dep.imp.replace(/\n/g, ' '))}</code>${btnHtml}</div></div>`
+      : '';
+    function bindCopyBtn(btn, text, label) {
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        navigator.clipboard?.writeText(text);
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = label; }, 1200);
+      });
+    }
+
     function renderCodeBlock(containerId, key) {
       const container = document.getElementById(containerId);
       if (!container) return;
@@ -893,28 +906,19 @@
             <span class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Vulnerable ❌ vs. Fixed ✅ Code</span>
             <div class="flex flex-wrap gap-1">
               ${['node', 'python', 'go', 'csharp', 'java'].map(l => `<button class="cb-lang px-2 py-0.5 rounded text-xs border border-[var(--border)] cursor-pointer ${l===lang?'bg-[var(--primary)] text-[var(--primary-foreground)]':'bg-[var(--content)]'}" data-l="${l}">${l==='node'?'Node.js':l==='python'?'Python':l==='go'?'Go':l==='csharp'?'C# (.NET)':'Java'}</button>`).join('')}
-              <button class="cb-copy-imp px-2 py-0.5 rounded text-xs border border-[var(--border)] text-[var(--primary)] bg-[var(--content)] cursor-pointer">Copy Imports</button>
+              ${dep ? '<button class="cb-copy-imp px-2 py-0.5 rounded text-xs border border-[var(--border)] text-[var(--primary)] bg-[var(--content)] cursor-pointer">Copy Imports</button>' : ''}
               <button class="cb-copy px-2 py-0.5 rounded text-xs border border-[var(--success)] text-[var(--success)] bg-[var(--content)] cursor-pointer">Copy Fixed</button>
             </div>
           </div>
-          ${dep ? `<div class="mb-2 px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] flex flex-wrap items-center justify-between gap-2"><span class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Package:</strong> <code>${dep.pkg}</code></span><code class="text-[var(--primary)] font-mono truncate max-w-full">${dep.imp.replace(/\n/g, ' ')}</code></div>` : ''}
+          ${renderDepBar(dep)}
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <pre class="code-pre text-xs p-3 rounded-lg bg-[var(--content)] border border-[var(--error)] text-[var(--foreground)]">${d.vuln[lang]}</pre>
-            <pre class="code-pre text-xs p-3 rounded-lg bg-[var(--content)] border border-[var(--success)] text-[var(--foreground)]">${d.fixed[lang]}</pre>
+            <pre class="code-pre text-xs p-3 rounded-lg bg-[var(--content)] border border-[var(--error)] text-[var(--foreground)]">${escHtml(d.vuln[lang])}</pre>
+            <pre class="code-pre text-xs p-3 rounded-lg bg-[var(--content)] border border-[var(--success)] text-[var(--foreground)]">${escHtml(d.fixed[lang])}</pre>
           </div>
         `;
         container.querySelectorAll('.cb-lang').forEach(b => b.addEventListener('click', () => { lang = b.dataset.l; draw(); }));
-        container.querySelector('.cb-copy-imp')?.addEventListener('click', (e) => {
-          if (!dep) return;
-          navigator.clipboard?.writeText(dep.imp);
-          e.target.textContent = 'Copied!';
-          setTimeout(() => { e.target.textContent = 'Copy Imports'; }, 1200);
-        });
-        container.querySelector('.cb-copy').addEventListener('click', (e) => {
-          navigator.clipboard?.writeText(d.fixed[lang]);
-          e.target.textContent = 'Copied!';
-          setTimeout(() => { e.target.textContent = 'Copy Fixed'; }, 1200);
-        });
+        if (dep) bindCopyBtn(container.querySelector('.cb-copy-imp'), dep.imp, 'Copy Imports');
+        bindCopyBtn(container.querySelector('.cb-copy'), d.fixed[lang], 'Copy Fixed');
       };
       draw();
     }
@@ -938,15 +942,10 @@
       document.getElementById('wizard-output').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2"><div class="text-sm sm:text-base font-bold text-[var(--success)]">Recommended: ${d.pick}</div><span class="text-xs text-[var(--error)] font-medium">Avoid: ${d.avoid}</span></div>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${d.why}</p>
-        ${dep ? `<div class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[11px] flex flex-wrap items-center justify-between gap-2"><span class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Package:</strong> <code>${dep.pkg}</code></span><div class="flex items-center gap-2"><code class="text-[var(--primary)] font-mono">${dep.imp.replace(/\n/g, ' ')}</code><button id="wiz-copy-imp" class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--primary)] bg-[var(--background)] cursor-pointer">Copy Imports</button></div></div>` : ''}
-        <pre class="code-pre text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)]">${d.code[wizLang]}</pre>
+        ${renderDepBar(dep, '<button id="wiz-copy-imp" class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--primary)] bg-[var(--background)] cursor-pointer">Copy Imports</button>')}
+        <pre class="code-pre text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)]">${escHtml(d.code[wizLang])}</pre>
       `;
-      document.getElementById('wiz-copy-imp')?.addEventListener('click', (e) => {
-        if (!dep) return;
-        navigator.clipboard?.writeText(dep.imp);
-        e.target.textContent = 'Copied!';
-        setTimeout(() => { e.target.textContent = 'Copy Imports'; }, 1200);
-      });
+      if (dep) bindCopyBtn(document.getElementById('wiz-copy-imp'), dep.imp, 'Copy Imports');
     }
     document.querySelectorAll('.wiz-btn').forEach(b => b.addEventListener('click', () => { wizCase = b.dataset.usecase; renderWizard(); }));
     document.querySelectorAll('.wiz-lang-btn').forEach(b => b.addEventListener('click', () => { wizLang = b.dataset.lang; renderWizard(); }));
