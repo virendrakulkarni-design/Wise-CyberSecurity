@@ -196,6 +196,29 @@
         </div>
         <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
+
+      <!-- Practice Platforms & Next Steps -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-3">
+        <h2 class="text-xl font-bold">Where to Practice Next (Free Hands-On Labs)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+            <div class="font-bold text-[var(--primary)]">Cryptopals</div>
+            <p class="text-[var(--muted-foreground)]">48+ coding challenges breaking ECB, CBC padding oracles, CTR nonce reuse, and RSA.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+            <div class="font-bold text-[var(--primary)]">PortSwigger Academy</div>
+            <p class="text-[var(--muted-foreground)]">Free interactive labs for JWT attacks, OAuth/PKCE flaws, SQLi, XSS, and SSRF.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+            <div class="font-bold text-[var(--primary)]">OWASP Juice Shop</div>
+            <p class="text-[var(--muted-foreground)]">Deliberately vulnerable Node.js/Angular app for practicing real AppSec code reviews.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+            <div class="font-bold text-[var(--primary)]">OverTheWire</div>
+            <p class="text-[var(--muted-foreground)]">Linux, SSH, and privilege-escalation wargames (Bandit → Natas) for fundamentals.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- 2. HTTPS, AUTH FLOWS (PASSKEYS + PKCE) & KMS KEY ROTATION -->
@@ -448,6 +471,16 @@
             <div class="font-bold text-[var(--warning)]">Sony PS3 ECDSA Nonce Reuse (2010)</div>
             <p class="text-xs text-[var(--muted-foreground)]">Attackers used two signatures that shared one nonce. That let them solve for the nonce and then the private key. <strong>Lesson:</strong> Use deterministic Ed25519 (RFC 8032) or RFC 6979.</p>
           </div>
+        </div>
+      </div>
+
+      <!-- OWASP Top 10 Essentials (Beyond Crypto) -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-3">
+        <h2 class="text-xl font-bold">AppSec Essentials Beyond Crypto (OWASP Top 10)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">1. Broken Access Control (IDOR)</strong><p class="mt-1 text-[var(--muted-foreground)]">Always verify `record.ownerId === req.user.id` on every endpoint—never trust client-supplied IDs alone.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">2. SQL / Command Injection</strong><p class="mt-1 text-[var(--muted-foreground)]">Use parameterized queries (`$1`, `?`) and `execFile(cmd, args)` instead of string concatenation.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">3. XSS &amp; CSRF</strong><p class="mt-1 text-[var(--muted-foreground)]">Escape output by context, enforce CSP, and pair `SameSite=Lax/Strict` cookies with anti-CSRF tokens.</p></div>
         </div>
       </div>
     </section>
@@ -706,8 +739,8 @@
         },
         fixed: {
           node: `// ✅ FIXED: Fresh 96-bit IV (rotate key before ~2^32 msgs; NIST SP 800-38D)\nconst iv = crypto.randomBytes(12);\nconst cipher = crypto.createCipheriv('aes-256-gcm', key, iv);\nconst ct = Buffer.concat([cipher.update(pt, 'utf8'), cipher.final()]);\nconst tag = cipher.getAuthTag(); // Store iv + tag + ct\n// Decrypt: decipher.setAuthTag(tag) MUST be called before decipher.final()\nconst dec = crypto.createDecipheriv('aes-256-gcm', key, iv);\ndec.setAuthTag(tag);\nconst out = Buffer.concat([dec.update(ct), dec.final()]);`,
-          python: `# ✅ FIXED: Fresh 96-bit os.urandom nonce (prefer libsodium/Tink in prod)\nnonce = os.urandom(12)\nct = AESGCM(key).encrypt(nonce, data, associated_data)`,
-          go: `// ✅ FIXED: crypto/rand nonce\nnonce := make([]byte, gcm.NonceSize())\nio.ReadFull(rand.Reader, nonce)\nct := gcm.Seal(nonce, nonce, plaintext, aad)`
+          python: `# ✅ FIXED: Fresh 96-bit os.urandom nonce (tag appended & verified automatically)\nnonce = os.urandom(12)\nct = AESGCM(key).encrypt(nonce, data, aad)\npt = AESGCM(key).decrypt(nonce, ct, aad)`,
+          go: `// ✅ FIXED: crypto/rand nonce (AEAD appends & verifies 16-byte tag automatically)\nnonce := make([]byte, gcm.NonceSize())\nio.ReadFull(rand.Reader, nonce)\nout := gcm.Seal(nonce, nonce, plaintext, aad)\npt, err := gcm.Open(nil, out[:12], out[12:], aad)`
         }
       },
       sha: {
@@ -767,10 +800,11 @@
       let lang = 'node';
       const draw = () => {
         container.innerHTML = `
-          <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Vulnerable ❌ vs. Fixed ✅ Code</span>
-            <div class="flex gap-1">
+            <div class="flex flex-wrap gap-1">
               ${['node', 'python', 'go'].map(l => `<button class="cb-lang px-2 py-0.5 rounded text-xs border border-[var(--border)] cursor-pointer ${l===lang?'bg-[var(--primary)] text-[var(--primary-foreground)]':'bg-[var(--content)]'}" data-l="${l}">${l==='node'?'Node.js':l==='python'?'Python':'Go'}</button>`).join('')}
+              <button class="cb-copy px-2 py-0.5 rounded text-xs border border-[var(--success)] text-[var(--success)] bg-[var(--content)] cursor-pointer">Copy Fixed</button>
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -779,6 +813,11 @@
           </div>
         `;
         container.querySelectorAll('.cb-lang').forEach(b => b.addEventListener('click', () => { lang = b.dataset.l; draw(); }));
+        container.querySelector('.cb-copy').addEventListener('click', (e) => {
+          navigator.clipboard?.writeText(d.fixed[lang]);
+          e.target.textContent = 'Copied!';
+          setTimeout(() => { e.target.textContent = 'Copy Fixed'; }, 1200);
+        });
       };
       draw();
     }
