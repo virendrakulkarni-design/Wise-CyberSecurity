@@ -412,15 +412,15 @@
       </div>
 
       <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-        <span id="progress-label">Follow the numbered tabs left to right: Start Here → Step 1 → Step 14</span>
+        <span id="progress-label">Follow the numbered tabs left to right: Start Here → Step 1 → Step 15</span>
         <button id="header-continue-btn" class="text-[var(--primary)] font-semibold hover:underline cursor-pointer whitespace-nowrap">Start Step 1 →</button>
       </div>
       <div class="w-full h-2 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
-        <div id="mastery-bar" class="h-full w-full bg-[var(--primary)] origin-left transition-transform duration-200" style="transform: scaleX(0.07);"></div>
+        <div id="mastery-bar" class="h-full w-full bg-[var(--primary)] origin-left transition-transform duration-200" style="transform: scaleX(0.06);"></div>
       </div>
     </header>
 
-    <!-- Main Layout: LHS Navigation (Ordered Beginner Journey: Start Here + Steps 1-14) + Content -->
+    <!-- Main Layout: LHS Navigation (Ordered Beginner Journey: Start Here + Steps 1-15) + Content -->
     <div class="flex flex-col lg:flex-row lg:items-start gap-5">
       <aside class="lg:w-64 lg:shrink-0 lg:sticky lg:top-6 bg-[var(--sidebar-bg)] text-[var(--sidebar-fg)] border border-[var(--sidebar-border)] rounded-xl p-3 sm:p-4 space-y-3">
         <div class="flex items-center gap-3 pb-3 border-b border-[var(--sidebar-border)]">
@@ -434,7 +434,7 @@
           </button>
         </div>
         <div class="hidden lg:flex items-center justify-between px-1">
-          <span class="text-[11px] font-bold uppercase text-[var(--sidebar-muted)]">Learning Path (15)</span>
+          <span class="text-[11px] font-bold uppercase text-[var(--sidebar-muted)]">Learning Path (16)</span>
         </div>
         <nav id="lhs-nav" aria-label="Learning Modules" class="hidden lg:block space-y-3">
           <div class="space-y-1">
@@ -459,9 +459,10 @@
             <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="history" aria-selected="false">12. History &amp; Speed</button>
           </div>
           <div class="space-y-1 border-t border-[var(--sidebar-border)] pt-2.5">
-            <div class="px-2 text-[11px] font-semibold uppercase text-[var(--sidebar-muted)]">Review &amp; Reference (13–14)</div>
+            <div class="px-2 text-[11px] font-semibold uppercase text-[var(--sidebar-muted)]">Review &amp; Tools (13–15)</div>
             <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="quiz" aria-selected="false">13. Quiz</button>
             <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="glossary" aria-selected="false">14. Glossary</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer" data-tab="tools" aria-selected="false">15. Free Tools &amp; Exams</button>
           </div>
         </nav>
       </aside>
@@ -1172,6 +1173,65 @@
       </div>
     </section>
 
+    <!-- STEP 15: FREE STUDENT TOOLS & TIMED PRACTICE EXAMS -->
+    <section id="tab-tools" class="tab-panel hidden space-y-5">
+      <!-- Free Student Security Toolbelt -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold">Free Student Security Toolbelt (100% Browser-Side)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Zero data leaves your browser. Inspect tokens, measure password entropy, and audit HTTP security headers.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button class="tool-tab-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tool="jwt" data-active="true">JWT Decoder</button>
+            <button class="tool-tab-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tool="entropy" data-active="false">Password Entropy</button>
+            <button class="tool-tab-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tool="headers" data-active="false">Security Headers Audit</button>
+          </div>
+        </div>
+
+        <!-- Tool 1: JWT Decoder -->
+        <div id="tool-panel-jwt" class="tool-panel space-y-3">
+          <textarea id="tool-jwt-input" rows="3" aria-label="Paste JWT to decode" class="w-full p-3 rounded-lg text-xs font-mono bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJzdHVkZW50XzEiLCJyb2xlIjoiYWRtaW4iLCJleHAiOjE5MDAwMDAwMDB9.</textarea>
+          <div id="tool-jwt-out" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+
+        <!-- Tool 2: Password Entropy Estimator -->
+        <div id="tool-panel-entropy" class="tool-panel hidden space-y-3">
+          <input id="tool-pw-input" type="text" value="Cyb3r!Champ#2026" aria-label="Enter demo password to measure entropy" class="w-full px-3 py-2 rounded-lg text-sm font-mono bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" placeholder="Type a sample password (never use your real password)..." />
+          <div id="tool-pw-out" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"></div>
+        </div>
+
+        <!-- Tool 3: Security Headers Auditor -->
+        <div id="tool-panel-headers" class="tool-panel hidden space-y-3">
+          <textarea id="tool-hdr-input" rows="4" aria-label="Paste HTTP response headers" class="w-full p-3 rounded-lg text-xs font-mono bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin</textarea>
+          <div id="tool-hdr-out" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Timed Practice Exams (Security+ / ISC2 CC / AppSec) -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold">Free Timed Certification Practice Exams</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Practice for CompTIA Security+ (SY0-701), ISC2 Certified in Cybersecurity (CC), and Developer AppSec interviews.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="exam-timer" class="text-xs font-mono font-bold tabular-nums px-3 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--warning)]">10:00</span>
+            <span id="exam-score-pill" class="text-xs font-bold tabular-nums px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">Score: 0 / 6</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="exam-track-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-track="secplus" data-active="true">CompTIA Security+ (SY0-701)</button>
+          <button class="exam-track-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-track="isc2cc" data-active="false">ISC2 Certified in Cybersecurity (CC)</button>
+          <button class="exam-track-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-track="appsec" data-active="false">Developer AppSec Interview</button>
+          <button id="exam-reset-btn" type="button" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">Restart Timer &amp; Exam</button>
+        </div>
+        <div id="exam-questions" class="space-y-3"></div>
+      </div>
+    </section>
+
       </main>
     </div>
   </div>
@@ -1233,7 +1293,7 @@
     function updateInsightsUI() {
       const doneEl = document.getElementById('insight-modules-done');
       if (doneEl && typeof visitedTabs !== 'undefined') {
-        doneEl.textContent = `${Math.min(15, visitedTabs.size)} / 15`;
+        doneEl.textContent = `${Math.min(16, visitedTabs.size)} / 16`;
       }
       const topEl = document.getElementById('insight-top-module');
       if (topEl && typeof learningOrder !== 'undefined') {
@@ -1291,13 +1351,14 @@
       { id: 'news', step: 11, label: 'Attacks & Bugs', stage: 'Stage 3: Attack & Plan', goal: 'Walk through real 2025–2026 breaches, classic crypto bugs, and non-crypto app security basics.' },
       { id: 'history', step: 12, label: 'History & Speed', stage: 'Stage 3: Attack & Plan', goal: 'Drag the timeline from 1975 to 2035 and compare how fast each algorithm family runs.' },
       { id: 'quiz', step: 13, label: 'Bug Hunt Quiz', stage: 'Stage 4: Test & Reference', goal: 'Practice spotting real cryptography bugs across 8 code-review questions.' },
-      { id: 'glossary', step: 14, label: 'Glossary & A–Z', stage: 'Stage 4: Test & Reference', goal: 'Look up every term and abbreviation long form, or export flashcards to Anki.' }
+      { id: 'glossary', step: 14, label: 'Glossary & A–Z', stage: 'Stage 4: Test & Reference', goal: 'Look up every term and abbreviation long form, or export flashcards to Anki.' },
+      { id: 'tools', step: 15, label: 'Free Tools & Exams', stage: 'Stage 4: Test & Reference', goal: 'Use the JWT decoder, password entropy meter, headers auditor, and timed Security+ / ISC2 CC practice exams.' }
     ];
     const learningStages = [
       { title: 'STAGE 1 • PROTECT STORED DATA', steps: ['aes', 'sha', 'argon'], desc: 'Encryption, hashing, and password storage basics.' },
       { title: 'STAGE 2 • IDENTITY & TRAFFIC', steps: ['sig', 'ecdh', 'hmac', 'tls'], desc: 'Signatures, tokens, key exchange, webhooks, and HTTPS.' },
       { title: 'STAGE 3 • ATTACK, DEFEND & PLAN', steps: ['breakit', 'threat', 'pqc', 'news', 'history'], desc: 'Break live demos, threat model, and plan upgrades.' },
-      { title: 'STAGE 4 • TEST & REFERENCE', steps: ['quiz', 'glossary'], desc: 'Check what you learned and look up any abbreviation.' }
+      { title: 'STAGE 4 • TEST, TOOLS & EXAMS', steps: ['quiz', 'glossary', 'tools'], desc: 'Quiz, glossary, free security tools, and practice exams.' }
     ];
     const TOTAL_MODULES = learningOrder.length;
     let visitedTabs = new Set(JSON.parse(localStorage.getItem('wcs_visited') || '["roadmap"]'));
@@ -1335,14 +1396,14 @@
         const next = learningOrder[idx + 1];
         const top = document.createElement('div');
         top.className = 'p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs';
-        top.innerHTML = `<div class="space-y-0.5"><div class="font-bold text-[var(--primary)]">STEP ${m.step} OF 14 • ${m.stage.toUpperCase()}</div><div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Goal:</strong> ${m.goal}</div></div><button onclick="goTab('roadmap')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:border-[var(--primary)] cursor-pointer">← All Steps</button>`;
+        top.innerHTML = `<div class="space-y-0.5"><div class="font-bold text-[var(--primary)]">STEP ${m.step} OF 15 • ${m.stage.toUpperCase()}</div><div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Goal:</strong> ${m.goal}</div></div><button onclick="goTab('roadmap')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:border-[var(--primary)] cursor-pointer">← All Steps</button>`;
         panel.prepend(top);
 
         const nav = document.createElement('div');
         nav.className = 'p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3';
         nav.innerHTML = `
           <button onclick="goTab('${prev.id}')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer">← ${prev.step === 0 ? 'Start Here' : `Step ${prev.step}: ${prev.label}`}</button>
-          <span class="text-xs text-[var(--muted-foreground)]">Step ${m.step} of 14</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Step ${m.step} of 15</span>
           ${next
             ? `<button onclick="goTab('${next.id}')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Next: Step ${next.step}: ${next.label} →</button>`
             : `<button onclick="goTab('roadmap')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer">✓ Finish &amp; Return to Start Here</button>`}
@@ -2298,6 +2359,147 @@
       a.click();
     });
     renderGlossary();
+
+    // --- Step 15: Free Student Security Toolbelt & Timed Practice Exams ---
+    document.querySelectorAll('.tool-tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.tool-tab-btn').forEach(b => b.dataset.active = (b === btn) ? 'true' : 'false');
+      document.querySelectorAll('.tool-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tool-panel-' + btn.dataset.tool));
+    }));
+
+    function decodeJwtTool() {
+      const out = document.getElementById('tool-jwt-out');
+      const raw = (document.getElementById('tool-jwt-input')?.value || '').trim();
+      const parts = raw.split('.');
+      if (parts.length < 2) {
+        out.innerHTML = `<div class="col-span-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--error)] text-[var(--error)]">Invalid JWT format: expected header.payload.signature</div>`;
+        return;
+      }
+      const b64d = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), c => c.charCodeAt(0))));
+      try {
+        const hdr = b64d(parts[0]), pay = b64d(parts[1]);
+        const algWarn = hdr.alg === 'none' ? `<span class="text-[var(--error)] font-bold">⚠️ WARNING: alg="none" (unsigned!)</span>` : `<span class="text-[var(--success)] font-bold">alg: ${escHtml(hdr.alg || 'missing')}</span>`;
+        const expNote = pay.exp ? (pay.exp * 1000 < Date.now() ? '<span class="text-[var(--error)]">Expired</span>' : '<span class="text-[var(--success)]">Not expired</span>') : '<span class="text-[var(--warning)]">Missing exp claim!</span>';
+        out.innerHTML = `
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1"><div class="flex justify-between"><strong>Header</strong>${algWarn}</div><pre class="code-pre text-[11px] text-[var(--code-foreground)]">${escHtml(JSON.stringify(hdr, null, 2))}</pre></div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1"><div class="flex justify-between"><strong>Payload</strong>${expNote}</div><pre class="code-pre text-[11px] text-[var(--code-foreground)]">${escHtml(JSON.stringify(pay, null, 2))}</pre></div>
+        `;
+      } catch {
+        out.innerHTML = `<div class="col-span-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--error)] text-[var(--error)]">Could not Base64URL-decode JWT JSON.</div>`;
+      }
+    }
+    document.getElementById('tool-jwt-input')?.addEventListener('input', decodeJwtTool);
+    decodeJwtTool();
+
+    function updateEntropyTool() {
+      const pw = document.getElementById('tool-pw-input')?.value || '';
+      let pool = 0;
+      if (/[a-z]/.test(pw)) pool += 26;
+      if (/[A-Z]/.test(pw)) pool += 26;
+      if (/[0-9]/.test(pw)) pool += 10;
+      if (/[^a-zA-Z0-9]/.test(pw)) pool += 33;
+      const bits = pool > 0 ? pw.length * Math.log2(pool) : 0;
+      const rating = bits < 40 ? ['Weak', 'text-[var(--error)]'] : bits < 65 ? ['Moderate', 'text-[var(--warning)]'] : ['Strong', 'text-[var(--success)]'];
+      document.getElementById('tool-pw-out').innerHTML = `
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Length</div><div class="text-base font-bold tabular-nums">${pw.length} chars</div></div>
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Charset Pool</div><div class="text-base font-bold tabular-nums">${pool} chars</div></div>
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Entropy</div><div class="text-base font-bold tabular-nums ${rating[1]}">${bits.toFixed(1)} bits</div></div>
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Rating</div><div class="text-base font-bold ${rating[1]}">${rating[0]}</div></div>
+      `;
+    }
+    document.getElementById('tool-pw-input')?.addEventListener('input', updateEntropyTool);
+    updateEntropyTool();
+
+    function auditHeadersTool() {
+      const raw = (document.getElementById('tool-hdr-input')?.value || '').toLowerCase();
+      const checks = [
+        ['Strict-Transport-Security', raw.includes('strict-transport-security'), 'Enforces HTTPS and stops SSL-stripping.'],
+        ['Content-Security-Policy', raw.includes('content-security-policy'), 'Mitigates XSS by restricting script origins.'],
+        ['X-Content-Type-Options: nosniff', raw.includes('x-content-type-options'), 'Prevents MIME-type sniffing attacks.'],
+        ['X-Frame-Options / frame-ancestors', raw.includes('x-frame-options') || raw.includes('frame-ancestors'), 'Blocks clickjacking in hidden iframes.'],
+        ['Referrer-Policy', raw.includes('referrer-policy'), 'Prevents sensitive URL query params from leaking.']
+      ];
+      document.getElementById('tool-hdr-out').innerHTML = checks.map(([name, ok, desc]) => `
+        <div class="p-2.5 rounded-lg bg-[var(--content)] border ${ok ? 'border-[var(--success)]' : 'border-[var(--warning)]'} flex flex-wrap items-center justify-between gap-2">
+          <div><strong class="${ok ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${ok ? '✓ PRESENT' : '⚠ MISSING'}: ${name}</strong></div>
+          <span class="text-[var(--muted-foreground)]">${desc}</span>
+        </div>
+      `).join('');
+    }
+    document.getElementById('tool-hdr-input')?.addEventListener('input', auditHeadersTool);
+    auditHeadersTool();
+
+    const examBank = {
+      secplus: [
+        { q: "1. A web server strips HTTPS on redirect and downgrades users to HTTP. Which header prevents this on future visits?", opts: ["Strict-Transport-Security (HSTS)", "X-Content-Type-Options", "Access-Control-Allow-Origin"], ans: 0, exp: "HSTS tells browsers to only connect over HTTPS for max-age seconds." },
+        { q: "2. Which symmetric mode provides BOTH confidentiality and built-in tamper detection (AEAD)?", opts: ["AES-256-CBC", "AES-256-GCM", "AES-256-ECB"], ans: 1, exp: "AES-GCM is an AEAD mode producing a 128-bit authentication tag." },
+        { q: "3. Which MFA method resists adversary-in-the-middle (AiTM) phishing proxies by binding to the origin?", opts: ["SMS OTP", "TOTP 6-digit app", "FIDO2 / WebAuthn Passkeys"], ans: 2, exp: "FIDO2 signs the exact browser origin, so lookalike proxy domains fail." },
+        { q: "4. What property ensures past recorded TLS sessions stay unreadable if a server's long-term key leaks later?", opts: ["Perfect Forward Secrecy (ephemeral ECDHE/X25519)", "Static RSA key transport", "MD5 checksums"], ans: 0, exp: "Ephemeral key exchange generates fresh session keys per connection." },
+        { q: "5. A developer stores passwords using SHA-256 with a random salt. What is the main weakness?", opts: ["SHA-256 is reversible", "SHA-256 is too fast on GPUs; use memory-hard Argon2id", "Salts expire after 30 days"], ans: 1, exp: "GPUs evaluate hundreds of billions of SHA-256 guesses per second." },
+        { q: "6. Which NIST standard defines ML-KEM (Module-Lattice Key Encapsulation) for Post-Quantum key exchange?", opts: ["FIPS 203", "FIPS 180-4", "RFC 2104"], ans: 0, exp: "NIST FIPS 203 standardizes ML-KEM (formerly Kyber)." }
+      ],
+      isc2cc: [
+        { q: "1. What is the primary purpose of hashing a software download with SHA-256?", opts: ["Encrypting the binary", "Verifying integrity against accidental corruption", "Proving author identity without a signature"], ans: 1, exp: "Hashes verify integrity; digital signatures (Sigstore/minisign) prove authenticity." },
+        { q: "2. Limiting a service account's IAM permissions to only the S3 bucket it needs follows which principle?", opts: ["Security through obscurity", "Least privilege", "Non-repudiation"], ans: 1, exp: "Least privilege grants only the minimum access required." },
+        { q: "3. Which control prevents an attacker from replaying a valid captured webhook request 2 hours later?", opts: ["Timestamp check inside the HMAC-signed payload", "Using Base64 encoding", "Using JSON.stringify"], ans: 0, exp: "Signing ${timestamp}.${rawBody} and rejecting old timestamps stops replay attacks." },
+        { q: "4. What does 'Availability' in the CIA triad protect against?", opts: ["Unauthorized reading of PII", "Denial of Service (DoS) or ransomware outages", "Silent bit flips in transit"], ans: 1, exp: "Availability ensures systems remain accessible to authorized users." },
+        { q: "5. Why should Data Encryption Keys (DEKs) be wrapped by a separate Cloud KMS Key Encryption Key (KEK)?", opts: ["To allow key rotation and separate IAM access control from the database", "To double AES block size", "To remove the need for IVs"], ans: 0, exp: "Envelope encryption isolates master keys from raw database dumps." },
+        { q: "6. Which attack exploits string `===` comparison returning early on the first mismatched byte?", opts: ["Padding oracle", "Timing side-channel attack", "SQL injection"], ans: 1, exp: "Constant-time comparison (timingSafeEqual / FixedTimeEquals) prevents timing leaks." }
+      ],
+      appsec: [
+        { q: "1. In OAuth 2.1 for a public SPA, what stops an attacker from intercepting and redeeming an authorization code?", opts: ["PKCE (code_verifier + SHA-256 code_challenge)", "Putting client_secret in React env vars", "Wildcard redirect_uri"], ans: 0, exp: "PKCE binds the authorization code to the client's secret code_verifier." },
+        { q: "2. How do you stop JWT HS256/RS256 key-confusion attacks in `jwt.verify`?", opts: ["Decode without verifying", "Pin allowed asymmetric algorithms (e.g., ['EdDSA', 'ES256'])", "Increase token TTL"], ans: 1, exp: "Algorithm pinning rejects HS256 tokens signed with a public RSA/EC key." },
+        { q: "3. Which URL should SSRF defenses block on server-side `fetch(userUrl)` calls?", opts: ["169.254.169.254 (cloud metadata IP) and RFC 1918 private ranges", "Public CDN HTTPS URLs", "localhost DNS only"], ans: 0, exp: "Cloud metadata IPs expose temporary IAM credentials if fetched via SSRF." },
+        { q: "4. Why must webhook verification read `req.rawBody` instead of `JSON.stringify(req.body)`?", opts: ["JSON.stringify alters key order/whitespace, changing the HMAC digest", "JSON.stringify throws on UTF-8", "HMAC only accepts XML"], ans: 0, exp: "Even one space difference changes the SHA-256 HMAC completely." },
+        { q: "5. Which JavaScript/Python/C# API is safe for generating password-reset tokens?", opts: ["Math.random()", "crypto.randomBytes / secrets.token_urlsafe / RandomNumberGenerator", "Date.now()"], ans: 1, exp: "Only a CSPRNG is unpredictable." },
+        { q: "6. Why should GitHub Actions be pinned to 40-char commit SHAs instead of `@v4`?", opts: ["Mutable version tags can be moved to malicious commits", "SHAs bypass TLS", "Tags expire after 90 days"], ans: 0, exp: "SHA pinning prevents upstream tag-hijack supply-chain attacks." }
+      ]
+    };
+    let activeTrack = 'secplus', examAnswers = {}, examSeconds = 600, examTimerId = null;
+    function startExamTimer() {
+      if (examTimerId) clearInterval(examTimerId);
+      examSeconds = 600;
+      const updateT = () => {
+        const el = document.getElementById('exam-timer');
+        if (el) el.textContent = `${String(Math.floor(examSeconds / 60)).padStart(2, '0')}:${String(examSeconds % 60).padStart(2, '0')}`;
+      };
+      updateT();
+      examTimerId = setInterval(() => {
+        if (examSeconds > 0) { examSeconds--; updateT(); }
+      }, 1000);
+    }
+    function renderExam() {
+      const qs = examBank[activeTrack];
+      let sc = Object.entries(examAnswers).filter(([qi, oi]) => qs[qi]?.ans === oi).length;
+      document.getElementById('exam-score-pill').textContent = `Score: ${sc} / ${qs.length}`;
+      document.getElementById('exam-questions').innerHTML = qs.map((item, idx) => {
+        const picked = examAnswers[idx];
+        return `<div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2 text-xs">
+          <div class="font-semibold text-sm">${item.q}</div>
+          <div class="grid grid-cols-1 gap-1.5">${item.opts.map((o, oi) => `<button class="exam-opt text-left px-3 py-2 rounded-lg bg-[var(--card)] border ${picked===oi?(oi===item.ans?'border-[var(--success)]':'border-[var(--error)]'):'border-[var(--border)]'} cursor-pointer" data-q="${idx}" data-o="${oi}">${o}</button>`).join('')}</div>
+          <div class="${picked===undefined?'hidden':''} p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><strong class="${picked===item.ans?'text-[var(--success)]':'text-[var(--error)]'}">${picked===item.ans?'Correct!':'Incorrect:'}</strong> ${item.exp}</div>
+        </div>`;
+      }).join('');
+      document.querySelectorAll('.exam-opt').forEach(btn => btn.addEventListener('click', () => {
+        const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+        if (examAnswers[qi] !== undefined) return;
+        examAnswers[qi] = oi;
+        renderExam();
+      }));
+    }
+    document.querySelectorAll('.exam-track-btn').forEach(btn => btn.addEventListener('click', () => {
+      activeTrack = btn.dataset.track;
+      examAnswers = {};
+      document.querySelectorAll('.exam-track-btn').forEach(b => b.dataset.active = (b === btn) ? 'true' : 'false');
+      startExamTimer();
+      renderExam();
+    }));
+    document.getElementById('exam-reset-btn')?.addEventListener('click', () => {
+      examAnswers = {};
+      startExamTimer();
+      renderExam();
+    });
+    startExamTimer();
+    renderExam();
 
     initAesKey(); updateSha(); initSigKeys(); runEcdh(); updateHmac();
   </script>
