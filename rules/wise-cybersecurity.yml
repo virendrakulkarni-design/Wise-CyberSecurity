@@ -201,7 +201,7 @@ rules:
       cwe: "CWE-295: Improper Certificate Validation"
       references:
         - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#tls
-    pattern: requests.$METHOD(..., verify=False, ...)
+    pattern: requests.$METHOD(..., verify=False)
 
   - id: wise-cybersecurity.tls-verify-disabled-js
     languages: [javascript, typescript]
@@ -214,7 +214,7 @@ rules:
       cwe: "CWE-295: Improper Certificate Validation"
       references:
         - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#tls
-    pattern: "{ ..., rejectUnauthorized: false, ... }"
+    pattern: "{ rejectUnauthorized: false }"
 
   - id: wise-cybersecurity.tls-verify-disabled-go
     languages: [go]
@@ -227,7 +227,7 @@ rules:
       cwe: "CWE-295: Improper Certificate Validation"
       references:
         - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#tls
-    pattern: "tls.Config{ ..., InsecureSkipVerify: true, ... }"
+    pattern: "tls.Config{ InsecureSkipVerify: true }"
 
   # --- 5. Unverified or Unpinned JWTs ---
   - id: wise-cybersecurity.jwt-unverified-or-unpinned-js
@@ -257,7 +257,7 @@ rules:
       cwe: "CWE-347: Improper Verification of Cryptographic Signature"
       references:
         - https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#sig
-    pattern: 'jwt.decode($TOK, ..., options={"verify_signature": False}, ...)'
+    pattern: 'jwt.decode($TOK, ..., options={"verify_signature": False})'
 
   # --- 6. Non-Constant-Time HMAC Comparison ---
   - id: wise-cybersecurity.non-constant-time-hmac-js
