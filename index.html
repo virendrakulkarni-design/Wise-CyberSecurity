@@ -828,26 +828,88 @@
       }
     };
 
+    const snippetDeps = {
+      aes: {
+        node: { pkg: "Built-in (node:crypto)", imp: "import crypto from 'node:crypto';" },
+        python: { pkg: "pip install cryptography", imp: "import os\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM" },
+        go: { pkg: "stdlib (crypto/aes, crypto/cipher, crypto/rand)", imp: 'import ("crypto/aes"; "crypto/cipher"; "crypto/rand"; "io")' },
+        csharp: { pkg: "Built-in (.NET 8+)", imp: "using System.Security.Cryptography;" },
+        java: { pkg: "Built-in (JDK 11+)", imp: "import javax.crypto.Cipher;\nimport javax.crypto.spec.GCMParameterSpec;\nimport java.security.SecureRandom;" }
+      },
+      sha: {
+        node: { pkg: "Built-in (node:crypto)", imp: "import crypto from 'node:crypto';" },
+        python: { pkg: "stdlib (hmac, hashlib)", imp: "import hmac, hashlib" },
+        go: { pkg: "stdlib (crypto/hmac, crypto/sha256)", imp: 'import ("crypto/hmac"; "crypto/sha256")' },
+        csharp: { pkg: "Built-in (.NET 8+)", imp: "using System.Security.Cryptography;" },
+        java: { pkg: "Built-in (JDK 11+)", imp: "import javax.crypto.Mac;\nimport javax.crypto.spec.SecretKeySpec;\nimport java.security.MessageDigest;" }
+      },
+      argon: {
+        node: { pkg: "npm install argon2", imp: "import argon2 from 'argon2';" },
+        python: { pkg: "pip install argon2-cffi", imp: "from argon2 import PasswordHasher" },
+        go: { pkg: "go get golang.org/x/crypto/argon2", imp: 'import "golang.org/x/crypto/argon2"' },
+        csharp: { pkg: "dotnet add package Konscious.Security.Cryptography.Argon2", imp: "using Konscious.Security.Cryptography;\nusing System.Text;" },
+        java: { pkg: "Maven: de.mkammerer:argon2-jvm", imp: "import de.mkammerer.argon2.Argon2;\nimport de.mkammerer.argon2.Argon2Factory;\nimport de.mkammerer.argon2.Argon2Factory.Argon2Types;" }
+      },
+      sig: {
+        node: { pkg: "npm install jsonwebtoken", imp: "import jwt from 'jsonwebtoken';" },
+        python: { pkg: "pip install 'pyjwt[crypto]'", imp: "import jwt" },
+        go: { pkg: "go get github.com/golang-jwt/jwt/v5", imp: 'import "github.com/golang-jwt/jwt/v5"' },
+        csharp: { pkg: "dotnet add package System.IdentityModel.Tokens.Jwt", imp: "using System.IdentityModel.Tokens.Jwt;\nusing Microsoft.IdentityModel.Tokens;" },
+        java: { pkg: "Maven: com.auth0:java-jwt", imp: "import com.auth0.jwt.JWT;\nimport com.auth0.jwt.algorithms.Algorithm;\nimport com.auth0.jwt.interfaces.DecodedJWT;" }
+      },
+      hmac: {
+        node: { pkg: "Built-in (node:crypto)", imp: "import crypto from 'node:crypto';" },
+        python: { pkg: "stdlib (hmac, time)", imp: "import hmac, time" },
+        go: { pkg: "stdlib (crypto/hmac)", imp: 'import "crypto/hmac"' },
+        csharp: { pkg: "Built-in (.NET 8+)", imp: "using System.Security.Cryptography;" },
+        java: { pkg: "Built-in (JDK 11+)", imp: "import java.security.MessageDigest;\nimport java.time.Instant;" }
+      },
+      checksum: {
+        node: { pkg: "CLI: cosign + Built-in (node:crypto)", imp: "import { execFileSync } from 'node:child_process';\nimport crypto from 'node:crypto';" },
+        python: { pkg: "CLI: minisign + stdlib (subprocess, hashlib)", imp: "import subprocess, hashlib" },
+        go: { pkg: "CLI: cosign + stdlib (os/exec, crypto/sha256)", imp: 'import ("os/exec"; "crypto/sha256")' },
+        csharp: { pkg: "CLI: cosign + Built-in (.NET 8+)", imp: "using System.Diagnostics;\nusing System.Security.Cryptography;" },
+        java: { pkg: "CLI: cosign + Built-in (JDK 11+)", imp: "import java.security.MessageDigest;" }
+      },
+      key_exchange: {
+        node: { pkg: "Built-in (node:tls)", imp: "import tls from 'node:tls';" },
+        python: { pkg: "stdlib (ssl)", imp: "import ssl" },
+        go: { pkg: "stdlib (crypto/tls)", imp: 'import "crypto/tls"' },
+        csharp: { pkg: "Built-in (.NET 8+)", imp: "using System.Net.Http;\nusing System.Net.Security;\nusing System.Security.Authentication;" },
+        java: { pkg: "Built-in (JDK 11+)", imp: "import java.net.http.HttpClient;\nimport javax.net.ssl.SSLParameters;" }
+      }
+    };
+    const wizDepMap = { db_encrypt: 'aes', passwords: 'argon', jwt: 'sig', webhooks: 'hmac', checksum: 'checksum', key_exchange: 'key_exchange' };
+
     function renderCodeBlock(containerId, key) {
       const container = document.getElementById(containerId);
       if (!container) return;
       const d = codeExamples[key];
       let lang = 'node';
       const draw = () => {
+        const dep = snippetDeps[key]?.[lang];
         container.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Vulnerable ❌ vs. Fixed ✅ Code</span>
             <div class="flex flex-wrap gap-1">
               ${['node', 'python', 'go', 'csharp', 'java'].map(l => `<button class="cb-lang px-2 py-0.5 rounded text-xs border border-[var(--border)] cursor-pointer ${l===lang?'bg-[var(--primary)] text-[var(--primary-foreground)]':'bg-[var(--content)]'}" data-l="${l}">${l==='node'?'Node.js':l==='python'?'Python':l==='go'?'Go':l==='csharp'?'C# (.NET)':'Java'}</button>`).join('')}
+              <button class="cb-copy-imp px-2 py-0.5 rounded text-xs border border-[var(--border)] text-[var(--primary)] bg-[var(--content)] cursor-pointer">Copy Imports</button>
               <button class="cb-copy px-2 py-0.5 rounded text-xs border border-[var(--success)] text-[var(--success)] bg-[var(--content)] cursor-pointer">Copy Fixed</button>
             </div>
           </div>
+          ${dep ? `<div class="mb-2 px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] flex flex-wrap items-center justify-between gap-2"><span class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Package:</strong> <code>${dep.pkg}</code></span><code class="text-[var(--primary)] font-mono truncate max-w-full">${dep.imp.replace(/\n/g, ' ')}</code></div>` : ''}
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <pre class="code-pre text-xs p-3 rounded-lg bg-[var(--content)] border border-[var(--error)] text-[var(--foreground)]">${d.vuln[lang]}</pre>
             <pre class="code-pre text-xs p-3 rounded-lg bg-[var(--content)] border border-[var(--success)] text-[var(--foreground)]">${d.fixed[lang]}</pre>
           </div>
         `;
         container.querySelectorAll('.cb-lang').forEach(b => b.addEventListener('click', () => { lang = b.dataset.l; draw(); }));
+        container.querySelector('.cb-copy-imp')?.addEventListener('click', (e) => {
+          if (!dep) return;
+          navigator.clipboard?.writeText(dep.imp);
+          e.target.textContent = 'Copied!';
+          setTimeout(() => { e.target.textContent = 'Copy Imports'; }, 1200);
+        });
         container.querySelector('.cb-copy').addEventListener('click', (e) => {
           navigator.clipboard?.writeText(d.fixed[lang]);
           e.target.textContent = 'Copied!';
@@ -870,13 +932,21 @@
     };
     function renderWizard() {
       const d = wizardData[wizCase];
+      const dep = snippetDeps[wizDepMap[wizCase]]?.[wizLang];
       document.querySelectorAll('.wiz-btn').forEach(b => { b.classList.toggle('border-[var(--primary)]', b.dataset.usecase === wizCase); b.classList.toggle('border-[var(--border)]', b.dataset.usecase !== wizCase); });
       document.querySelectorAll('.wiz-lang-btn').forEach(b => b.dataset.active = (b.dataset.lang === wizLang) ? 'true' : 'false');
       document.getElementById('wizard-output').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2"><div class="text-sm sm:text-base font-bold text-[var(--success)]">Recommended: ${d.pick}</div><span class="text-xs text-[var(--error)] font-medium">Avoid: ${d.avoid}</span></div>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${d.why}</p>
+        ${dep ? `<div class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[11px] flex flex-wrap items-center justify-between gap-2"><span class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Package:</strong> <code>${dep.pkg}</code></span><div class="flex items-center gap-2"><code class="text-[var(--primary)] font-mono">${dep.imp.replace(/\n/g, ' ')}</code><button id="wiz-copy-imp" class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--primary)] bg-[var(--background)] cursor-pointer">Copy Imports</button></div></div>` : ''}
         <pre class="code-pre text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)]">${d.code[wizLang]}</pre>
       `;
+      document.getElementById('wiz-copy-imp')?.addEventListener('click', (e) => {
+        if (!dep) return;
+        navigator.clipboard?.writeText(dep.imp);
+        e.target.textContent = 'Copied!';
+        setTimeout(() => { e.target.textContent = 'Copy Imports'; }, 1200);
+      });
     }
     document.querySelectorAll('.wiz-btn').forEach(b => b.addEventListener('click', () => { wizCase = b.dataset.usecase; renderWizard(); }));
     document.querySelectorAll('.wiz-lang-btn').forEach(b => b.addEventListener('click', () => { wizLang = b.dataset.lang; renderWizard(); }));
