@@ -751,25 +751,25 @@
         </div>
       </div>
 
-      <!-- CTF Scoreboard, Shareable Result & Printable Certificate -->
+      <!-- CTF Scoreboard, Shareable Result & Self-Reported Summary -->
       <div id="ctf-scoreboard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-lg font-bold">CTF Scoreboard &amp; Completion Certificate</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Exploit each challenge to capture its flag, then apply all 3 patches to unlock your shareable result &amp; printable certificate.</p>
+            <h3 class="text-lg font-bold">CTF Scoreboard &amp; Self-Reported Completion Summary</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Exploit each challenge to capture its flag, then apply all 3 patches. Progress is saved locally in your browser (self-reported, not server-verified).</p>
           </div>
           <span id="ctf-score-pill" class="text-xs font-bold tabular-nums px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">Flags: 0 / 3 • Patches: 0 / 3</span>
         </div>
         <div id="ctf-badges" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="ctf-learner-name" type="text" placeholder="Your name for certificate (optional)" aria-label="Learner name for certificate" class="px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] flex-1 min-w-[200px]" />
+          <input id="ctf-learner-name" type="text" placeholder="Your name for summary (optional)" aria-label="Learner name for self-reported summary" class="px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] flex-1 min-w-[200px]" />
           <button id="ctf-copy-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer">Copy Shareable Result</button>
-          <button id="ctf-cert-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Print / Save Certificate</button>
+          <button id="ctf-cert-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Print / Save Summary</button>
         </div>
         <div id="ctf-cert-card" class="p-4 rounded-xl bg-[var(--content)] border border-[var(--primary)] space-y-1.5 text-xs">
-          <div class="font-mono text-[11px] uppercase text-[var(--primary)] font-bold">Cyber Security Champ Academy • Wise-CyberSecurity</div>
-          <div class="text-base font-bold" id="ctf-cert-title">Break It CTF Achievement</div>
-          <div class="text-[var(--muted-foreground)]" id="ctf-cert-body">Capture flags and apply patches above to record your completion on this device.</div>
+          <div class="font-mono text-[11px] uppercase text-[var(--primary)] font-bold">Cyber Security Champ Academy • Self-Reported Lab Summary (Unverified)</div>
+          <div class="text-base font-bold" id="ctf-cert-title">Self-Reported Break It CTF Progress</div>
+          <div class="text-[var(--muted-foreground)]" id="ctf-cert-body">Capture flags and apply patches above to record your self-reported completion in this browser.</div>
         </div>
       </div>
     </section>
@@ -1847,7 +1847,7 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       { name: "Ed25519", cat: "asymmetric", badge: "RFC 8032", cls: "text-[var(--success)]", how: "Deterministic Curve25519 signatures.", pros: "32-byte keys, no Random Number Generator (RNG) nonce bug.", cons: "Quantum-vulnerable long-term.", ex: "Secure Shell (SSH), Git signing, JWT EdDSA." },
       { name: "ECDSA (P-256)", cat: "asymmetric", badge: "FIPS 186-5", cls: "text-[var(--success)]", how: "NIST elliptic curve digital signatures.", pros: "Universal TLS and Web Crypto support.", cons: "Reusing nonce k leaks the private key.", ex: "HTTPS certificates, JWT ES256." },
       { name: "RSA-2048 / 4096", cat: "asymmetric", badge: "Legacy", cls: "text-[var(--warning)]", how: "Rivest-Shamir-Adleman prime factoring exponentiation.", pros: "Fast verify, legacy compatibility.", cons: "Huge keys, padding pitfalls.", ex: "Enterprise Security Assertion Markup Language (SAML), RS256." },
-      { name: "X25519 / ECDH", cat: "kex", badge: "RFC 7748", cls: "text-[var(--success)]", how: "Elliptic Curve Diffie-Hellman key agreement.", pros: "Forward Secrecy.", cons: "Needs certificates to stop Man-in-the-Middle (MitM) attacks.", ex: "TLS 1.3, WhatsApp." },
+      { name: "X25519 / ECDH", cat: "kex", badge: "RFC 7748", cls: "text-[var(--success)]", how: "Elliptic Curve Diffie-Hellman key agreement.", pros: "Forward Secrecy.", cons: "Needs certificates to stop Man-in-the-Middle (MITM) attacks.", ex: "TLS 1.3, WhatsApp." },
       { name: "HMAC-SHA256", cat: "mac", badge: "RFC 2104", cls: "text-[var(--success)]", how: "Two-pass keyed hash.", pros: "Stops length-extension attacks.", cons: "Verification must be constant-time.", ex: "Stripe and GitHub webhooks." },
       { name: "ML-KEM (Kyber)", cat: "pqc", badge: "NIST FIPS 203", cls: "text-[var(--primary)]", how: "Module-Lattice Key Encapsulation Mechanism (KEM).", pros: "Quantum-safe and fast.", cons: "1,184-byte public key (versus 32 bytes for X25519).", ex: "Chrome, Cloudflare, Signal." },
       { name: "ML-DSA (Dilithium)", cat: "pqc", badge: "NIST FIPS 204", cls: "text-[var(--primary)]", how: "Module-Lattice Digital Signature Algorithm.", pros: "Quantum-safe signing.", cons: "3.3 KB signatures bloat JWTs; ecosystem rollout is still early.", ex: "Planned for next-gen TLS & code signing." }
@@ -1862,7 +1862,7 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
     // --- TLS Walkthrough ---
     const tlsSteps = [
       { title: "Step 1: Ephemeral Key Exchange (X25519 + ML-KEM-768)", wire: "Client & Server public shares plus unencrypted Server Name Indication (SNI) domain name unless Encrypted Client Hello (ECH) is enabled", secret: "256-bit session key derived locally", eve: "Cannot compute the session key, BUT still sees metadata: target domain (SNI), IP addresses, packet sizes, and timing. Encrypted Client Hello (ECH) is the emerging fix for SNI." },
-      { title: "Step 2: Server Certificate Verification (ECDSA / Ed25519)", wire: "X.509 certificate + Certificate Authority (CA) signature", secret: "Proves server owns api.myapp.com", eve: "Cannot run a Man-in-the-Middle (MitM) attack without a trusted CA-signed private key." },
+      { title: "Step 2: Server Certificate Verification (ECDSA / Ed25519)", wire: "X.509 certificate + Certificate Authority (CA) signature", secret: "Proves server owns api.myapp.com", eve: "Cannot run a Man-in-the-Middle (MITM) attack without a trusted CA-signed private key." },
       { title: "Step 3: Encrypted Tunnel (AES-256-GCM)", wire: "Ciphertext + 96-bit Nonce + 128-bit Tag", secret: "Email, password, and cookies encrypted", eve: "Sees only opaque bytes plus packet lengths and timing; a 1-bit flip aborts decryption." },
       { title: "Step 4: Password Check (Argon2id — ~50–100ms)", wire: "Server-side only", secret: "Memory-hard hash compared in constant time", eve: "Uniformly random 8-character (95⁸) exhaustive search takes ~8,400 years at 25,000 guesses/sec (real passwords fall much faster to dictionary and rule attacks)." },
       { title: "Step 5: Session JWT Issued (ES256 / ECDSA P-256, &lt;1ms)", wire: "Encrypted response with signed JSON Web Token (JWT)", secret: "Stateless authentication matching the Break It lab (EdDSA/Ed25519 is also preferred in production for deterministic nonces)", eve: "Cannot forge role: admin without the private key." }
@@ -1944,8 +1944,8 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       const who = nameVal ? escHtml(nameVal) : 'Cyber Security Champ Learner';
       const titleEl = document.getElementById('ctf-cert-title');
       const bodyEl = document.getElementById('ctf-cert-body');
-      if (titleEl) titleEl.textContent = fSet.size === 3 && pSet.size === 3 ? `Certificate of Completion — ${who}` : `Break It CTF Progress — ${who}`;
-      if (bodyEl) bodyEl.textContent = `Captured ${fSet.size}/3 exploit flags and applied ${pSet.size}/3 production patches on Wise-CyberSecurity (${new Date().toISOString().slice(0, 10)}).`;
+      if (titleEl) titleEl.textContent = fSet.size === 3 && pSet.size === 3 ? `Self-Reported CTF Summary — ${who}` : `Self-Reported CTF Progress — ${who}`;
+      if (bodyEl) bodyEl.textContent = `Self-reported client-side completion (unverified): ${fSet.size}/3 flags and ${pSet.size}/3 patches on Wise-CyberSecurity (${new Date().toISOString().slice(0, 10)}).`;
     }
     function recordCtf(kind, id) {
       const arr = ctfState[kind] || (ctfState[kind] = []);
@@ -2391,7 +2391,7 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
     // --- Searchable Glossary, Complete A-Z Abbreviations & Anki Flashcard Export ---
     const glossary = [
       { term: "AEAD", def: "Authenticated Encryption with Associated Data (for example, AES-GCM or ChaCha20-Poly1305): confidentiality + integrity in one pass." },
-      { term: "Nonce / IV", def: "Number used ONCE / Initialization Vector. Fresh random 96-bit value per AES-GCM encryption; reusing it leaks plaintext Exclusive ORs (XORs)." },
+      { term: "Nonce / IV", def: "Number used ONCE / Initialization Vector. Fresh random 96-bit value per AES-GCM encryption; reusing it leaks plaintext Exclusive ORs (XORs) and can expose the GHASH authentication key, enabling forgery." },
       { term: "Salt", def: "Unique random bytes added per user password before hashing to defeat precomputed rainbow tables." },
       { term: "Forward Secrecy", def: "Ephemeral X25519 / ECDH keys ensure past traffic stays safe even if long-term server keys leak later." },
       { term: "HKDF (RFC 5869)", def: "HMAC-based Key Derivation Function that expands a shared secret into separate domain-separated encryption and Message Authentication Code (MAC) keys." },
@@ -2404,7 +2404,7 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       { term: "Crypto-Agility", def: "Designing systems to swap algorithms and keys via config without rewriting application code." },
       { term: "Timing Attack", def: "Side-channel measuring response-time differences (such as === on HMACs) to guess secrets one byte at a time." },
       { term: "FIDO2 / Passkeys", def: "Fast Identity Online 2 — origin-bound public-key MFA that stops credential phishing (pair with short sessions or DBSC against post-login cookie theft)." },
-      { term: "PKCE (RFC 7636)", def: "Proof Key for Code Exchange — OAuth 2.1 extension using a SHA-256 code_challenge so public clients can safely exchange authorization codes." },
+      { term: "PKCE (RFC 7636)", def: "Proof Key for Code Exchange — RFC 7636 mechanism (required by OAuth 2.1) using a SHA-256 code_challenge so public clients can safely exchange authorization codes." },
       { term: "Envelope Encryption", def: "Encrypting data with a Data Encryption Key (DEK) and wrapping that DEK with a Cloud KMS Key Encryption Key (KEK) stored and IAM-isolated separately from the database." }
     ];
     const abbrList = [
@@ -2435,7 +2435,7 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       ["DB", "Database"],
       ["DBSC", "Device Bound Session Credentials"],
       ["DEK", "Data Encryption Key"],
-      ["DES / 3DES", "Data Encryption Standard / Triple DES (broken legacy ciphers)"],
+      ["DES / 3DES", "Data Encryption Standard (broken) / Triple DES (deprecated legacy cipher)"],
       ["DSA", "Digital Signature Algorithm"],
       ["ECB", "Electronic Codebook (insecure encryption mode)"],
       ["ECC", "Elliptic Curve Cryptography"],
@@ -2474,7 +2474,7 @@ Referrer-Policy: strict-origin-when-cross-origin</textarea>
       ["MD5", "Message Digest 5 (broken hash)"],
       ["MFA", "Multi-Factor Authentication"],
       ["MiB", "Mebibyte (1,024 × 1,024 bytes)"],
-      ["MitM", "Man-in-the-Middle attack"],
+      ["MITM", "Man-in-the-Middle attack"],
       ["ML-DSA", "Module-Lattice-Based Digital Signature Algorithm (FIPS 204)"],
       ["ML-KEM", "Module-Lattice-Based Key-Encapsulation Mechanism (FIPS 203)"],
       ["NIST", "National Institute of Standards and Technology"],
