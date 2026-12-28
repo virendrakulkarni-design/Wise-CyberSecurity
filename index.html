@@ -3,7 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wise-CyberSecurity — One-Stop Cybersecurity & Cryptography Academy</title>
+  <title>Wise-CyberSecurity — Interactive Cryptography &amp; AppSec Academy for Developers</title>
+  <meta name="description" content="Free interactive cybersecurity and cryptography guide for software developers: live AES-GCM, Argon2id, ECDSA, ECDH, HKDF, and JWT labs with Node.js, Python, Go, C#, and Java examples." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://virendrakulkarni-design.github.io/Wise-CyberSecurity/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Wise-CyberSecurity" />
+  <meta property="og:title" content="Wise-CyberSecurity — Interactive Cryptography &amp; AppSec Academy" />
+  <meta property="og:description" content="Learn AES-256-GCM, Argon2id, ECDSA, ECDH, JWTs, HMAC webhooks, and Post-Quantum Cryptography with live browser labs and 5-language Vulnerable vs. Fixed code." />
+  <meta property="og:url" content="https://virendrakulkarni-design.github.io/Wise-CyberSecurity/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Wise-CyberSecurity — Interactive Cryptography &amp; AppSec Academy" />
+  <meta name="twitter:description" content="15 interactive labs and 5-language Vulnerable vs. Fixed examples covering AES-GCM, Argon2id, JWTs, webhooks, and Post-Quantum Cryptography." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Course",
+        "name": "Wise-CyberSecurity: Cryptography & AppSec for Developers",
+        "description": "Free 15-module interactive academy teaching how core cryptographic algorithms work, how developers break them in production, and how to fix them across Node.js, Python, Go, C#, and Java.",
+        "url": "https://virendrakulkarni-design.github.io/Wise-CyberSecurity/",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "educationalLevel": "Beginner to Intermediate",
+        "teaches": ["AES-256-GCM", "SHA-256", "Argon2id", "ECDSA", "Ed25519", "ECDH", "HKDF", "HMAC-SHA256", "JWT Security", "TLS 1.3", "Post-Quantum Cryptography", "ML-KEM", "ML-DSA"],
+        "provider": {
+          "@type": "Person",
+          "name": "Virendra Kulkarni",
+          "url": "https://github.com/virendrakulkarni-design"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why is AES-GCM nonce reuse dangerous?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Encrypting two messages with the same key and 96-bit nonce in AES-GCM leaks the XOR of their plaintexts (C1 XOR C2 = P1 XOR P2) and can expose the GHASH authentication key."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should developers use Argon2id, bcrypt, or SHA-256 for password storage?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use Argon2id (RFC 9106 Option 2: 64 MiB, t=3, p=4, or OWASP baseline 19 MiB, t=2, p=1). Raw SHA-256 is too fast on GPUs, and bcrypt has a 72-byte password truncation limit."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do you prevent JWT alg:none and key-confusion attacks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Always pin allowed asymmetric algorithms (such as EdDSA or ES256) and enforce ValidIssuer, ValidAudience, and expiration (exp) checks on every jwt.verify or ValidateToken call."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is Harvest Now, Decrypt Later in Post-Quantum Cryptography?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Attackers record classical RSA or ECDH encrypted traffic today to decrypt it later once Cryptographically Relevant Quantum Computers arrive. Hybrid X25519 + ML-KEM-768 (NIST FIPS 203) protects long-lived secrets in transit."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How should you verify webhook signatures securely?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Verify the exact raw request body bytes and a timestamp replay window (such as 5 minutes) with HMAC-SHA256 using a constant-time comparison like crypto.timingSafeEqual or hmac.compare_digest."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -56,27 +134,6 @@
       color: var(--primary-foreground);
       border-color: var(--primary);
     }
-    .tab-btn[data-visited="true"]:not([aria-selected="true"]) {
-      border-color: var(--success);
-    }
-    .tab-btn[data-visited="true"]:not([aria-selected="true"])::before {
-      content: "✓ ";
-      color: var(--success);
-      font-weight: 700;
-    }
-    abbr[title] {
-      text-decoration: underline dotted var(--muted-foreground);
-      text-underline-offset: 2px;
-      cursor: help;
-    }
-    :not(pre) > code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 0.9em;
-      background-color: var(--secondary);
-      color: var(--foreground);
-      padding: 0.08rem 0.32rem;
-      border-radius: 0.25rem;
-    }
     .code-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
       word-break: break-all;
@@ -123,94 +180,69 @@
 
       <!-- Production Disclaimer -->
       <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs sm:text-sm text-pretty">
-        <strong class="text-[var(--warning)]">Don't roll your own crypto:</strong> These browser labs use the Web Crypto <abbr title="Application Programming Interface">API</abbr> (Application Programming Interface) so you can run them without installing anything. In production, use high-level libraries like <strong>libsodium</strong> (sodium-native or PyNaCl), <strong>Google Tink</strong>, or your cloud Key Management Service (KMS) Software Development Kit (SDK).
+        <strong class="text-[var(--warning)]">Don't roll your own crypto:</strong> These browser labs use the Web Crypto API so you can run them without installing anything. In production, use high-level libraries like <strong>libsodium</strong> (`sodium-native` / `PyNaCl`), <strong>Google Tink</strong>, or your cloud KMS SDK.
       </div>
 
-      <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-        <span id="progress-label">Follow the numbered tabs left to right: Start Here → Step 1 → Step 14</span>
-        <button id="header-continue-btn" class="text-[var(--primary)] font-semibold hover:underline cursor-pointer whitespace-nowrap">Start Step 1 →</button>
-      </div>
       <div class="w-full h-2 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
         <div id="mastery-bar" class="h-full w-full bg-[var(--primary)] origin-left transition-transform duration-200" style="transform: scaleX(0.07);"></div>
       </div>
     </header>
 
-    <!-- Navigation Tabs (Ordered Beginner Journey: Start Here + Steps 1-14) -->
+    <!-- Navigation Tabs (15 Modules) -->
     <nav aria-label="Learning Modules" class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1">
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="roadmap" aria-selected="true">Start Here</button>
+      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="roadmap" aria-selected="true">Roadmap &amp; Picker</button>
+      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="tls" aria-selected="false">HTTPS, Auth &amp; KMS</button>
+      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="breakit" aria-selected="false">Break It Lab</button>
+      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="threat" aria-selected="false">Threat Model &amp; CBOM</button>
+      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="history" aria-selected="false">History &amp; Big-O</button>
+      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="pqc" aria-selected="false">Post-Quantum (PQC)</button>
+      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="news" aria-selected="false">Attacks &amp; Hall of Shame</button>
       <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="aes" aria-selected="false">1. AES-GCM</button>
       <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="sha" aria-selected="false">2. SHA-256</button>
       <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="argon" aria-selected="false">3. Argon2id</button>
       <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="sig" aria-selected="false">4. Signatures &amp; JWT</button>
       <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="ecdh" aria-selected="false">5. Key Exchange</button>
       <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="hmac" aria-selected="false">6. Webhooks (HMAC)</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="tls" aria-selected="false">7. HTTPS, Auth &amp; KMS</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="breakit" aria-selected="false">8. Break It Lab</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="threat" aria-selected="false">9. Threat Model &amp; CBOM</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="pqc" aria-selected="false">10. Post-Quantum</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="news" aria-selected="false">11. Attacks &amp; Bugs</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="history" aria-selected="false">12. History &amp; Speed</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="quiz" aria-selected="false">13. Quiz</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="glossary" aria-selected="false">14. Glossary</button>
+      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="quiz" aria-selected="false">Bug Hunt Quiz</button>
+      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="glossary" aria-selected="false">Glossary &amp; Sources</button>
     </nav>
 
-    <!-- START HERE: ROADMAP & QUICK REFERENCE -->
+    <!-- 1. ROADMAP & PICKER -->
     <section id="tab-roadmap" class="tab-panel space-y-5">
-      <!-- Beginner Start Here Hero -->
-      <div class="bg-[var(--card)] border border-[var(--primary)] rounded-xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="space-y-1">
-            <div class="text-xs font-bold uppercase text-[var(--primary)]">New Here? Start Here</div>
-            <h2 class="text-xl sm:text-2xl font-bold">Your Step-by-Step Cybersecurity Learning Path</h2>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-2xl">
-              You do not need prior cryptography knowledge. Progress saves automatically in your browser, and every lesson has a <strong>Next Step</strong> button at the bottom so you never have to guess where to go next.
-            </p>
-          </div>
-          <button id="continue-journey-btn" class="px-4 py-2.5 rounded-lg text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer whitespace-nowrap">
-            Start Step 1: AES-GCM →
-          </button>
-        </div>
-
-        <ol class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
-          <li class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex gap-3 items-start">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold shrink-0">1</span>
-            <div><strong class="block">Follow Steps 1 to 14 in order</strong><span class="text-xs text-[var(--muted-foreground)]">Start at Step 1 and click the Next Step button at the bottom of each page.</span></div>
-          </li>
-          <li class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex gap-3 items-start">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold shrink-0">2</span>
-            <div><strong class="block">Try every interactive lab</strong><span class="text-xs text-[var(--muted-foreground)]">Each lab includes a numbered Try This checklist showing what to click first, second, and third.</span></div>
-          </li>
-          <li class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex gap-3 items-start">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold shrink-0">3</span>
-            <div><strong class="block">Test yourself &amp; keep reference handy</strong><span class="text-xs text-[var(--muted-foreground)]">Finish with the Quiz (Step 13) and use the Glossary (Step 14) anytime for abbreviation meanings.</span></div>
-          </li>
-        </ol>
-      </div>
-
-      <!-- 4-Stage Learning Path with Exact Step Links -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-xl font-bold">4-Stage Developer Learning Path (Steps 1–14)</h2>
-          <span class="text-xs text-[var(--muted-foreground)]">Green checkmarks track completed steps automatically</span>
+          <h2 class="text-xl font-bold">4-Stage Developer Learning Path</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Progress auto-saves in your browser</span>
         </div>
-        <div id="stage-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-      </div>
-
-      <!-- Divider for optional quick-reference tools -->
-      <div class="flex items-center gap-3 pt-1">
-        <div class="h-px flex-1 bg-[var(--border)]"></div>
-        <span class="text-xs font-bold uppercase text-[var(--muted-foreground)]">Quick Reference Tools (Optional — Jump In Anytime)</span>
-        <div class="h-px flex-1 bg-[var(--border)]"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onclick="goTab('aes')" class="text-left p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer space-y-1">
+            <div class="text-xs font-bold text-[var(--primary)]">STAGE 1 • SECRETS</div>
+            <div class="text-sm font-bold">AES-GCM &amp; Nonce Reuse</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Encrypt at GB/s, catch 1-bit tampering, and see why nonce reuse leaks plaintext XORs.</p>
+          </button>
+          <button onclick="goTab('sha')" class="text-left p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer space-y-1">
+            <div class="text-xs font-bold text-[var(--primary)]">STAGE 2 • HASH &amp; KDF</div>
+            <div class="text-sm font-bold">SHA-256 &amp; Argon2id</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Avalanche effect vs. 8,400-year exhaustive search (RFC 9106 &amp; OWASP).</p>
+          </button>
+          <button onclick="goTab('tls')" class="text-left p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer space-y-1">
+            <div class="text-xs font-bold text-[var(--primary)]">STAGE 3 • AUTH &amp; KMS</div>
+            <div class="text-sm font-bold">HTTPS, Passkeys, PKCE &amp; KMS</div>
+            <p class="text-xs text-[var(--muted-foreground)]">TLS 1.3 latency breakdown, OAuth2 PKCE, Passkeys, and KMS key rotation.</p>
+          </button>
+          <button onclick="goTab('breakit')" class="text-left p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer space-y-1">
+            <div class="text-xs font-bold text-[var(--primary)]">STAGE 4 • OFFENSE → DEFENSE</div>
+            <div class="text-sm font-bold">Break It Lab, PQC &amp; CBOM</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Exploit &amp; patch live mini-APIs, audit your CBOM, and build a 5-min threat model.</p>
+          </button>
+        </div>
       </div>
 
       <!-- Decision Wizard -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-xl font-bold">Interactive Decision Wizard: Which Algorithm Should I Use?</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Pick your programming language, then click a scenario below to see the recommended code and what to avoid.</p>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
+          <h2 class="text-xl font-bold">Interactive Decision Wizard: "Which Algorithm Should I Use?"</h2>
+          <div class="flex gap-1.5">
             <button class="wiz-lang-btn pill-btn px-2.5 py-1 rounded text-xs border border-[var(--border)] cursor-pointer" data-lang="node" data-active="true">Node.js</button>
             <button class="wiz-lang-btn pill-btn px-2.5 py-1 rounded text-xs border border-[var(--border)] cursor-pointer" data-lang="python" data-active="false">Python</button>
             <button class="wiz-lang-btn pill-btn px-2.5 py-1 rounded text-xs border border-[var(--border)] cursor-pointer" data-lang="go" data-active="false">Go</button>
@@ -219,12 +251,12 @@
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          <button data-usecase="db_encrypt" class="wiz-btn text-left p-3 rounded-lg border border-[var(--primary)] bg-[var(--content)] cursor-pointer"><div class="text-xs font-semibold text-[var(--primary)]">Scenario 1</div><div class="text-sm font-semibold mt-0.5">Encrypt Database (DB) fields &amp; Personally Identifiable Information (PII)</div></button>
+          <button data-usecase="db_encrypt" class="wiz-btn text-left p-3 rounded-lg border border-[var(--primary)] bg-[var(--content)] cursor-pointer"><div class="text-xs font-semibold text-[var(--primary)]">Scenario 1</div><div class="text-sm font-semibold mt-0.5">Encrypt DB fields / PII</div></button>
           <button data-usecase="passwords" class="wiz-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer"><div class="text-xs font-semibold text-[var(--primary)]">Scenario 2</div><div class="text-sm font-semibold mt-0.5">Store user passwords</div></button>
-          <button data-usecase="jwt" class="wiz-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer"><div class="text-xs font-semibold text-[var(--primary)]">Scenario 3</div><div class="text-sm font-semibold mt-0.5">Sign &amp; verify JSON Web Tokens (JWTs)</div></button>
-          <button data-usecase="webhooks" class="wiz-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer"><div class="text-xs font-semibold text-[var(--primary)]">Scenario 4</div><div class="text-sm font-semibold mt-0.5">Verify webhooks (Stripe / GitHub)</div></button>
-          <button data-usecase="checksum" class="wiz-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer"><div class="text-xs font-semibold text-[var(--primary)]">Scenario 5</div><div class="text-sm font-semibold mt-0.5">Check file integrity &amp; authenticity</div></button>
-          <button data-usecase="key_exchange" class="wiz-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer"><div class="text-xs font-semibold text-[var(--primary)]">Scenario 6</div><div class="text-sm font-semibold mt-0.5">Secure network transport (Transport Layer Security / TLS 1.3)</div></button>
+          <button data-usecase="jwt" class="wiz-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer"><div class="text-xs font-semibold text-[var(--primary)]">Scenario 3</div><div class="text-sm font-semibold mt-0.5">Sign &amp; verify JWTs</div></button>
+          <button data-usecase="webhooks" class="wiz-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer"><div class="text-xs font-semibold text-[var(--primary)]">Scenario 4</div><div class="text-sm font-semibold mt-0.5">Verify webhooks (Stripe/GitHub)</div></button>
+          <button data-usecase="checksum" class="wiz-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer"><div class="text-xs font-semibold text-[var(--primary)]">Scenario 5</div><div class="text-sm font-semibold mt-0.5">Check file integrity</div></button>
+          <button data-usecase="key_exchange" class="wiz-btn text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer"><div class="text-xs font-semibold text-[var(--primary)]">Scenario 6</div><div class="text-sm font-semibold mt-0.5">Secure transport (TLS 1.3)</div></button>
         </div>
         <div id="wizard-output" class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3"></div>
       </div>
@@ -237,11 +269,11 @@
             <option value="all">All Categories (17)</option>
             <option value="symmetric">Symmetric Encryption</option>
             <option value="hash">Cryptographic Hashing</option>
-            <option value="kdf">Password Key Derivation Functions (KDFs)</option>
-            <option value="asymmetric">Digital Signatures</option>
+            <option value="kdf">Password KDFs</option>
+            <option value="asymmetric">Signatures</option>
             <option value="kex">Key Exchange</option>
-            <option value="mac">Message Authentication Code (MAC) / Webhooks</option>
-            <option value="pqc">Post-Quantum Cryptography (NIST)</option>
+            <option value="mac">MAC / Webhooks</option>
+            <option value="pqc">Post-Quantum (NIST)</option>
           </select>
         </div>
         <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -253,35 +285,34 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <a href="https://cryptopals.com/" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] transition space-y-1">
             <div class="font-bold text-[var(--primary)]">Cryptopals ↗</div>
-            <p class="text-[var(--muted-foreground)]">48+ coding challenges breaking Electronic Codebook (ECB), Cipher Block Chaining (CBC) padding oracles, Counter Mode (CTR) nonce reuse, and Rivest-Shamir-Adleman (RSA).</p>
+            <p class="text-[var(--muted-foreground)]">48+ coding challenges breaking ECB, CBC padding oracles, CTR nonce reuse, and RSA.</p>
           </a>
           <a href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] transition space-y-1">
             <div class="font-bold text-[var(--primary)]">PortSwigger Academy ↗</div>
-            <p class="text-[var(--muted-foreground)]">Free interactive labs for JSON Web Token (JWT) attacks, Open Authorization (OAuth) / Proof Key for Code Exchange (PKCE) flaws, Structured Query Language Injection (SQLi), Cross-Site Scripting (XSS), and Server-Side Request Forgery (SSRF).</p>
+            <p class="text-[var(--muted-foreground)]">Free interactive labs for JWT attacks, OAuth/PKCE flaws, SQLi, XSS, and SSRF.</p>
           </a>
           <a href="https://owasp.org/www-project-juice-shop/" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] transition space-y-1">
             <div class="font-bold text-[var(--primary)]">OWASP Juice Shop ↗</div>
-            <p class="text-[var(--muted-foreground)]">Open Worldwide Application Security Project (OWASP) deliberately vulnerable Node.js/Angular app for practicing real Application Security (AppSec) code reviews.</p>
+            <p class="text-[var(--muted-foreground)]">Deliberately vulnerable Node.js/Angular app for practicing real AppSec code reviews.</p>
           </a>
           <a href="https://overthewire.org/wargames/" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] transition space-y-1">
             <div class="font-bold text-[var(--primary)]">OverTheWire ↗</div>
-            <p class="text-[var(--muted-foreground)]">Linux and Secure Shell (SSH) fundamentals (Bandit) and web-security wargames (Natas).</p>
+            <p class="text-[var(--muted-foreground)]">Linux/SSH fundamentals (Bandit) and web-security wargames (Natas).</p>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- STEP 7: HTTPS, AUTH FLOWS (PASSKEYS + PKCE) & KMS KEY ROTATION -->
+    <!-- 2. HTTPS, AUTH FLOWS (PASSKEYS + PKCE) & KMS KEY ROTATION -->
     <section id="tab-tls" class="tab-panel hidden space-y-5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-xl font-bold">1. Anatomy of <code>POST /login</code> Over HTTPS (TLS 1.3 — RFC 8446)</h2>
+          <h2 class="text-xl font-bold">1. Anatomy of `POST /login` Over HTTPS (TLS 1.3 — RFC 8446)</h2>
           <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Network RTT + CPU Breakdown</span>
         </div>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-          Hypertext Transfer Protocol Secure (HTTPS) runs over Transport Layer Security (TLS) 1.3, defined in Request for Comments (RFC) 8446. Total login time (~80–180 milliseconds) is split between <strong>network round-trips</strong> (~20–60 milliseconds Round-Trip Time, or RTT) and <strong>Central Processing Unit (CPU) cryptography time</strong> (TLS handshake ~2–5 ms, Advanced Encryption Standard in Galois/Counter Mode, or AES-GCM, &lt;1 ms, Argon2id intentionally ~50–100 ms, Ed25519 signing &lt;1 ms).
+          Total time (~80–180ms) is split between <strong>network round-trips</strong> (~20–60ms RTT) and <strong>crypto CPU time</strong> (TLS handshake ~2–5ms, AES-GCM &lt;1ms, Argon2id intentionally ~50–100ms, Ed25519 sign &lt;1ms).
         </p>
-        <p class="text-xs font-medium text-[var(--primary)]">Try this: Click buttons 1 through 5 in order to follow one login request from start to finish.</p>
         <div class="flex flex-wrap gap-2">
           <button class="tls-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tls="0" data-active="true">1. Key Exchange (~2ms CPU + 1 RTT)</button>
           <button class="tls-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-tls="1" data-active="false">2. Cert Verify (~1ms CPU)</button>
@@ -294,18 +325,18 @@
 
       <!-- Modern Auth Flows: Passkeys & OAuth 2.1 + PKCE -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
-        <h2 class="text-xl font-bold">2. Modern Authentication Flows: Passkeys (WebAuthn) &amp; OAuth / OIDC with PKCE</h2>
+        <h2 class="text-xl font-bold">2. Modern Auth Flows: Passkeys (WebAuthn) &amp; OAuth/OIDC with PKCE</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
-            <div class="text-xs font-bold text-[var(--success)]">PASSKEYS / FAST IDENTITY ONLINE 2 (FIDO2) &amp; WEB AUTHENTICATION (WebAuthn)</div>
+            <div class="text-xs font-bold text-[var(--success)]">PASSKEYS / FIDO2 WEBAUTHN</div>
             <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-              Passkeys stop phishing sites. Voice-phishing attacks still target account recovery and help desks, so those flows need the same hardening. Your device generates a unique domain-bound keypair and signs <code>challenge + origin</code>, so lookalike phishing sites cannot replay it.
+              Passkeys stop phishing sites. Voice-phishing attacks still target account recovery and help desks, so those flows need the same hardening. Your device generates a unique domain-bound keypair and signs `challenge + origin`, so lookalike phishing sites cannot replay it.
             </p>
           </div>
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
-            <div class="text-xs font-bold text-[var(--primary)]">OPEN AUTHORIZATION (OAuth) 2.1 / OPENID CONNECT (OIDC) WITH PROOF KEY FOR CODE EXCHANGE (PKCE, RFC 7636)</div>
+            <div class="text-xs font-bold text-[var(--primary)]">OAUTH 2.1 / OIDC WITH PKCE (RFC 7636)</div>
             <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-              Single-Page Applications (SPAs) and mobile apps cannot keep a <code>client_secret</code>. Instead, the app generates a random <code>code_verifier</code>, hashes it with <strong>Secure Hash Algorithm 256-bit (SHA-256)</strong> to create a <code>code_challenge</code>, and sends that challenge to <code>/authorize</code>. At <code>/token</code>, it proves it holds <code>code_verifier</code>. Servers also need exact <code>redirect_uri</code> matching, never prefix or wildcard rules.
+              SPAs and mobile apps cannot keep a `client_secret`. Instead, the app generates a random `code_verifier`, hashes it with <strong>SHA-256</strong> (`code_challenge`), and sends the challenge at `/authorize`. At `/token`, it proves it holds `code_verifier`. Servers also need exact `redirect_uri` matching, never prefix or wildcard rules.
             </p>
           </div>
         </div>
@@ -316,15 +347,12 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-xl font-bold">3. Key Management Lab: KMS Envelope Encryption &amp; Rotation</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Avoid keeping one static key forever. Wrap each record's Data Encryption Key (DEK) with a versioned Key Management Service (KMS) Key Encryption Key (KEK), and rotate before reaching ~2³² random 96-bit Initialization Vector (IV) encryptions per key (National Institute of Standards and Technology, NIST, Special Publication SP 800-38D).</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Avoid keeping one static key forever. Wrap each record's Data Encryption Key (DEK) with a versioned KMS Key Encryption Key (KEK), and rotate before reaching ~2³² random 96-bit IV encryptions per key (NIST SP 800-38D).</p>
           </div>
           <button id="kms-rotate-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--warning)] text-[var(--primary-foreground)] cursor-pointer">Rotate KMS Key (v1 → v2)</button>
         </div>
-        <div class="text-xs text-[var(--primary)] bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
-          <strong>Try this:</strong> 1) Click <strong>Envelope Encrypt &amp; Save</strong> to encrypt a record under KEK v1. 2) Click <strong>Rotate KMS Key (v1 → v2)</strong> and encrypt a second record. 3) Click <strong>Decrypt via KMS</strong> on both to see old records still decrypt using their saved key version.
-        </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="kms-secret-input" type="text" value="SSN: 123-45-6789" aria-label="Sample secret to encrypt" class="flex-1 min-w-[200px] px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
+          <input id="kms-secret-input" type="text" value="SSN: 123-45-6789" class="flex-1 min-w-[200px] px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
           <button id="kms-encrypt-btn" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Envelope Encrypt &amp; Save</button>
         </div>
         <div id="kms-status" class="text-xs font-semibold text-[var(--primary)]">Active KMS Master Key: KEK v1</div>
@@ -332,53 +360,50 @@
       </div>
     </section>
 
-    <!-- STEP 8: BREAK IT LAB (CRYPTOPALS-STYLE MINI-API) -->
+    <!-- 3. BREAK IT LAB (CRYPTPALS-STYLE MINI-API) -->
     <section id="tab-breakit" class="tab-panel hidden space-y-5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-xl font-bold">Break It Lab: Exploit Vulnerable Mini-APIs, Then Patch Them</h2>
+          <h2 class="text-xl font-bold">"Break It" Lab: Exploit Vulnerable Mini-APIs, Then Patch Them</h2>
           <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--error)] text-[var(--error-foreground)] font-semibold">Hands-On Offense → Defense</span>
         </div>
-        <p class="text-xs text-[var(--muted-foreground)]">
-          Application Programming Interfaces (APIs) fail when crypto is wired up carelessly. Try all 3 challenges: first break the vulnerable version, then apply the patch and confirm the attack fails.
-        </p>
 
         <div class="flex flex-wrap gap-2">
           <button class="brk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-brk="timing" data-active="true">Challenge 1: HMAC Timing Oracle</button>
-          <button class="brk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-brk="jwt" data-active="false">Challenge 2: JWT alg: none</button>
+          <button class="brk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-brk="jwt" data-active="false">Challenge 2: JWT `alg: none`</button>
           <button class="brk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-brk="nonce" data-active="false">Challenge 3: GCM Nonce Reuse XOR</button>
         </div>
 
         <!-- Challenge 1: Timing Oracle -->
         <div id="brk-timing" class="brk-panel p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-sm font-bold">Challenge 1: Exploit <code>===</code> Byte-by-Byte Timing Leak (Simulated)</div>
-            <span id="brk1-state" class="text-xs font-bold text-[var(--error)]">Mode: VULNERABLE (sig === expected)</span>
+            <div class="text-sm font-bold">Challenge 1: Exploit `===` Byte-by-Byte Timing Leak (Simulated)</div>
+            <span id="brk1-state" class="text-xs font-bold text-[var(--error)]">Mode: VULNERABLE (`sig === expected`)</span>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)]">Simulated API oracle for Hash-based Message Authentication Code (HMAC) verification: models a server checking a 6-hex-character token using <code>===</code> (+15 ms simulated delay per matching prefix character; real networks need repeated sampling to filter jitter). <strong>Try this:</strong> 1) Click <strong>Run Timing Attack</strong>. 2) Click <strong>Apply Patch</strong>. 3) Run the attack again to verify it is blocked.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Simulated API oracle: models a server checking a 6-hex-char token using `===` (+15ms simulated delay per matching prefix char; real networks require repeated sampling to filter jitter). Run the attack, then apply `timingSafeEqual`!</p>
           <div class="flex flex-wrap gap-2">
             <button id="brk1-attack" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--error)] text-[var(--error-foreground)] cursor-pointer">Run Timing Attack</button>
-            <button id="brk1-patch" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer">Apply Patch (timingSafeEqual)</button>
+            <button id="brk1-patch" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer">Apply Patch (`timingSafeEqual`)</button>
           </div>
-          <pre id="brk1-log" class="code-pre text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)]">Click Run Timing Attack to probe the simulated endpoint...</pre>
+          <pre id="brk1-log" class="code-pre text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)]">Click "Run Timing Attack" to probe the simulated endpoint...</pre>
         </div>
 
         <!-- Challenge 2: JWT alg: none -->
         <div id="brk-jwt" class="brk-panel hidden p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-sm font-bold">Challenge 2: Forge Admin Access via <code>alg: none</code></div>
+            <div class="text-sm font-bold">Challenge 2: Forge Admin Access via `alg: none`</div>
             <span id="brk2-state" class="text-xs font-bold text-[var(--error)]">Mode: VULNERABLE (No algorithm pinning)</span>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)]">The server trusts the JSON Web Token (JWT) header's <code>alg</code> (algorithm) field. <strong>Try this:</strong> 1) Change <code>"alg":"ES256"</code> (Elliptic Curve Digital Signature Algorithm with SHA-256) to <code>"alg":"none"</code>. 2) Change <code>"role":"viewer"</code> to <code>"role":"admin"</code>. 3) Click <strong>Send Forged Token</strong>. 4) Click <strong>Apply Patch</strong> and submit again.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">The server trusts the JWT header's `alg` field. Change `"alg": "ES256"` to `"alg": "none"`, escalate `"role": "viewer"` to `"role": "admin"`, and submit!</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="brk2-header" type="text" value='{"alg":"ES256","typ":"JWT"}' aria-label="JWT header JSON" class="px-3 py-2 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] font-mono" />
-            <input id="brk2-payload" type="text" value='{"sub":"dev_123","role":"viewer"}' aria-label="JWT payload JSON" class="px-3 py-2 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] font-mono" />
+            <input id="brk2-header" type="text" value='{"alg":"ES256","typ":"JWT"}' class="px-3 py-2 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] font-mono" />
+            <input id="brk2-payload" type="text" value='{"sub":"dev_123","role":"viewer"}' class="px-3 py-2 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] font-mono" />
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="brk2-attack" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--error)] text-[var(--error-foreground)] cursor-pointer">Send Forged Token to /admin</button>
-            <button id="brk2-patch" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer">Apply Patch (Pin algorithms: ES256)</button>
+            <button id="brk2-attack" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--error)] text-[var(--error-foreground)] cursor-pointer">Send Forged Token to `/admin`</button>
+            <button id="brk2-patch" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer">Apply Patch (Pin `algorithms: ['ES256']`)</button>
           </div>
-          <div id="brk2-log" class="text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">Ready to test /admin endpoint.</div>
+          <div id="brk2-log" class="text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">Ready to test `/admin` endpoint.</div>
         </div>
 
         <!-- Challenge 3: Nonce Reuse -->
@@ -387,27 +412,27 @@
             <div class="text-sm font-bold">Challenge 3: Recover Secret Plaintext via AES-GCM Nonce Reuse</div>
             <span id="brk3-state" class="text-xs font-bold text-[var(--error)]">Mode: VULNERABLE (Static 12-byte IV)</span>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)]">Two messages were encrypted with the same Advanced Encryption Standard (AES) key and same 12-byte Initialization Vector (IV, also called a nonce). Because you know Message 1 (<code>USER_TOKEN=000000</code>), combining them with Exclusive OR (XOR, written ⊕) as C<sub>1</sub> ⊕ C<sub>2</sub> ⊕ P<sub>1</sub> reveals secret Message 2 without knowing the AES key! <strong>Try this:</strong> 1) Click <strong>Compute C1 ⊕ C2 ⊕ P1</strong>. 2) Click <strong>Apply Patch</strong>. 3) Recompute to see random noise.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Two messages were encrypted with the same key &amp; same IV. Because you know Message 1 (`"USER_TOKEN=000000"`), XORing $C_1 \oplus C_2 \oplus P_1$ reveals secret Message 2 without knowing the AES key!</p>
           <div class="flex flex-wrap gap-2">
             <button id="brk3-attack" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--error)] text-[var(--error-foreground)] cursor-pointer">Compute C1 ⊕ C2 ⊕ P1</button>
             <button id="brk3-patch" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer">Apply Patch (Fresh Random IV)</button>
           </div>
-          <div id="brk3-log" class="code-box text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)]">Click Compute C1 ⊕ C2 ⊕ P1 to recover Message 2.</div>
+          <div id="brk3-log" class="code-box text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)]">Click "Compute C1 ⊕ C2 ⊕ P1" to recover Message 2.</div>
         </div>
       </div>
     </section>
 
-    <!-- STEP 9: THREAT MODEL IN 5 MIN & CRYPTO BILL OF MATERIALS (CBOM) -->
+    <!-- 4. THREAT MODEL IN 5 MIN & CRYPTO BILL OF MATERIALS (CBOM) -->
     <section id="tab-threat" class="tab-panel hidden space-y-5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <h2 class="text-xl font-bold">1. Five-Minute Threat Model Checklist</h2>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Check the boxes that match what your app handles to generate a tailored security checklist:</p>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Pick what your app handles to build a matching security checklist:</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs sm:text-sm">
-          <label class="flex items-center gap-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="tm-chk accent-[var(--primary)]" value="pii" checked /> Stores Personally Identifiable Information (PII), Social Security Numbers (SSNs), or Secrets</label>
-          <label class="flex items-center gap-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="tm-chk accent-[var(--primary)]" value="auth" checked /> Has User Logins &amp; Sessions</label>
-          <label class="flex items-center gap-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="tm-chk accent-[var(--primary)]" value="jwt" /> Issues JSON Web Tokens (JWTs) / OAuth Tokens</label>
+          <label class="flex items-center gap-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="tm-chk accent-[var(--primary)]" value="pii" checked /> Stores PII / SSNs / Secrets</label>
+          <label class="flex items-center gap-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="tm-chk accent-[var(--primary)]" value="auth" checked /> Has User Logins / Sessions</label>
+          <label class="flex items-center gap-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="tm-chk accent-[var(--primary)]" value="jwt" /> Issues JWTs / OAuth Tokens</label>
           <label class="flex items-center gap-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="tm-chk accent-[var(--primary)]" value="webhooks" /> Accepts Third-Party Webhooks</label>
-          <label class="flex items-center gap-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="tm-chk accent-[var(--primary)]" value="archive" /> Long-Lived Archives (5+ years)</label>
+          <label class="flex items-center gap-2 p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="tm-chk accent-[var(--primary)]" value="archive" /> Long-Lived Archives (5+ yrs)</label>
         </div>
         <div id="tm-output" class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2 text-xs sm:text-sm"></div>
       </div>
@@ -415,37 +440,37 @@
       <!-- Crypto Bill of Materials (CBOM) -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-xl font-bold">2. Cryptography Bill of Materials (CBOM) Auditor</h2>
+          <h2 class="text-xl font-bold">2. Crypto Bill of Materials (CBOM) Auditor</h2>
           <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Crypto-Agility Readiness</span>
         </div>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">A Cryptography Bill of Materials (CBOM) is an inventory of every algorithm your app depends on. Check the algorithms running in your stack to flag weak primitives and Post-Quantum Cryptography (PQC) migration priorities:</p>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Select the algorithms running in your stack to flag broken primitives and Post-Quantum migration priorities:</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs" id="cbom-selectors">
-          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="cbom-chk accent-[var(--primary)]" value="tls_x25519" checked /> Transport Layer Security (TLS) 1.3 (X25519)</label>
-          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="cbom-chk accent-[var(--primary)]" value="jwt_rs256" checked /> JSON Web Tokens (RSA-2048 / RS256)</label>
-          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="cbom-chk accent-[var(--primary)]" value="db_aes256" checked /> Database Encryption (AES-256-GCM)</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="cbom-chk accent-[var(--primary)]" value="tls_x25519" checked /> TLS 1.3 (X25519)</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="cbom-chk accent-[var(--primary)]" value="jwt_rs256" checked /> JWTs (RSA-2048 / RS256)</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="cbom-chk accent-[var(--primary)]" value="db_aes256" checked /> DB Encryption (AES-256-GCM)</label>
           <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="cbom-chk accent-[var(--primary)]" value="pw_argon2" checked /> Passwords (Argon2id)</label>
-          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="cbom-chk accent-[var(--primary)]" value="legacy_md5" /> Legacy File Checksums (MD5 / SHA-1)</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="cbom-chk accent-[var(--primary)]" value="legacy_md5" /> Legacy File Checksums (MD5/SHA-1)</label>
           <label class="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer"><input type="checkbox" class="cbom-chk accent-[var(--primary)]" value="pqc_hybrid" /> Hybrid TLS (X25519 + ML-KEM-768)</label>
         </div>
         <div id="cbom-report" class="space-y-2"></div>
       </div>
     </section>
 
-    <!-- STEP 12: HISTORY, TIME MACHINE & BIG-O -->
+    <!-- 5. HISTORY, TIME MACHINE & BIG-O -->
     <section id="tab-history" class="tab-panel hidden space-y-5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <h2 class="text-xl font-bold">Crypto Time Machine (1975 → 2035)</h2>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]"><strong>Try this:</strong> Drag the slider left and right to see when classic algorithms broke and when Post-Quantum Cryptography (PQC) readiness becomes urgent:</p>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Drag the slider to see when classic algorithms fell—and when Post-Quantum readiness becomes critical:</p>
         <div class="space-y-2">
-          <div class="flex justify-between text-xs font-bold"><span>Year: <span id="tm-year" class="text-[var(--primary)] text-base tabular-nums">2026</span></span><span id="tm-era-tag" class="text-[var(--warning)]">Hybrid Post-Quantum Era</span></div>
-          <input id="time-slider" type="range" min="1975" max="2035" value="2026" aria-label="Year slider" class="w-full accent-[var(--primary)]" />
+          <div class="flex justify-between text-xs font-bold"><span>Year: <span id="tm-year" class="text-[var(--primary)] text-base tabular-nums">2026</span></span><span id="tm-era-tag" class="text-[var(--warning)]">Hybrid PQC Era</span></div>
+          <input id="time-slider" type="range" min="1975" max="2035" value="2026" class="w-full accent-[var(--primary)]" />
         </div>
         <div id="time-machine-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
       </div>
 
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <h2 class="text-xl font-bold">Categories &amp; Approximate Compute Cost (Hardware-Dependent)</h2>
-        <p class="text-xs text-[var(--muted-foreground)]">Approximate speed (in Gigabytes per second, GB/s, or milliseconds per operation, ms/op) on modern 64-bit x86_64 and ARM64 Central Processing Units (CPUs) with hardware acceleration: Advanced Encryption Standard New Instructions (AES-NI) and Secure Hash Algorithm (SHA) extensions. Without AES-NI, AES slows down while ChaCha20 stays fast. SIMD stands for Single Instruction, Multiple Data; RAM is Random Access Memory; MiB is Mebibytes (1,024 × 1,024 bytes); O(k³) means cost grows with the cube of key size k.</p>
+        <p class="text-xs text-[var(--muted-foreground)]">Approximate throughput on modern x86_64/ARM64 CPUs with hardware acceleration (AES-NI / SHA extensions). Without AES-NI, AES slows significantly while ChaCha20 stays fast.</p>
         <div class="w-full overflow-x-auto bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4">
           <svg viewBox="0 0 820 270" class="w-full min-w-[600px] h-auto" role="img" aria-label="Cryptography Categories and Approximate Compute Cost Diagram">
             <rect x="300" y="10" width="220" height="42" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
@@ -457,34 +482,30 @@
             <rect x="625" y="95" width="180" height="160" rx="10" fill="var(--card)" stroke="var(--chart-4)" stroke-width="2"/><text x="715" y="118" text-anchor="middle" fill="var(--chart-4)" font-size="13" font-weight="700">Password KDFs</text><text x="715" y="138" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Argon2id, bcrypt, scrypt</text><rect x="640" y="152" width="150" height="24" rx="6" fill="var(--background)"/><text x="715" y="168" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Tuned ~50–100 ms</text><text x="715" y="198" text-anchor="middle" fill="var(--foreground)" font-size="12">Memory × Time bound</text><text x="715" y="218" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">RAM: 19–64 MiB/hash</text><text x="715" y="238" text-anchor="middle" fill="var(--primary)" font-size="12">Use: User Passwords</text>
           </svg>
         </div>
-        <p class="text-xs text-[var(--muted-foreground)]">Diagram abbreviations: AEAD = Authenticated Encryption with Associated Data; MAC = Message Authentication Code; HMAC = Hash-based Message Authentication Code; HW = Hardware; PQC = Post-Quantum Cryptography; RSA = Rivest-Shamir-Adleman; ML-KEM = Module-Lattice-Based Key-Encapsulation Mechanism; KDF = Key Derivation Function.</p>
       </div>
     </section>
 
-    <!-- STEP 10: POST-QUANTUM CRYPTOGRAPHY -->
+    <!-- 6. POST-QUANTUM CRYPTOGRAPHY -->
     <section id="tab-pqc" class="tab-panel hidden space-y-5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-xl font-bold">Post-Quantum Cryptography (FIPS 203 / 204 / 205)</h2>
           <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--warning)] text-[var(--primary-foreground)] font-bold">Harvest Now, Decrypt Later</span>
         </div>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-          Federal Information Processing Standards (FIPS) published by the National Institute of Standards and Technology (NIST): FIPS 203 is <strong>Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM)</strong>, FIPS 204 is <strong>Module-Lattice-Based Digital Signature Algorithm (ML-DSA)</strong>, and FIPS 205 is <strong>Stateless Hash-Based Digital Signature Algorithm (SLH-DSA)</strong>.
-        </p>
 
         <!-- Quantum Retention Slider -->
         <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
-          <div class="flex flex-wrap justify-between gap-2 text-xs font-bold">
+          <div class="flex justify-between text-xs font-bold">
             <span>How long must your encrypted data stay secret? <span id="q-years" class="text-[var(--primary)] tabular-nums">10 years</span></span>
             <span id="q-risk" class="text-[var(--warning)]">HIGH — Migrate to Hybrid ML-KEM</span>
           </div>
-          <input id="q-slider" type="range" min="1" max="20" value="10" aria-label="Data secrecy retention years" class="w-full accent-[var(--primary)]" />
+          <input id="q-slider" type="range" min="1" max="20" value="10" class="w-full accent-[var(--primary)]" />
           <p id="q-desc" class="text-xs text-[var(--muted-foreground)]"></p>
         </div>
 
         <div class="border-t border-[var(--card-border)] pt-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-semibold">Key &amp; Signature Size Explosion (Why Post-Quantum Migration Is Hard)</h3>
+            <h3 class="text-sm font-semibold">Key &amp; Signature Size Explosion (Why PQC Migration Is Hard)</h3>
             <div class="flex gap-1.5">
               <button class="pqc-mode-btn pill-btn px-2.5 py-1 rounded text-xs border border-[var(--border)] cursor-pointer" data-mode="kem" data-active="true">Key Exchange (Public Key)</button>
               <button class="pqc-mode-btn pill-btn px-2.5 py-1 rounded text-xs border border-[var(--border)] cursor-pointer" data-mode="sig" data-active="false">Signatures (Signature Size)</button>
@@ -495,19 +516,18 @@
       </div>
     </section>
 
-    <!-- STEP 11: RECENT ATTACKS & CRYPTO HALL OF SHAME -->
+    <!-- 7. RECENT ATTACKS & CRYPTO HALL OF SHAME -->
     <section id="tab-news" class="tab-panel hidden space-y-5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-xl font-bold">2025–2026 Cyber Attacks &amp; Supply Chain Post-Mortems</h2>
           <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--error)] text-[var(--error-foreground)] font-semibold">Visual Attack Chains</span>
         </div>
-        <p class="text-xs text-[var(--primary)]">Try this: Click each attack scenario below to see the 4-step chain from entry vector to fix.</p>
         <div class="flex flex-wrap gap-2">
-          <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="0" data-active="true">Infostealer / Cloud Credentials</button>
+          <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="0" data-active="true">Infostealer / Cloud Creds</button>
           <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="1" data-active="false">Supply Chain &amp; Poisoned Extensions</button>
           <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="2" data-active="false">Exposed VPN &amp; APIs (2026)</button>
-          <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="3" data-active="false">AI Voice Phishing &amp; OAuth (2026)</button>
+          <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="3" data-active="false">AI Vishing &amp; OAuth (2026)</button>
           <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="4" data-active="false">Data-Only Extortion</button>
         </div>
         <div id="attack-diagram-card" class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-4"></div>
@@ -516,57 +536,50 @@
       <!-- Crypto Hall of Shame -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <h2 class="text-xl font-bold">Crypto Hall of Shame: Real-World Implementation Bugs</h2>
-        <p class="text-xs text-[var(--muted-foreground)]">Common Vulnerabilities and Exposures (CVE) is the public catalog of known security bugs.</p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--error)] space-y-1.5">
-            <div class="font-bold text-[var(--error)]">Java Psychic Signatures (CVE-2022-21449)</div>
-            <p class="text-xs text-[var(--muted-foreground)]">Java 15–18's Elliptic Curve Digital Signature Algorithm (ECDSA) code never checked that the signature pair <code>(r, s)</code> was not <code>(0, 0)</code>. An all-zero signature verified for <em>any</em> payload and <em>any</em> public key. Write negative unit tests with malformed and zeroed signatures.</p>
+            <div class="font-bold text-[var(--error)]">Java "Psychic Signatures" (CVE-2022-21449)</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Java 15–18's ECDSA code never checked that `(r, s)` weren't `(0, 0)`. An all-zero signature verified for <em>any</em> payload and <em>any</em> public key. Write negative unit tests with malformed and zeroed signatures.</p>
           </div>
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--error)] space-y-1.5">
             <div class="font-bold text-[var(--error)]">Heartbleed (CVE-2014-0160)</div>
-            <p class="text-xs text-[var(--muted-foreground)]">A missing bounds check in OpenSSL's Transport Layer Security (TLS) heartbeat extension let attackers read 64 Kilobytes (KB) of server Random Access Memory (RAM) per request, exposing private keys and session cookies. Memory safety and fuzzing matter as much as the math.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">A missing bounds check in OpenSSL's TLS heartbeat extension let attackers read 64 KB of server RAM per request, exposing private keys and session cookies. Memory safety and fuzzing matter as much as the math.</p>
           </div>
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--warning)] space-y-1.5">
-            <div class="font-bold text-[var(--warning)]">ROBOT: Return Of Bleichenbacher's Oracle Threat</div>
-            <p class="text-xs text-[var(--muted-foreground)]">Legacy Rivest-Shamir-Adleman (RSA) Public-Key Cryptography Standards (PKCS) #1 v1.5 decryption returned subtly different errors or timings for bad padding, letting attackers decrypt TLS traffic or forge signatures. Retire RSA PKCS #1 v1.5 and use Elliptic Curve Diffie-Hellman Ephemeral (ECDHE) with X25519 or RSA Optimal Asymmetric Encryption Padding (OAEP).</p>
+            <div class="font-bold text-[var(--warning)]">ROBOT (RSA Bleichenbacher Oracle)</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Legacy RSA PKCS#1 v1.5 decryption returned subtly different errors or timings for bad padding, letting attackers decrypt TLS traffic or forge signatures. Retire RSA PKCS#1 v1.5 and use ECDHE/X25519 or RSA-OAEP.</p>
           </div>
           <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--warning)] space-y-1.5">
-            <div class="font-bold text-[var(--warning)]">Sony PlayStation 3 (PS3) ECDSA Nonce Reuse (2010)</div>
-            <p class="text-xs text-[var(--muted-foreground)]">Attackers used two signatures that shared one nonce (number used once), solved for that nonce, and recovered the private key. Use deterministic Ed25519 (RFC 8032) or RFC 6979.</p>
+            <div class="font-bold text-[var(--warning)]">Sony PS3 ECDSA Nonce Reuse (2010)</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Attackers used two signatures that shared one nonce, solved for that nonce, and recovered the private key. Use deterministic Ed25519 (RFC 8032) or RFC 6979.</p>
           </div>
         </div>
       </div>
 
       <!-- AppSec Essentials (Beyond Crypto) -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-3">
-        <h2 class="text-xl font-bold">Application Security (AppSec) Essentials Beyond Crypto</h2>
+        <h2 class="text-xl font-bold">AppSec Essentials Beyond Crypto</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">1. Broken Access Control — Insecure Direct Object Reference (IDOR)</strong><p class="mt-1 text-[var(--muted-foreground)]">Check <code>record.ownerId === req.user.id</code> on every endpoint instead of trusting client-supplied IDs.</p></div>
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">2. Structured Query Language (SQL) &amp; Command Injection</strong><p class="mt-1 text-[var(--muted-foreground)]">Use parameterized queries (<code>$1</code>, <code>?</code>) and <code>execFile(cmd, args)</code> instead of string concatenation.</p></div>
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">3. Cross-Site Scripting (XSS) &amp; Cross-Site Request Forgery (CSRF)</strong><p class="mt-1 text-[var(--muted-foreground)]">Escape output by context, enforce a Content Security Policy (CSP), and pair <code>SameSite=Lax/Strict</code> cookies with anti-CSRF tokens.</p></div>
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">4. Server-Side Request Forgery (SSRF) &amp; Open Redirects</strong><p class="mt-1 text-[var(--muted-foreground)]">Block private and metadata Internet Protocol (IP) addresses (<code>169.254.169.254</code>, <code>10.0.0.0/8</code>) on outbound fetches and use exact-match <code>redirect_uri</code> allowlists.</p></div>
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">5. CSPRNG vs. <code>Math.random()</code></strong><p class="mt-1 text-[var(--muted-foreground)]">Never use <code>Math.random()</code> or <code>random.random()</code> for tokens or reset links because they are predictable. Use a Cryptographically Secure Pseudo-Random Number Generator (CSPRNG) such as <code>crypto.randomBytes</code>, <code>secrets</code>, or <code>RandomNumberGenerator</code>.</p></div>
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">6. Secrets &amp; Log Hygiene</strong><p class="mt-1 text-[var(--muted-foreground)]">Strip <code>Authorization</code> headers, cookies, and API keys from logs and Application Performance Monitoring (APM) traces; keep secrets in a Key Management Service (KMS) or Vault, never in git.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">1. Broken Access Control (IDOR)</strong><p class="mt-1 text-[var(--muted-foreground)]">Check `record.ownerId === req.user.id` on every endpoint instead of trusting client-supplied IDs.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">2. SQL / Command Injection</strong><p class="mt-1 text-[var(--muted-foreground)]">Use parameterized queries (`$1`, `?`) and `execFile(cmd, args)` instead of string concatenation.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">3. XSS &amp; CSRF</strong><p class="mt-1 text-[var(--muted-foreground)]">Escape output by context, enforce a Content Security Policy, and pair `SameSite=Lax/Strict` cookies with anti-CSRF tokens.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">4. SSRF &amp; Open Redirects</strong><p class="mt-1 text-[var(--muted-foreground)]">Block private and metadata IPs (`169.254.169.254`, `10.0.0.0/8`) on outbound fetches and use exact-match `redirect_uri` allowlists.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">5. CSPRNG vs. `Math.random()`</strong><p class="mt-1 text-[var(--muted-foreground)]">Never use `Math.random()` or `random.random()` for tokens or reset links because they are predictable. Use `crypto.randomBytes`, `secrets`, or `RandomNumberGenerator`.</p></div>
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">6. Secrets &amp; Log Hygiene</strong><p class="mt-1 text-[var(--muted-foreground)]">Strip `Authorization` headers, cookies, and API keys from logs and APM traces; keep secrets in KMS or Vault, never in git.</p></div>
         </div>
       </div>
     </section>
 
-    <!-- STEP 1: AES-GCM + NONCE REUSE LIVE DEMO + MULTI-LANG CODE -->
+    <!-- 8. TAB 1: AES-GCM + NONCE REUSE LIVE DEMO + MULTI-LANG CODE -->
     <section id="tab-aes" class="tab-panel hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-xl font-bold">1. AES-256-GCM (NIST SP 800-38D)</h2>
           <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Confidentiality + Integrity</span>
         </div>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-          Advanced Encryption Standard with a 256-bit key in Galois/Counter Mode (AES-256-GCM), standardized in National Institute of Standards and Technology (NIST) Special Publication (SP) 800-38D. It both hides your data and detects tampering with an authentication tag.
-        </p>
-        <div class="text-xs text-[var(--primary)] bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
-          <strong>Try this:</strong> 1) Click <strong>Encrypt (Fresh Nonce)</strong> to lock the message. 2) Click <strong>Decrypt</strong> to unlock it. 3) Click <strong>Flip 1 Bit</strong>, then click <strong>Decrypt</strong> again to watch AES-GCM catch tampering immediately.
-        </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="aes-plaintext" type="text" value='{"user_id": 42, "role": "admin"}' aria-label="Plaintext message to encrypt" class="px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
+          <input id="aes-plaintext" type="text" value='{"user_id": 42, "role": "admin"}' class="px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
           <div id="aes-key-display" class="code-box px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--code-foreground)]">Generating...</div>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -576,8 +589,8 @@
           <button id="aes-decrypt-btn" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--secondary)] border border-[var(--border)] cursor-pointer">Decrypt</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">96-bit Nonce (Number Used Once) / Initialization Vector (IV)</div><div id="aes-iv-display" class="code-box text-xs text-[var(--code-foreground)]">—</div></div>
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Ciphertext + 128-bit Authentication Tag</div><div id="aes-cipher-display" class="code-box text-xs text-[var(--code-foreground)]">—</div></div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">96-bit Nonce / IV</div><div id="aes-iv-display" class="code-box text-xs text-[var(--code-foreground)]">—</div></div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Ciphertext + 128-bit Auth Tag</div><div id="aes-cipher-display" class="code-box text-xs text-[var(--code-foreground)]">—</div></div>
         </div>
         <div id="aes-result" class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-sm">Click <strong>Encrypt (Fresh Nonce)</strong> to run live AES-256-GCM.</div>
 
@@ -587,13 +600,12 @@
             <h3 class="text-sm font-bold text-[var(--error)]">How It Breaks: Live AES-GCM Nonce Reuse XOR Leak</h3>
             <button id="aes-reuse-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--error)] text-[var(--error-foreground)] cursor-pointer">Encrypt Both With SAME Nonce</button>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)]">Exclusive OR (XOR, written ⊕) cancels out the shared keystream when two messages reuse the same nonce. It also exposes the Galois Hash (GHASH) authentication key used to forge tags.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="aes-p1" type="text" value="SEND_$100_TO_ALICE" aria-label="First plaintext message" class="px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] font-mono" />
-            <input id="aes-p2" type="text" value="SEND_$999_TO_BOBBY" aria-label="Second plaintext message" class="px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] font-mono" />
+            <input id="aes-p1" type="text" value="SEND_$100_TO_ALICE" class="px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] font-mono" />
+            <input id="aes-p2" type="text" value="SEND_$999_TO_BOBBY" class="px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] font-mono" />
           </div>
           <div id="aes-reuse-out" class="code-box p-3 rounded-lg text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--code-foreground)]">
-            Click Encrypt Both With SAME Nonce to see C1 ⊕ C2 == P1 ⊕ P2 (and why the GHASH authentication key is exposed).
+            Click "Encrypt Both With SAME Nonce" to see C1 ⊕ C2 == P1 ⊕ P2 (and why the GHASH auth key is exposed).
           </div>
         </div>
 
@@ -602,26 +614,20 @@
       </div>
     </section>
 
-    <!-- STEP 2: SHA-256 -->
+    <!-- 9. TAB 2: SHA-256 -->
     <section id="tab-sha" class="tab-panel hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <h2 class="text-xl font-bold">2. Cryptographic Hashing: SHA-256, SHA-3 &amp; BLAKE3</h2>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-          Secure Hash Algorithm 256-bit (SHA-256), SHA-3, and BLAKE3 turn any input into a fixed-size fingerprint. They are one-way and fast, which makes them great for file checks and terrible for storing passwords.
-        </p>
-        <div class="text-xs text-[var(--primary)] bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
-          <strong>Try this:</strong> Change just 1 letter in Input A or Input B below. Watch how roughly 50% of the 256 output bits flip — this is called the avalanche effect.
-        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-2"><label class="text-xs text-[var(--muted-foreground)] block" for="sha-input-a">Input A</label><input id="sha-input-a" type="text" value="Hello, Cybersecurity!" class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" /><div id="sha-hash-a" class="code-box p-2.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--code-foreground)]"></div></div>
-          <div class="space-y-2"><label class="text-xs text-[var(--muted-foreground)] block" for="sha-input-b">Input B (1 character changed)</label><input id="sha-input-b" type="text" value="Hello, cybersecurity!" class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" /><div id="sha-hash-b" class="code-box p-2.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--code-foreground)]"></div></div>
+          <div class="space-y-2"><label class="text-xs text-[var(--muted-foreground)] block">Input A</label><input id="sha-input-a" type="text" value="Hello, Cybersecurity!" class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" /><div id="sha-hash-a" class="code-box p-2.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--code-foreground)]"></div></div>
+          <div class="space-y-2"><label class="text-xs text-[var(--muted-foreground)] block">Input B (1 char changed)</label><input id="sha-input-b" type="text" value="Hello, cybersecurity!" class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" /><div id="sha-hash-b" class="code-box p-2.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--code-foreground)]"></div></div>
         </div>
         <div id="sha-diff-stats" class="text-xs font-medium text-[var(--primary)]"></div>
         <div id="code-sha" class="border-t border-[var(--card-border)] pt-4"></div>
       </div>
     </section>
 
-    <!-- STEP 3: ARGON2ID (CORRECTED MATH + BENCHMARK + RFC 9106 vs OWASP) -->
+    <!-- 10. TAB 3: ARGON2ID (CORRECTED MATH + BENCHMARK + RFC 9106 vs OWASP) -->
     <section id="tab-argon" class="tab-panel hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -629,15 +635,12 @@
           <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">Corrected 95⁸ Keyspace Math</span>
         </div>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-          <strong>Benchmark Assumptions:</strong> Exhausting all 8-character passwords from the <strong>95 printable ASCII (American Standard Code for Information Interchange) characters</strong> (<code>0x20–0x7E</code>: uppercase, lowercase, digits, symbols; 95<sup>8</sup> ≈ 6.63 × 10<sup>15</sup> combinations) on an 8× RTX 4090 Graphics Processing Unit (GPU) cracking rig (Hashcat order-of-magnitude benchmark). <strong>Request for Comments (RFC) 9106</strong> recommends <code>64 MiB, t=3, p=4</code> (second option: 64 Mebibytes memory, 3 iterations, 4 parallel lanes), while the <strong>Open Worldwide Application Security Project (OWASP)</strong> sets a lower baseline of <code>19 MiB, t=2, p=1</code> (or <code>46 MiB, t=1, p=1</code>).
+          <strong>Benchmark Assumptions:</strong> Exhausting all 8-character passwords from the <strong>95 printable ASCII character set</strong> (`0x20–0x7E`: uppercase, lowercase, digits, symbols; $95^8 \approx 6.63 \times 10^{15}$ combinations) on an 8× RTX 4090 cracking rig (Hashcat order-of-magnitude benchmark). Notice <strong>RFC 9106</strong> recommends `64 MiB, t=3, p=4` (second option) while <strong>OWASP</strong> sets a lower baseline of `19 MiB, t=2, p=1` (or `46 MiB, t=1, p=1`).
         </p>
-        <div class="text-xs text-[var(--primary)] bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
-          <strong>Try this:</strong> Open the dropdown below and compare Message Digest 5 (MD5) against Password-Based Key Derivation Function 2 (PBKDF2), bcrypt, and Argon2id.
-        </div>
-        <label class="text-xs font-medium text-[var(--muted-foreground)] flex flex-wrap items-center gap-2">
+        <label class="text-xs font-medium text-[var(--muted-foreground)] flex items-center gap-2">
           Stored Hash Algorithm:
           <select id="kdf-algo" class="px-2.5 py-1.5 rounded-md text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
-            <option value="md5">MD5 — Message Digest 5 (~1.3 Trillion/sec on 8× 4090)</option>
+            <option value="md5">MD5 (~1.3 Trillion/sec on 8× 4090)</option>
             <option value="sha256">Raw SHA-256 (~180 Billion/sec on 8× 4090)</option>
             <option value="pbkdf2">PBKDF2-HMAC-SHA256, 600k iterations</option>
             <option value="bcrypt">bcrypt cost 12</option>
@@ -647,31 +650,27 @@
         </label>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Attacker Speed</div><div id="kdf-speed" class="text-sm font-bold mt-1">Benchmark on your hardware (RFC 9106: 64 MiB, t=3, p=4)</div></div>
-          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Full 95⁸ Search Time</div><div id="kdf-time" class="text-xs sm:text-sm font-bold mt-1 text-[var(--success)]">Depends on your hardware benchmark (e.g., ~8,400 years at 25,000 guesses/sec for a uniformly random 8-character password). Real passwords fall much faster to dictionary and rule-based attacks.</div></div>
-          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Verdict</div><div id="kdf-verdict" class="text-sm font-semibold mt-1">Memory-hard design limits GPU advantage (RFC 9106).</div></div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Full 95⁸ Search Time</div><div id="kdf-time" class="text-xs sm:text-sm font-bold mt-1 text-[var(--success)]">Depends on your hardware benchmark (e.g., ~8,400 years at 25,000 guesses/sec for a uniformly random 8-char password). Real passwords fall much faster to dictionary and rule-based attacks.</div></div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><div class="text-xs text-[var(--muted-foreground)]">Verdict</div><div id="kdf-verdict" class="text-sm font-semibold mt-1">Memory-hard limits GPU advantage (RFC 9106).</div></div>
         </div>
         <div id="code-argon" class="border-t border-[var(--card-border)] pt-4"></div>
       </div>
     </section>
 
-    <!-- STEP 4: SIGNATURES & JWT PITFALLS -->
+    <!-- 11. TAB 4: SIGNATURES & JWT PITFALLS -->
     <section id="tab-sig" class="tab-panel hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <h2 class="text-xl font-bold">4. Digital Signatures &amp; JWT Pitfalls (RFC 7519 / RFC 8725)</h2>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">JSON Web Tokens (JWTs) are standardized in Request for Comments (RFC) 7519, with security best practices in RFC 8725. Anyone can read a JWT payload; only the signature stops tampering.</p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--error)]"><strong class="text-[var(--error)]">Pitfall 1: <code>alg: none</code></strong><p class="mt-1 text-[var(--muted-foreground)]">Accepting unsigned tokens if the header says <code>"alg": "none"</code> (algorithm: none).</p></div>
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--error)]"><strong class="text-[var(--error)]">Pitfall 2: HS / RS Key Confusion</strong><p class="mt-1 text-[var(--muted-foreground)]">Attacker signs an HMAC-SHA256 (<code>HS256</code>) token using your public RSA-SHA256 (<code>RS256</code>) key as the Hash-based Message Authentication Code (HMAC) secret.</p></div>
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--warning)]"><strong class="text-[var(--warning)]">Pitfall 3: Missing <code>exp</code> / <code>aud</code></strong><p class="mt-1 text-[var(--muted-foreground)]">Without expiration time (<code>exp</code>) and intended audience (<code>aud</code>), tokens stay valid forever or work across unintended microservices.</p></div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--error)]"><strong class="text-[var(--error)]">Pitfall 1: `alg: none`</strong><p class="mt-1 text-[var(--muted-foreground)]">Accepting unsigned tokens if the header says `"alg": "none"`.</p></div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--error)]"><strong class="text-[var(--error)]">Pitfall 2: HS/RS Key Confusion</strong><p class="mt-1 text-[var(--muted-foreground)]">Attacker signs an `HS256` token using your public `RS256` key as the HMAC secret.</p></div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--warning)]"><strong class="text-[var(--warning)]">Pitfall 3: Missing `exp` / `aud`</strong><p class="mt-1 text-[var(--muted-foreground)]">Tokens valid forever or accepted across unintended microservices.</p></div>
         </div>
 
         <div class="border-t border-[var(--card-border)] pt-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-semibold">Live Elliptic Curve Digital Signature Algorithm (ECDSA) P-256 (<code>ES256</code>) Sign &amp; Verify</h3><button id="sig-gen-keys" class="px-3 py-1.5 rounded-md text-xs bg-[var(--secondary)] border border-[var(--border)] cursor-pointer">New Keypair</button></div>
-          <p class="text-xs text-[var(--muted-foreground)]"><em>Note: This browser lab uses ECDSA P-256 (ES256) for universal Web Crypto support; in production backends, <strong>Ed25519 (Edwards-curve Digital Signature Algorithm, EdDSA)</strong> is preferred because its deterministic nonces prevent the nonce-reuse bug below.</em></p>
-          <div class="text-xs text-[var(--primary)] bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
-            <strong>Try this:</strong> 1) Click <strong>Sign</strong> to generate a JWT and signature. 2) Click <strong>Verify</strong> (valid!). 3) Change <code>viewer</code> to <code>admin</code> in the payload and click <strong>Verify</strong> again (invalid!).
-          </div>
-          <input id="sig-payload" type="text" value='{"sub": "dev_123", "role": "viewer", "exp": 1798400000}' aria-label="JWT payload to sign" class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
+          <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-semibold">Live ECDSA P-256 (`ES256`) Sign &amp; Verify</h3><button id="sig-gen-keys" class="px-3 py-1.5 rounded-md text-xs bg-[var(--secondary)] border border-[var(--border)] cursor-pointer">New Keypair</button></div>
+          <p class="text-xs text-[var(--muted-foreground)]"><em>Note: This browser lab uses ECDSA P-256 (`ES256`) for universal Web Crypto support; in production backends, <strong>Ed25519 (`EdDSA`)</strong> is preferred because its deterministic nonces prevent the nonce-reuse bug below.</em></p>
+          <input id="sig-payload" type="text" value='{"sub": "dev_123", "role": "viewer", "exp": 1798400000}' class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
           <div class="flex flex-wrap gap-2"><button id="sig-sign-btn" class="px-4 py-2 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Sign</button><button id="sig-verify-btn" class="px-4 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)] cursor-pointer">Verify</button></div>
           <div id="sig-output" class="code-box p-3 rounded-lg text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--code-foreground)]">—</div>
           <div id="sig-jwt-parts" class="hidden p-3 rounded-lg text-xs bg-[var(--content)] border border-[var(--card-border)] space-y-1.5"></div>
@@ -682,25 +681,19 @@
         <div class="border-t border-[var(--card-border)] pt-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-[var(--error)]">How It Breaks: ECDSA Nonce Reuse (The 2010 PlayStation 3 Break)</h3>
-            <button id="ecdsa-reuse-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--error)] text-[var(--error-foreground)] cursor-pointer">Simulate Reused Nonce k</button>
+            <button id="ecdsa-reuse-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--error)] text-[var(--error-foreground)] cursor-pointer">Simulate Reused Nonce `k`</button>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)]"><strong>Toy Example (modulo <code>n = 97</code> for clarity):</strong> Signing two different messages (z<sub>1</sub>, z<sub>2</sub>) with the same random nonce k produces identical r, letting anyone recover k = (z<sub>1</sub> − z<sub>2</sub>)(s<sub>1</sub> − s<sub>2</sub>)<sup>−1</sup> mod n and extract the <strong>private key d</strong>. The exact same math applies to 256-bit P-256.</p>
-          <div id="ecdsa-reuse-out" class="code-box p-3 rounded-lg text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--code-foreground)]">Click Simulate Reused Nonce k to run the toy prime-field (n=97) key recovery.</div>
+          <p class="text-xs text-[var(--muted-foreground)]"><strong>Toy Example (`mod n = 97` for clarity):</strong> Signing two different messages ($z_1, z_2$) with the same random nonce $k$ produces identical $r$, letting anyone recover $k = (z_1 - z_2)(s_1 - s_2)^{-1} \bmod n$ and extract the <strong>private key $d$</strong>. The exact same math applies to 256-bit P-256.</p>
+          <div id="ecdsa-reuse-out" class="code-box p-3 rounded-lg text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--code-foreground)]">Click "Simulate Reused Nonce `k`" to run the toy prime-field (`n=97`) key recovery.</div>
         </div>
         <div id="code-sig" class="border-t border-[var(--card-border)] pt-4"></div>
       </div>
     </section>
 
-    <!-- STEP 5: KEY EXCHANGE -->
+    <!-- 12. TAB 5: KEY EXCHANGE -->
     <section id="tab-ecdh" class="tab-panel hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <h2 class="text-xl font-bold">5. Key Exchange: Paint-Mixing &amp; Live ECDH P-256 + HKDF</h2>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-          Elliptic Curve Diffie-Hellman (ECDH) on curve P-256 lets Alice and Bob agree on the same secret over a public network, then expand it with the HMAC-based Key Derivation Function (HKDF).
-        </p>
-        <div class="text-xs text-[var(--primary)] bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
-          <strong>Try this:</strong> 1) Pick colors for Alice and Bob to see both reach the same final secret. 2) Click <strong>Run Key Exchange</strong> to compare their derived secrets. 3) Toggle <strong>Simulate Mallory (MITM)</strong> ON to see why key exchange needs identity checks (certificates).
-        </div>
         <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
           <div class="space-y-1.5"><label class="text-xs font-medium block">Alice Secret: <input id="paint-alice" type="color" value="#ef4444" class="align-middle ml-1 cursor-pointer" /></label><div class="text-xs text-[var(--muted-foreground)]">Public Mix: <span id="paint-alice-pub" class="inline-block w-16 h-4 rounded align-middle border border-[var(--border)]"></span></div><div class="text-xs font-semibold">Final Secret: <span id="paint-alice-final" class="inline-block w-16 h-4 rounded align-middle border border-[var(--border)]"></span></div></div>
           <div class="text-center p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><div class="text-xs text-[var(--muted-foreground)]">Public Base</div><div class="w-12 h-6 mx-auto my-1 rounded border border-[var(--border)]" style="background:#eab308;"></div><div class="text-xs text-[var(--warning)]">Eve can't un-mix!</div></div>
@@ -708,13 +701,13 @@
         </div>
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h3 class="text-sm font-semibold">Live ECDH P-256 Agreement</h3>
-          <div class="flex flex-wrap gap-2">
-            <button id="ecdh-mitm-btn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--error)] text-[var(--error)] cursor-pointer" data-mitm="false">Simulate Mallory (Man-in-the-Middle / MITM): OFF</button>
+          <div class="flex gap-2">
+            <button id="ecdh-mitm-btn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--error)] text-[var(--error)] cursor-pointer" data-mitm="false">Simulate Mallory (MITM): OFF</button>
             <button id="ecdh-run-btn" class="px-4 py-2 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Run Key Exchange</button>
           </div>
         </div>
         <div id="ecdh-mitm-banner" class="hidden p-3 rounded-lg bg-[var(--content)] border border-[var(--error)] text-xs text-[var(--error)] font-semibold">
-          ⚠️ MALLORY ACTIVE: Mallory intercepted &amp; swapped public keys! Alice and Bob now have DIFFERENT shared secrets, and Mallory knows BOTH — proving unauthenticated ECDH cannot verify identity!
+          ⚠️ MALLORY ACTIVE: Mallory intercepted &amp; swapped public keys! Alice and Bob now have DIFFERENT shared secrets—and Mallory knows BOTH, proving unauthenticated ECDH cannot verify identity!
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1"><div class="text-xs font-semibold text-[var(--primary)]">Alice</div><div id="ecdh-alice-pub" class="code-box text-xs text-[var(--code-foreground)]">—</div><div id="ecdh-alice-sec" class="code-box text-xs font-semibold text-[var(--success)]">—</div></div>
@@ -722,40 +715,36 @@
         </div>
         <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
           <div class="text-xs font-bold text-[var(--primary)]">Step 2 — Key Derivation via HKDF-SHA-256 (RFC 5869)</div>
-          <p class="text-xs text-[var(--muted-foreground)]">Never use a raw ECDH secret directly as an AES key. Feed it into <strong>HKDF</strong> (HMAC-based Key Derivation Function) with distinct <code>info</code> context labels to derive independent subkeys:</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Never use a raw ECDH secret directly as an AES key. Feed it into <strong>HKDF</strong> with distinct `info` labels to derive independent subkeys:</p>
           <div id="hkdf-out" class="code-box text-xs text-[var(--code-foreground)]">—</div>
         </div>
       </div>
     </section>
 
-    <!-- STEP 6: WEBHOOKS (HMAC) + RAW BODY & REPLAY WINDOW -->
+    <!-- 13. TAB 6: WEBHOOKS (HMAC) + RAW BODY & REPLAY WINDOW -->
     <section id="tab-hmac" class="tab-panel hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <h2 class="text-xl font-bold">6. Webhook Security (HMAC-SHA256)</h2>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Hash-based Message Authentication Code with SHA-256 (HMAC-SHA256) proves a webhook really came from Stripe, GitHub, or your partner service — not an attacker.</p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--warning)]"><strong class="text-[var(--warning)]">1. Verify Raw Body Bytes</strong><p class="mt-1 text-[var(--muted-foreground)]">Never hash <code>JSON.stringify(req.body)</code> because re-serializing JavaScript Object Notation (JSON) changes whitespace or key order and breaks valid signatures.</p></div>
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--warning)]"><strong class="text-[var(--warning)]">2. Timestamp Replay Window</strong><p class="mt-1 text-[var(--muted-foreground)]">Sign <code>timestamp.rawBody</code> (like Stripe) and reject requests older than 5 minutes.</p></div>
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--warning)]"><strong class="text-[var(--warning)]">3. Constant-Time Compare</strong><p class="mt-1 text-[var(--muted-foreground)]">Use <code>crypto.timingSafeEqual</code> or <code>hmac.compare_digest</code> instead of <code>===</code> so timing leaks cannot reveal the signature.</p></div>
-        </div>
-        <div class="text-xs text-[var(--primary)] bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
-          <strong>Try this:</strong> Edit the webhook secret or even add a single space inside the payload below to watch both GitHub and Stripe signatures change completely.
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--warning)]"><strong class="text-[var(--warning)]">1. Verify Raw Body Bytes</strong><p class="mt-1 text-[var(--muted-foreground)]">Never hash `JSON.stringify(req.body)`—re-serialization alters whitespace/key order and breaks valid signatures.</p></div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--warning)]"><strong class="text-[var(--warning)]">2. Timestamp Replay Window</strong><p class="mt-1 text-[var(--muted-foreground)]">Sign `${timestamp}.${rawBody}` (like Stripe) and reject requests older than 5 minutes.</p></div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--warning)]"><strong class="text-[var(--warning)]">3. Constant-Time Compare</strong><p class="mt-1 text-[var(--muted-foreground)]">Use `crypto.timingSafeEqual` / `hmac.compare_digest` instead of `===`.</p></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="hmac-secret" type="text" value="whsec_super_secret_key_99" aria-label="Webhook signing secret" class="px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
-          <input id="hmac-body" type="text" value='{"event": "invoice.paid", "amount": 4900}' aria-label="Raw webhook payload" class="px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
+          <input id="hmac-secret" type="text" value="whsec_super_secret_key_99" class="px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
+          <input id="hmac-body" type="text" value='{"event": "invoice.paid", "amount": 4900}' class="px-3 py-2 rounded-lg text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
         </div>
         <div id="hmac-output" class="code-box p-3 rounded-lg text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--code-foreground)] space-y-1.5"></div>
         <div id="code-hmac" class="border-t border-[var(--card-border)] pt-4"></div>
       </div>
     </section>
 
-    <!-- STEP 13: BUG HUNT QUIZ (WITH WHY WRONG OPTIONS FAIL) -->
+    <!-- 14. BUG HUNT QUIZ (WITH WHY WRONG OPTIONS FAIL) -->
     <section id="tab-quiz" class="tab-panel hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-xl font-bold">Spot the Crypto Bug — 8-Question Pull Request (PR) Review Challenge</h2>
+            <h2 class="text-xl font-bold">Spot the Crypto Bug — 8-Question PR Review Challenge</h2>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Answers lock after your first pick. Use <strong>Reset</strong> in the header to retake.</p>
           </div>
           <span id="quiz-score" class="text-xs tabular-nums px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Score: 0 / 8</span>
@@ -764,16 +753,13 @@
       </div>
     </section>
 
-    <!-- STEP 14: GLOSSARY, ABBREVIATIONS, ANKI EXPORT & PRIMARY SOURCES -->
+    <!-- 15. GLOSSARY, ANKI EXPORT & PRIMARY SOURCES -->
     <section id="tab-glossary" class="tab-panel hidden space-y-5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-xl font-bold">Searchable Glossary &amp; Anki Flashcard Export</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Export as a Tab-Separated Values (TSV) file to import straight into Anki flashcards.</p>
-          </div>
+          <h2 class="text-xl font-bold">Searchable Glossary &amp; Anki Flashcard Export</h2>
           <div class="flex flex-wrap gap-2">
-            <input id="glossary-search" type="text" placeholder="Search terms or abbreviations..." aria-label="Search glossary and abbreviations" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
+            <input id="glossary-search" type="text" placeholder="Search terms..." class="px-3 py-1.5 rounded-lg text-xs sm:text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
             <button id="anki-export-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Export Anki (.tsv)</button>
           </div>
         </div>
@@ -781,26 +767,18 @@
       </div>
 
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-3">
-        <div>
-          <h2 class="text-xl font-bold">Complete Abbreviations Reference (A–Z Long Forms)</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Every short form used across this academy, spelled out in plain English. Use the search box above to filter.</p>
-        </div>
-        <div id="abbr-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
-      </div>
-
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-3">
         <h2 class="text-xl font-bold">Primary Sources &amp; Standards</h2>
         <ul class="text-xs sm:text-sm space-y-1.5 text-[var(--muted-foreground)] list-disc list-inside">
-          <li><strong class="text-[var(--foreground)]">NIST SP 800-38D:</strong> National Institute of Standards and Technology Special Publication — Recommendation for Galois/Counter Mode (GCM) and Galois Message Authentication Code (GMAC), covering AES-GCM &amp; 96-bit Initialization Vector (IV) uniqueness.</li>
-          <li><strong class="text-[var(--foreground)]">NIST FIPS 203 / 204 / 205 (Aug 2024):</strong> Federal Information Processing Standards for ML-KEM, ML-DSA, and SLH-DSA Post-Quantum Cryptography standards.</li>
-          <li><strong class="text-[var(--foreground)]">RFC 8446:</strong> Request for Comments — The Transport Layer Security (TLS) Protocol Version 1.3.</li>
-          <li><strong class="text-[var(--foreground)]">RFC 9106:</strong> Argon2 Memory-Hard Function (<code>64 MiB, t=3, p=4</code> second recommended option).</li>
+          <li><strong class="text-[var(--foreground)]">NIST SP 800-38D:</strong> Recommendation for GCM and GMAC (AES-GCM &amp; 96-bit IV uniqueness).</li>
+          <li><strong class="text-[var(--foreground)]">NIST FIPS 203 / 204 / 205 (Aug 2024):</strong> ML-KEM, ML-DSA, and SLH-DSA Post-Quantum standards.</li>
+          <li><strong class="text-[var(--foreground)]">RFC 8446:</strong> The Transport Layer Security (TLS) Protocol Version 1.3.</li>
+          <li><strong class="text-[var(--foreground)]">RFC 9106:</strong> Argon2 Memory-Hard Function (`64 MiB, t=3, p=4` second recommended option).</li>
           <li><strong class="text-[var(--foreground)]">RFC 7519 &amp; RFC 8725:</strong> JSON Web Token (JWT) &amp; JWT Best Current Practices.</li>
-          <li><strong class="text-[var(--foreground)]">RFC 7636:</strong> Proof Key for Code Exchange (PKCE) for Open Authorization (OAuth) 2.0 public clients.</li>
-          <li><strong class="text-[var(--foreground)]">RFC 6979:</strong> Deterministic Usage of Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA) to prevent nonce reuse.</li>
+          <li><strong class="text-[var(--foreground)]">RFC 7636:</strong> Proof Key for Code Exchange (PKCE) for OAuth 2.0 public clients.</li>
+          <li><strong class="text-[var(--foreground)]">RFC 6979:</strong> Deterministic Usage of DSA and ECDSA (eliminates per-signature nonce reuse).</li>
           <li><strong class="text-[var(--foreground)]">RFC 8032:</strong> Edwards-Curve Digital Signature Algorithm (Ed25519 / EdDSA).</li>
           <li><strong class="text-[var(--foreground)]">RFC 5869:</strong> HMAC-based Extract-and-Expand Key Derivation Function (HKDF).</li>
-          <li><strong class="text-[var(--foreground)]">OWASP Cheat Sheet Series:</strong> Open Worldwide Application Security Project — Password Storage, Cryptographic Storage, &amp; Authentication Cheat Sheets.</li>
+          <li><strong class="text-[var(--foreground)]">OWASP Cheat Sheet Series:</strong> Password Storage, Cryptographic Storage, &amp; Authentication Cheat Sheets.</li>
         </ul>
       </div>
     </section>
@@ -819,104 +797,13 @@
       localStorage.setItem('wcs_theme', document.documentElement.classList.contains('light-theme') ? 'light' : 'dark');
     });
 
-    const learningOrder = [
-      { id: 'roadmap', step: 0, label: 'Start Here', stage: 'Overview', goal: 'Pick your starting point or jump into quick-reference tools.' },
-      { id: 'aes', step: 1, label: 'AES-GCM Encryption', stage: 'Stage 1: Protect Stored Data', goal: 'Encrypt data, detect 1-bit tampering, and see why reusing a nonce breaks security.' },
-      { id: 'sha', step: 2, label: 'SHA-256 Hashing', stage: 'Stage 1: Protect Stored Data', goal: 'See how a 1-character change scrambles the entire fingerprint (avalanche effect).' },
-      { id: 'argon', step: 3, label: 'Argon2id Passwords', stage: 'Stage 1: Protect Stored Data', goal: 'Compare why fast hashes fail for passwords and slow memory-hard hashes protect users.' },
-      { id: 'sig', step: 4, label: 'Signatures & JWT', stage: 'Stage 2: Identity & Traffic', goal: 'Sign and verify JSON Web Tokens (JWTs) and learn the 3 classic token bugs.' },
-      { id: 'ecdh', step: 5, label: 'Key Exchange', stage: 'Stage 2: Identity & Traffic', goal: 'Watch Alice and Bob agree on a secret safely — and how a middleman breaks unauthenticated exchange.' },
-      { id: 'hmac', step: 6, label: 'Webhooks (HMAC)', stage: 'Stage 2: Identity & Traffic', goal: 'Verify incoming Stripe and GitHub webhooks safely using raw bytes and constant-time comparison.' },
-      { id: 'tls', step: 7, label: 'HTTPS, Auth & KMS', stage: 'Stage 2: Identity & Traffic', goal: 'Trace a real HTTPS login step by step, explore Passkeys and PKCE, and rotate encryption keys.' },
-      { id: 'breakit', step: 8, label: 'Break It Lab', stage: 'Stage 3: Attack & Plan', goal: 'Exploit 3 deliberately vulnerable mini-APIs, apply the fix, and verify the attack is blocked.' },
-      { id: 'threat', step: 9, label: 'Threat Model & CBOM', stage: 'Stage 3: Attack & Plan', goal: 'Build a 5-minute security checklist and audit which algorithms your app uses.' },
-      { id: 'pqc', step: 10, label: 'Post-Quantum', stage: 'Stage 3: Attack & Plan', goal: 'Estimate quantum decryption risk for your data and compare post-quantum key sizes.' },
-      { id: 'news', step: 11, label: 'Attacks & Bugs', stage: 'Stage 3: Attack & Plan', goal: 'Walk through real 2025–2026 breaches, classic crypto bugs, and non-crypto app security basics.' },
-      { id: 'history', step: 12, label: 'History & Speed', stage: 'Stage 3: Attack & Plan', goal: 'Drag the timeline from 1975 to 2035 and compare how fast each algorithm family runs.' },
-      { id: 'quiz', step: 13, label: 'Bug Hunt Quiz', stage: 'Stage 4: Test & Reference', goal: 'Practice spotting real cryptography bugs across 8 code-review questions.' },
-      { id: 'glossary', step: 14, label: 'Glossary & A–Z', stage: 'Stage 4: Test & Reference', goal: 'Look up every term and abbreviation long form, or export flashcards to Anki.' }
-    ];
-    const learningStages = [
-      { title: 'STAGE 1 • PROTECT STORED DATA', steps: ['aes', 'sha', 'argon'], desc: 'Encryption, hashing, and password storage basics.' },
-      { title: 'STAGE 2 • IDENTITY & TRAFFIC', steps: ['sig', 'ecdh', 'hmac', 'tls'], desc: 'Signatures, tokens, key exchange, webhooks, and HTTPS.' },
-      { title: 'STAGE 3 • ATTACK, DEFEND & PLAN', steps: ['breakit', 'threat', 'pqc', 'news', 'history'], desc: 'Break live demos, threat model, and plan upgrades.' },
-      { title: 'STAGE 4 • TEST & REFERENCE', steps: ['quiz', 'glossary'], desc: 'Check what you learned and look up any abbreviation.' }
-    ];
-    const TOTAL_MODULES = learningOrder.length;
+    const TOTAL_MODULES = 15;
     let visitedTabs = new Set(JSON.parse(localStorage.getItem('wcs_visited') || '["roadmap"]'));
-    const tabBtns = document.querySelectorAll('.tab-btn'), tabPanels = document.querySelectorAll('.tab-panel');
-
-    function getNextUnvisited() {
-      return learningOrder.find(m => m.step > 0 && !visitedTabs.has(m.id)) || learningOrder[1];
-    }
-    function renderStageCards() {
-      const el = document.getElementById('stage-cards');
-      if (!el) return;
-      el.innerHTML = learningStages.map(st => {
-        const done = st.steps.filter(id => visitedTabs.has(id)).length;
-        const links = st.steps.map(id => {
-          const m = learningOrder.find(x => x.id === id);
-          const isDone = visitedTabs.has(id);
-          return `<button onclick="goTab('${id}')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs border ${isDone ? 'border-[var(--success)] text-[var(--success)]' : 'border-[var(--border)] text-[var(--foreground)]'} bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer flex items-center justify-between gap-2"><span>${isDone ? '✓ ' : ''}${m.step}. ${m.label}</span><span class="text-[var(--muted-foreground)]">→</span></button>`;
-        }).join('');
-        return `<div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2.5 flex flex-col">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-xs font-bold text-[var(--primary)]">${st.title}</div>
-            <span class="text-xs tabular-nums text-[var(--muted-foreground)]">${done}/${st.steps.length}</span>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)]">${st.desc}</p>
-          <div class="space-y-1.5 mt-auto">${links}</div>
-        </div>`;
-      }).join('');
-    }
-    function injectStepChrome() {
-      learningOrder.forEach((m, idx) => {
-        if (m.step === 0) return;
-        const panel = document.getElementById('tab-' + m.id);
-        if (!panel) return;
-        const prev = learningOrder[idx - 1];
-        const next = learningOrder[idx + 1];
-        const top = document.createElement('div');
-        top.className = 'p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs';
-        top.innerHTML = `<div class="space-y-0.5"><div class="font-bold text-[var(--primary)]">STEP ${m.step} OF 14 • ${m.stage.toUpperCase()}</div><div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">Goal:</strong> ${m.goal}</div></div><button onclick="goTab('roadmap')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:border-[var(--primary)] cursor-pointer">← All Steps</button>`;
-        panel.prepend(top);
-
-        const nav = document.createElement('div');
-        nav.className = 'p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3';
-        nav.innerHTML = `
-          <button onclick="goTab('${prev.id}')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer">← ${prev.step === 0 ? 'Start Here' : `Step ${prev.step}: ${prev.label}`}</button>
-          <span class="text-xs text-[var(--muted-foreground)]">Step ${m.step} of 14</span>
-          ${next
-            ? `<button onclick="goTab('${next.id}')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Next: Step ${next.step}: ${next.label} →</button>`
-            : `<button onclick="goTab('roadmap')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer">✓ Finish &amp; Return to Start Here</button>`}
-        `;
-        panel.appendChild(nav);
-      });
-    }
     function updateMastery() {
       localStorage.setItem('wcs_visited', JSON.stringify([...visitedTabs]));
       const c = Math.min(TOTAL_MODULES, visitedTabs.size);
       document.getElementById('xp-badge').textContent = `Mastery: ${c} / ${TOTAL_MODULES} Modules`;
       document.getElementById('mastery-bar').style.transform = `scaleX(${c / TOTAL_MODULES})`;
-      tabBtns.forEach(b => {
-        b.dataset.visited = (b.dataset.tab !== 'roadmap' && visitedTabs.has(b.dataset.tab)) ? 'true' : 'false';
-      });
-      const next = getNextUnvisited();
-      const allDone = learningOrder.filter(m => m.step > 0).every(m => visitedTabs.has(m.id));
-      const heroBtn = document.getElementById('continue-journey-btn');
-      const hdrBtn = document.getElementById('header-continue-btn');
-      const lbl = document.getElementById('progress-label');
-      if (allDone) {
-        if (heroBtn) heroBtn.textContent = 'Review Quiz (Step 13) →';
-        if (hdrBtn) hdrBtn.textContent = 'All 14 steps visited ✓';
-        if (lbl) lbl.textContent = 'You visited all 14 steps! Revisit any tab or retake the Quiz anytime.';
-      } else {
-        const prefix = visitedTabs.size <= 1 ? 'Start' : 'Continue';
-        if (heroBtn) heroBtn.textContent = `${prefix} Step ${next.step}: ${next.label} →`;
-        if (hdrBtn) hdrBtn.textContent = `${prefix} Step ${next.step} →`;
-        if (lbl) lbl.textContent = `Next recommended step: Step ${next.step} of 14 (${next.label})`;
-      }
-      renderStageCards();
     }
     document.getElementById('reset-progress').addEventListener('click', () => {
       localStorage.removeItem('wcs_visited');
@@ -925,24 +812,26 @@
       updateMastery();
       location.reload();
     });
-    function goTab(t) {
+
+    const tabBtns = document.querySelectorAll('.tab-btn'), tabPanels = document.querySelectorAll('.tab-panel');
+    const validTabs = new Set([...tabBtns].map(b => b.dataset.tab));
+    function goTab(t, updateHash = true) {
+      if (!validTabs.has(t)) return;
       tabBtns.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'));
       tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + t));
       visitedTabs.add(t);
       updateMastery();
+      if (updateHash && location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    document.getElementById('continue-journey-btn')?.addEventListener('click', () => {
-      const allDone = learningOrder.filter(m => m.step > 0).every(m => visitedTabs.has(m.id));
-      goTab(allDone ? 'quiz' : getNextUnvisited().id);
-    });
-    document.getElementById('header-continue-btn')?.addEventListener('click', () => {
-      const allDone = learningOrder.filter(m => m.step > 0).every(m => visitedTabs.has(m.id));
-      goTab(allDone ? 'quiz' : getNextUnvisited().id);
-    });
     tabBtns.forEach(btn => btn.addEventListener('click', () => goTab(btn.dataset.tab)));
-    injectStepChrome();
-    updateMastery();
+    const initHash = location.hash.slice(1);
+    if (validTabs.has(initHash)) goTab(initHash, false);
+    else updateMastery();
+    window.addEventListener('hashchange', () => {
+      const h = location.hash.slice(1);
+      if (validTabs.has(h)) goTab(h, false);
+    });
 
     // --- Vulnerable vs Fixed Multi-Language Renderer ---
     const codeExamples = {
@@ -1127,12 +1016,12 @@
     // --- Decision Wizard ---
     let wizLang = 'node', wizCase = 'db_encrypt';
     const wizardData = {
-      db_encrypt: { pick: "AES-256-GCM (or XChaCha20-Poly1305 via libsodium)", avoid: "AES-ECB (Electronic Codebook), static IVs (Initialization Vectors)", why: "Authenticated Encryption with Associated Data (AEAD) gives both privacy and tamper detection. Random 96-bit Initialization Vectors (IVs) are safe for ~2³² messages per key — rotate keys via a Key Management Service (KMS) before reaching that limit.", code: { node: "const iv = crypto.randomBytes(12);\nconst c = crypto.createCipheriv('aes-256-gcm', key32, iv);\nconst ct = Buffer.concat([c.update(pt, 'utf8'), c.final()]);\nconst tag = c.getAuthTag(); // On decrypt: decipher.setAuthTag(tag) before final()", python: "nonce = os.urandom(12)\nct = AESGCM(key).encrypt(nonce, data, aad)\npt = AESGCM(key).decrypt(nonce, ct, aad)", go: "nonce := make([]byte, 12); io.ReadFull(rand.Reader, nonce)\nout := gcm.Seal(nonce, nonce, data, aad)\npt, err := gcm.Open(nil, out[:12], out[12:], aad)", csharp: "byte[] nonce = RandomNumberGenerator.GetBytes(12), tag = new byte[16], ct = new byte[pt.Length];\nusing var aes = new AesGcm(key32, 16);\naes.Encrypt(nonce, pt, ct, tag, aad);\naes.Decrypt(nonce, ct, tag, outPt, aad);", java: "byte[] iv = new byte[12]; new SecureRandom().nextBytes(iv);\nCipher c = Cipher.getInstance(\"AES/GCM/NoPadding\");\nc.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, iv));\nbyte[] ctWithTag = c.doFinal(pt);" } },
-      passwords: { pick: "Argon2id (RFC 9106 / OWASP)", avoid: "MD5, SHA-1, raw SHA-256", why: "Memory-hard hashing limits the advantage attackers get from Graphics Processing Units (GPUs). Follows Request for Comments (RFC) 9106 and Open Worldwide Application Security Project (OWASP) guidance.", code: { node: "await argon2.hash(pw, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3 });", python: "PasswordHasher(memory_cost=65536, time_cost=3, parallelism=4).hash(pw)", go: "argon2.IDKey([]byte(pw), salt, 3, 64*1024, 4, 32)", csharp: "using var a2 = new Argon2id(Encoding.UTF8.GetBytes(pw)) { Salt = salt, MemorySize = 65536, Iterations = 3, DegreeOfParallelism = 4 };\nbyte[] hash = a2.GetBytes(32);", java: "Argon2 argon2 = Argon2Factory.create(Argon2Types.ARGON2id);\nString hash = argon2.hash(3, 65536, 4, pw.toCharArray());" } },
-      jwt: { pick: "Ed25519 (EdDSA) or ECDSA P-256 (ES256)", avoid: "alg:none, unpinned algorithms", why: "Use Edwards-curve Digital Signature Algorithm (EdDSA) or Elliptic Curve Digital Signature Algorithm with SHA-256 (ES256). Always pin allowed algorithms, audience (aud), and expiration (exp) on every verify call.", code: { node: "jwt.verify(tok, pubKey, { algorithms: ['EdDSA', 'ES256'], audience: 'api' });", python: "jwt.decode(tok, pub_key, algorithms=['EdDSA', 'ES256'], audience='api')", go: "tok, err := jwt.Parse(tokStr, kf, jwt.WithValidMethods([]string{\"EdDSA\"}))\nif err != nil || !tok.Valid { return ErrUnauthorized }", csharp: "var tvp = new TokenValidationParameters { IssuerSigningKey = pubKey, ValidAlgorithms = [SecurityAlgorithms.EcdsaSha256], ValidIssuer = \"https://auth.myapp.com\", ValidAudience = \"api\", ValidateLifetime = true };\nvar principal = new JwtSecurityTokenHandler().ValidateToken(tok, tvp, out _);", java: "JWT.require(Algorithm.ECDSA256(pubKey, null)).withAudience(\"api\").build().verify(tok);" } },
-      webhooks: { pick: "HMAC-SHA256 + Raw Body + timingSafeEqual", avoid: "JSON.stringify(req.body), ===", why: "Hash-based Message Authentication Code with SHA-256 (HMAC-SHA256) over the exact raw request bytes plus a timestamp stops replay attacks and timing leaks.", code: { node: "if (!crypto.timingSafeEqual(expectedBuf, actualBuf)) throw Error('Invalid signature');", python: "if not hmac.compare_digest(expected_hex, actual_hex): raise ValueError('Invalid signature')", go: "if !hmac.Equal(expectedMAC, actualMAC) { return ErrInvalid }", csharp: "if (!CryptographicOperations.FixedTimeEquals(expectedMac, actualMac)) throw new UnauthorizedAccessException();", java: "if (!MessageDigest.isEqual(expectedMac, actualMac)) throw new SecurityException(\"Invalid signature\");" } },
-      checksum: { pick: "Sigstore / minisign (Authenticity) + SHA-256 (Corruption)", avoid: "MD5, SHA-1, or same-server-only hashes", why: "A Secure Hash Algorithm 256-bit (SHA-256) hash on the same server only catches accidental corruption — an attacker who compromises that server can swap both the file and the hash. Use cryptographic signatures (Sigstore or minisign) for authenticity.", code: { node: "// 1) Verify detached signature for authenticity (Sigstore cosign)\nexecFileSync('cosign', ['verify-blob', '--bundle', 'app.tgz.sigstore.json', 'app.tgz']);\n// 2) Optional SHA-256 check for accidental corruption\nconst hash = crypto.createHash('sha256').update(buf).digest('hex');", python: "# 1) Verify detached signature for authenticity (minisign / cosign)\nsubprocess.run(['minisign', '-Vm', 'app.tgz', '-P', PUBKEY], check=True)\n# 2) Optional SHA-256 check for accidental corruption\ndigest = hashlib.sha256(data).hexdigest()", go: "// 1) Verify detached signature for authenticity (cosign / sigstore-go)\nif err := exec.Command(\"cosign\", \"verify-blob\", \"--bundle\", \"app.tgz.sigstore.json\", \"app.tgz\").Run(); err != nil { return err }\n// 2) Optional SHA-256 check for accidental corruption\nsum := sha256.Sum256(data)", csharp: "// 1) Verify detached signature for authenticity (cosign / minisign)\nusing var p = Process.Start(new ProcessStartInfo(\"cosign\", \"verify-blob --bundle app.tgz.sigstore.json app.tgz\"))!;\np.WaitForExit(); if (p.ExitCode != 0) throw new CryptographicException(\"Invalid signature\");\n// 2) Optional SHA-256 check for accidental corruption\nbyte[] hash = SHA256.HashData(fileBytes);", java: "// 1) Verify detached signature for authenticity (cosign / minisign)\nint rc = new ProcessBuilder(\"cosign\", \"verify-blob\", \"--bundle\", \"app.tgz.sigstore.json\", \"app.tgz\").start().waitFor();\nif (rc != 0) throw new SecurityException(\"Invalid release signature\");\n// 2) Optional SHA-256 check for accidental corruption\nbyte[] hash = MessageDigest.getInstance(\"SHA-256\").digest(fileBytes);" } },
-      key_exchange: { pick: "Hybrid X25519 + ML-KEM-768 (TLS 1.3)", avoid: "Static RSA key transport", why: "Combines Forward Secrecy with Post-Quantum Cryptography (PQC) protection using Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM-768) inside Transport Layer Security (TLS) 1.3.", code: { node: "// Terminate TLS 1.3 with hybrid PQC groups at ingress/CDN", python: "# Enforce TLS 1.3+ with cert verification", go: "tls.Config{MinVersion: tls.VersionTLS13}", csharp: "// Enforce TLS 1.3 in HttpClient via SocketsHttpHandler.SslOptions\nusing var handler = new SocketsHttpHandler { SslOptions = new SslClientAuthenticationOptions { EnabledSslProtocols = SslProtocols.Tls13 } };\nusing var client = new HttpClient(handler);", java: "// Enforce TLS 1.3 in Java HttpClient via SSLParameters\nvar params = new SSLParameters(null, new String[]{\"TLSv1.3\"});\nHttpClient client = HttpClient.newBuilder().sslParameters(params).build();" } }
+      db_encrypt: { pick: "AES-256-GCM (or XChaCha20-Poly1305 via libsodium)", avoid: "AES-ECB, static IVs", why: "AEAD provides confidentiality + tamper detection. Random 96-bit IVs are safe for ~2³² messages per key—rotate keys via KMS before reaching that limit.", code: { node: "const iv = crypto.randomBytes(12);\nconst c = crypto.createCipheriv('aes-256-gcm', key32, iv);\nconst ct = Buffer.concat([c.update(pt, 'utf8'), c.final()]);\nconst tag = c.getAuthTag(); // On decrypt: decipher.setAuthTag(tag) before final()", python: "nonce = os.urandom(12)\nct = AESGCM(key).encrypt(nonce, data, aad)\npt = AESGCM(key).decrypt(nonce, ct, aad)", go: "nonce := make([]byte, 12); io.ReadFull(rand.Reader, nonce)\nout := gcm.Seal(nonce, nonce, data, aad)\npt, err := gcm.Open(nil, out[:12], out[12:], aad)", csharp: "byte[] nonce = RandomNumberGenerator.GetBytes(12), tag = new byte[16], ct = new byte[pt.Length];\nusing var aes = new AesGcm(key32, 16);\naes.Encrypt(nonce, pt, ct, tag, aad);\naes.Decrypt(nonce, ct, tag, outPt, aad);", java: "byte[] iv = new byte[12]; new SecureRandom().nextBytes(iv);\nCipher c = Cipher.getInstance(\"AES/GCM/NoPadding\");\nc.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, iv));\nbyte[] ctWithTag = c.doFinal(pt);" } },
+      passwords: { pick: "Argon2id (RFC 9106 / OWASP)", avoid: "MD5, SHA-1, raw SHA-256", why: "Memory-hard limits GPU advantage.", code: { node: "await argon2.hash(pw, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3 });", python: "PasswordHasher(memory_cost=65536, time_cost=3, parallelism=4).hash(pw)", go: "argon2.IDKey([]byte(pw), salt, 3, 64*1024, 4, 32)", csharp: "using var a2 = new Argon2id(Encoding.UTF8.GetBytes(pw)) { Salt = salt, MemorySize = 65536, Iterations = 3, DegreeOfParallelism = 4 };\nbyte[] hash = a2.GetBytes(32);", java: "Argon2 argon2 = Argon2Factory.create(Argon2Types.ARGON2id);\nString hash = argon2.hash(3, 65536, 4, pw.toCharArray());" } },
+      jwt: { pick: "Ed25519 (EdDSA) or ECDSA P-256 (ES256)", avoid: "alg:none, unpinned algorithms", why: "Pin allowed algorithms, `aud`, and `exp` on every verify call.", code: { node: "jwt.verify(tok, pubKey, { algorithms: ['EdDSA', 'ES256'], audience: 'api' });", python: "jwt.decode(tok, pub_key, algorithms=['EdDSA', 'ES256'], audience='api')", go: "tok, err := jwt.Parse(tokStr, kf, jwt.WithValidMethods([]string{\"EdDSA\"}))\nif err != nil || !tok.Valid { return ErrUnauthorized }", csharp: "var tvp = new TokenValidationParameters { IssuerSigningKey = pubKey, ValidAlgorithms = [SecurityAlgorithms.EcdsaSha256], ValidIssuer = \"https://auth.myapp.com\", ValidAudience = \"api\", ValidateLifetime = true };\nvar principal = new JwtSecurityTokenHandler().ValidateToken(tok, tvp, out _);", java: "JWT.require(Algorithm.ECDSA256(pubKey, null)).withAudience(\"api\").build().verify(tok);" } },
+      webhooks: { pick: "HMAC-SHA256 + Raw Body + timingSafeEqual", avoid: "JSON.stringify(req.body), ===", why: "Hash exact raw bytes + timestamp to stop replay & timing leaks.", code: { node: "if (!crypto.timingSafeEqual(expectedBuf, actualBuf)) throw Error('Invalid signature');", python: "if not hmac.compare_digest(expected_hex, actual_hex): raise ValueError('Invalid signature')", go: "if !hmac.Equal(expectedMAC, actualMAC) { return ErrInvalid }", csharp: "if (!CryptographicOperations.FixedTimeEquals(expectedMac, actualMac)) throw new UnauthorizedAccessException();", java: "if (!MessageDigest.isEqual(expectedMac, actualMac)) throw new SecurityException(\"Invalid signature\");" } },
+      checksum: { pick: "Sigstore / minisign (Authenticity) + SHA-256 (Corruption)", avoid: "MD5, SHA-1, or same-server-only hashes", why: "A SHA-256 hash on the same server only catches accidental corruption—an attacker who compromises that server can swap both the file and the hash. Use cryptographic signatures (Sigstore/minisign) for authenticity.", code: { node: "// 1) Verify detached signature for authenticity (Sigstore cosign)\nexecFileSync('cosign', ['verify-blob', '--bundle', 'app.tgz.sigstore.json', 'app.tgz']);\n// 2) Optional SHA-256 check for accidental corruption\nconst hash = crypto.createHash('sha256').update(buf).digest('hex');", python: "# 1) Verify detached signature for authenticity (minisign / cosign)\nsubprocess.run(['minisign', '-Vm', 'app.tgz', '-P', PUBKEY], check=True)\n# 2) Optional SHA-256 check for accidental corruption\ndigest = hashlib.sha256(data).hexdigest()", go: "// 1) Verify detached signature for authenticity (cosign / sigstore-go)\nif err := exec.Command(\"cosign\", \"verify-blob\", \"--bundle\", \"app.tgz.sigstore.json\", \"app.tgz\").Run(); err != nil { return err }\n// 2) Optional SHA-256 check for accidental corruption\nsum := sha256.Sum256(data)", csharp: "// 1) Verify detached signature for authenticity (cosign / minisign)\nusing var p = Process.Start(new ProcessStartInfo(\"cosign\", \"verify-blob --bundle app.tgz.sigstore.json app.tgz\"))!;\np.WaitForExit(); if (p.ExitCode != 0) throw new CryptographicException(\"Invalid signature\");\n// 2) Optional SHA-256 check for accidental corruption\nbyte[] hash = SHA256.HashData(fileBytes);", java: "// 1) Verify detached signature for authenticity (cosign / minisign)\nint rc = new ProcessBuilder(\"cosign\", \"verify-blob\", \"--bundle\", \"app.tgz.sigstore.json\", \"app.tgz\").start().waitFor();\nif (rc != 0) throw new SecurityException(\"Invalid release signature\");\n// 2) Optional SHA-256 check for accidental corruption\nbyte[] hash = MessageDigest.getInstance(\"SHA-256\").digest(fileBytes);" } },
+      key_exchange: { pick: "Hybrid X25519 + ML-KEM-768 (TLS 1.3)", avoid: "Static RSA key transport", why: "Forward secrecy + Post-Quantum protection.", code: { node: "// Terminate TLS 1.3 with hybrid PQC groups at ingress/CDN", python: "# Enforce TLS 1.3+ with cert verification", go: "tls.Config{MinVersion: tls.VersionTLS13}", csharp: "// Enforce TLS 1.3 in HttpClient via SocketsHttpHandler.SslOptions\nusing var handler = new SocketsHttpHandler { SslOptions = new SslClientAuthenticationOptions { EnabledSslProtocols = SslProtocols.Tls13 } };\nusing var client = new HttpClient(handler);", java: "// Enforce TLS 1.3 in Java HttpClient via SSLParameters\nvar params = new SSLParameters(null, new String[]{\"TLSv1.3\"});\nHttpClient client = HttpClient.newBuilder().sslParameters(params).build();" } }
     };
     function renderWizard() {
       const d = wizardData[wizCase];
@@ -1153,23 +1042,23 @@
 
     // --- Catalog ---
     const catalog = [
-      { name: "AES-256-GCM", cat: "symmetric", badge: "NIST SP 800-38D", cls: "text-[var(--success)]", how: "Counter (CTR) stream + Galois Hash (GHASH) tag.", pros: "Gigabyte/sec hardware speed, Authenticated Encryption with Associated Data (AEAD).", cons: "Nonce reuse is fatal.", ex: "TLS 1.3, Amazon S3, Database columns." },
-      { name: "ChaCha20-Poly1305", cat: "symmetric", badge: "RFC 8439", cls: "text-[var(--success)]", how: "Add-Rotate-XOR (ARX) stream + Poly1305 Message Authentication Code (MAC).", pros: "Fast on mobile without AES-NI hardware acceleration.", cons: "96-bit nonce reuse is fatal (use XChaCha20).", ex: "WireGuard, Signal." },
-      { name: "AES-ECB / 3DES / RC4", cat: "symmetric", badge: "Broken / Avoid", cls: "text-[var(--error)]", how: "Electronic Codebook (ECB) with no IV, or legacy Triple DES (3DES) / Rivest Cipher 4 (RC4).", pros: "None.", cons: "Leaks patterns; Sweet32 and RC4 breaks.", ex: "Deprecated legacy systems." },
-      { name: "SHA-256", cat: "hash", badge: "FIPS 180-4", cls: "text-[var(--success)]", how: "64-round compression producing 256 bits.", pros: "Universal standard with hardware acceleration.", cons: "Too fast for passwords.", ex: "Git (opt-in SHA-256), Docker, TLS certificates." },
-      { name: "BLAKE3", cat: "hash", badge: "Modern Fast", cls: "text-[var(--success)]", how: "Parallel Merkle-tree cryptographic hash.", pros: "Often several times faster than SHA-256 (hardware-dependent).", cons: "Newer standard-library adoption.", ex: "Build caches, large ISO disk images." },
-      { name: "SHA-3 (Keccak)", cat: "hash", badge: "FIPS 202", cls: "text-[var(--success)]", how: "Sponge construction.", pros: "No length-extension flaw.", cons: "Slower in software.", ex: "Post-Quantum KDFs (note: Ethereum uses Keccak-256, not FIPS 202 SHA3-256)." },
-      { name: "MD5 / SHA-1", cat: "hash", badge: "Broken for Security", cls: "text-[var(--error)]", how: "Legacy Message Digest 5 (MD5) and SHA-1 Merkle-Damgård hashes.", pros: "Legacy compatibility only (use xxHash or BLAKE3 for non-security checksums).", cons: "Practical collision forgeries.", ex: "Legacy systems; Git still defaults to SHA-1." },
-      { name: "Argon2id", cat: "kdf", badge: "RFC 9106 / OWASP", cls: "text-[var(--success)]", how: "Memory-hard RAM matrix.", pros: "Limits GPU and Application-Specific Integrated Circuit (ASIC) advantage.", cons: "Needs RAM tuning to avoid Out-of-Memory (OOM) crashes.", ex: "Bitwarden, modern logins." },
-      { name: "bcrypt", cat: "kdf", badge: "Good Classic", cls: "text-[var(--primary)]", how: "4 Kilobyte (KB) Eksblowfish rounds.", pros: "Widely supported across ecosystems.", cons: "72-byte password truncation.", ex: "Rails, Django (optional; defaults to PBKDF2), Express (via npm package)." },
-      { name: "PBKDF2-HMAC-SHA256", cat: "kdf", badge: "FIPS-140", cls: "text-[var(--warning)]", how: "Password-Based Key Derivation Function 2: 600k+ HMAC iterations.", pros: "FIPS-140 approved.", cons: "Zero memory hardness.", ex: "Government/Enterprise, Wi-Fi Protected Access 2 (WPA2), Django default." },
-      { name: "Ed25519", cat: "asymmetric", badge: "RFC 8032", cls: "text-[var(--success)]", how: "Deterministic Curve25519 signatures.", pros: "32-byte keys, no Random Number Generator (RNG) nonce bug.", cons: "Quantum-vulnerable long-term.", ex: "Secure Shell (SSH), Git signing, JWT EdDSA." },
-      { name: "ECDSA (P-256)", cat: "asymmetric", badge: "FIPS 186-5", cls: "text-[var(--success)]", how: "NIST elliptic curve digital signatures.", pros: "Universal TLS and Web Crypto support.", cons: "Reusing nonce k leaks the private key.", ex: "HTTPS certificates, JWT ES256." },
-      { name: "RSA-2048 / 4096", cat: "asymmetric", badge: "Legacy", cls: "text-[var(--warning)]", how: "Rivest-Shamir-Adleman prime factoring exponentiation.", pros: "Fast verify, legacy compatibility.", cons: "Huge keys, padding pitfalls.", ex: "Enterprise Security Assertion Markup Language (SAML), RS256." },
-      { name: "X25519 / ECDH", cat: "kex", badge: "RFC 7748", cls: "text-[var(--success)]", how: "Elliptic Curve Diffie-Hellman key agreement.", pros: "Forward Secrecy.", cons: "Needs certificates to stop Man-in-the-Middle (MitM) attacks.", ex: "TLS 1.3, WhatsApp." },
-      { name: "HMAC-SHA256", cat: "mac", badge: "RFC 2104", cls: "text-[var(--success)]", how: "Two-pass keyed hash.", pros: "Stops length-extension attacks.", cons: "Verification must be constant-time.", ex: "Stripe and GitHub webhooks." },
-      { name: "ML-KEM (Kyber)", cat: "pqc", badge: "NIST FIPS 203", cls: "text-[var(--primary)]", how: "Module-Lattice Key Encapsulation Mechanism (KEM).", pros: "Quantum-safe and fast.", cons: "1,184-byte public key (versus 32 bytes for X25519).", ex: "Chrome, Cloudflare, Signal." },
-      { name: "ML-DSA (Dilithium)", cat: "pqc", badge: "NIST FIPS 204", cls: "text-[var(--primary)]", how: "Module-Lattice Digital Signature Algorithm.", pros: "Quantum-safe signing.", cons: "3.3 KB signatures bloat JWTs; ecosystem rollout is still early.", ex: "Planned for next-gen TLS & code signing." }
+      { name: "AES-256-GCM", cat: "symmetric", badge: "NIST SP 800-38D", cls: "text-[var(--success)]", how: "CTR stream + GHASH auth tag.", pros: "Hardware GB/s speed, AEAD.", cons: "Nonce reuse is fatal.", ex: "TLS 1.3, S3, DB columns." },
+      { name: "ChaCha20-Poly1305", cat: "symmetric", badge: "RFC 8439", cls: "text-[var(--success)]", how: "ARX stream + Poly1305 MAC.", pros: "Fast on mobile without AES-NI.", cons: "96-bit nonce reuse fatal (use XChaCha20).", ex: "WireGuard, Signal." },
+      { name: "AES-ECB / 3DES / RC4", cat: "symmetric", badge: "Broken / Avoid", cls: "text-[var(--error)]", how: "No IV / tiny blocks.", pros: "None.", cons: "Leaks patterns; Sweet32/RC4 breaks.", ex: "Deprecated legacy systems." },
+      { name: "SHA-256", cat: "hash", badge: "FIPS 180-4", cls: "text-[var(--success)]", how: "64-round compression → 256b.", pros: "Universal standard, hardware accel.", cons: "Too fast for passwords.", ex: "Git (opt-in SHA-256), Docker, TLS certs." },
+      { name: "BLAKE3", cat: "hash", badge: "Modern Fast", cls: "text-[var(--success)]", how: "Parallel Merkle-tree hash.", pros: "Often several times faster than SHA-256 (hardware-dependent).", cons: "Newer stdlib adoption.", ex: "Build caches, huge ISOs." },
+      { name: "SHA-3 (Keccak)", cat: "hash", badge: "FIPS 202", cls: "text-[var(--success)]", how: "Sponge construction.", pros: "No length-extension flaw.", cons: "Slower in software.", ex: "PQC KDFs (note: Ethereum uses Keccak-256, not FIPS 202 SHA3-256)." },
+      { name: "MD5 / SHA-1", cat: "hash", badge: "Broken for Security", cls: "text-[var(--error)]", how: "Legacy Merkle-Damgård.", pros: "Legacy compatibility only (use xxHash/BLAKE3 for non-security checksums).", cons: "Practical collision forgeries.", ex: "Legacy systems; Git still defaults to SHA-1." },
+      { name: "Argon2id", cat: "kdf", badge: "RFC 9106 / OWASP", cls: "text-[var(--success)]", how: "Memory-hard RAM matrix.", pros: "Limits GPU/ASIC advantage.", cons: "Needs RAM tuning vs OOM.", ex: "Bitwarden, modern logins." },
+      { name: "bcrypt", cat: "kdf", badge: "Good Classic", cls: "text-[var(--primary)]", how: "4 KB Eksblowfish rounds.", pros: "Widely supported across ecosystems.", cons: "72-byte password truncation.", ex: "Rails, Django (optional; defaults to PBKDF2), Express (via npm package)." },
+      { name: "PBKDF2-HMAC-SHA256", cat: "kdf", badge: "FIPS-140", cls: "text-[var(--warning)]", how: "600k+ HMAC iterations.", pros: "FIPS-140 approved.", cons: "Zero memory hardness.", ex: "Gov/Enterprise, WPA2, Django default." },
+      { name: "Ed25519", cat: "asymmetric", badge: "RFC 8032", cls: "text-[var(--success)]", how: "Deterministic Curve25519 sigs.", pros: "32B keys, no RNG nonce bug.", cons: "Quantum-vulnerable long-term.", ex: "SSH, Git signing, JWT EdDSA." },
+      { name: "ECDSA (P-256)", cat: "asymmetric", badge: "FIPS 186-5", cls: "text-[var(--success)]", how: "NIST elliptic curve sigs.", pros: "Universal TLS/WebCrypto.", cons: "Reusing `k` leaks private key.", ex: "HTTPS certs, JWT ES256." },
+      { name: "RSA-2048 / 4096", cat: "asymmetric", badge: "Legacy", cls: "text-[var(--warning)]", how: "Prime factoring exponentiation.", pros: "Fast verify, legacy compat.", cons: "Huge keys, padding pitfalls.", ex: "Enterprise SAML, RS256." },
+      { name: "X25519 / ECDH", cat: "kex", badge: "RFC 7748", cls: "text-[var(--success)]", how: "Elliptic curve key agreement.", pros: "Forward Secrecy.", cons: "Needs certs to stop MitM.", ex: "TLS 1.3, WhatsApp." },
+      { name: "HMAC-SHA256", cat: "mac", badge: "RFC 2104", cls: "text-[var(--success)]", how: "Two-pass keyed hash.", pros: "Stops length-extension.", cons: "Verification must be constant-time.", ex: "Stripe/GitHub webhooks." },
+      { name: "ML-KEM (Kyber)", cat: "pqc", badge: "NIST FIPS 203", cls: "text-[var(--primary)]", how: "Module-Lattice KEM.", pros: "Quantum-safe, fast.", cons: "1,184B public key (vs 32B).", ex: "Chrome, Cloudflare, Signal." },
+      { name: "ML-DSA (Dilithium)", cat: "pqc", badge: "NIST FIPS 204", cls: "text-[var(--primary)]", how: "Module-Lattice Signatures.", pros: "Quantum-safe signing.", cons: "3.3 KB signatures bloat JWTs; ecosystem rollout still early.", ex: "Planned for next-gen TLS & code signing." }
     ];
     function renderCatalog(f) {
       const items = f === 'all' ? catalog : catalog.filter(c => c.cat === f);
@@ -1180,11 +1069,11 @@
 
     // --- TLS Walkthrough ---
     const tlsSteps = [
-      { title: "Step 1: Ephemeral Key Exchange (X25519 + ML-KEM-768)", wire: "Client & Server public shares plus unencrypted Server Name Indication (SNI) domain name unless Encrypted Client Hello (ECH) is enabled", secret: "256-bit session key derived locally", eve: "Cannot compute the session key, BUT still sees metadata: target domain (SNI), IP addresses, packet sizes, and timing. Encrypted Client Hello (ECH) is the emerging fix for SNI." },
-      { title: "Step 2: Server Certificate Verification (ECDSA / Ed25519)", wire: "X.509 certificate + Certificate Authority (CA) signature", secret: "Proves server owns api.myapp.com", eve: "Cannot run a Man-in-the-Middle (MitM) attack without a trusted CA-signed private key." },
-      { title: "Step 3: Encrypted Tunnel (AES-256-GCM)", wire: "Ciphertext + 96-bit Nonce + 128-bit Tag", secret: "Email, password, and cookies encrypted", eve: "Sees only opaque bytes plus packet lengths and timing; a 1-bit flip aborts decryption." },
-      { title: "Step 4: Password Check (Argon2id — ~50–100ms)", wire: "Server-side only", secret: "Memory-hard hash compared in constant time", eve: "Uniformly random 8-character (95⁸) exhaustive search takes ~8,400 years at 25,000 guesses/sec (real passwords fall much faster to dictionary and rule attacks)." },
-      { title: "Step 5: Session JWT Issued (ES256 / ECDSA P-256, &lt;1ms)", wire: "Encrypted response with signed JSON Web Token (JWT)", secret: "Stateless authentication matching the Break It lab (EdDSA/Ed25519 is also preferred in production for deterministic nonces)", eve: "Cannot forge role: admin without the private key." }
+      { title: "Step 1: Ephemeral Key Exchange (X25519 + ML-KEM-768)", wire: "Client & Server public shares (+ unencrypted SNI domain name unless ECH is enabled)", secret: "256-bit session key derived locally", eve: "Cannot compute session key, BUT still sees metadata: target domain (SNI), IPs, packet sizes & timing. Encrypted Client Hello (ECH) is the emerging fix for SNI." },
+      { title: "Step 2: Server Certificate Verification (ECDSA / Ed25519)", wire: "X.509 certificate + CA signature", secret: "Proves server owns api.myapp.com", eve: "Cannot MitM without trusted CA-signed private key." },
+      { title: "Step 3: Encrypted Tunnel (AES-256-GCM)", wire: "Ciphertext + 96-bit Nonce + 128-bit Tag", secret: "Email, password, cookies encrypted", eve: "Sees only opaque bytes & packet lengths/timing; 1-bit flip aborts." },
+      { title: "Step 4: Password Check (Argon2id — ~50–100ms)", wire: "Server-side only", secret: "Memory-hard hash compared in constant time", eve: "Uniformly random 8-char (95⁸) exhaustive search takes ~8,400 yrs at 25,000/sec (real passwords fall much faster to dictionary/rule attacks)." },
+      { title: "Step 5: Session JWT Issued (ES256 / ECDSA P-256, &lt;1ms)", wire: "Encrypted response with signed JWT", secret: "Stateless auth matching the Break It lab (EdDSA/Ed25519 is also preferred in prod for deterministic nonces)", eve: "Cannot forge `role: admin` without private key." }
     ];
     function renderTls(i) {
       document.querySelectorAll('.tls-btn').forEach(b => b.dataset.active = (Number(b.dataset.tls) === i) ? 'true' : 'false');
@@ -1299,9 +1188,9 @@
 
     // --- 5-Min Threat Model & CBOM ---
     const tmRules = {
-      pii: "🔐 Encrypt Personally Identifiable Information (PII) at rest with <strong>AES-256-GCM + Cloud Key Management Service (KMS) envelope encryption</strong> (this only protects against database dumps when KMS keys and Identity and Access Management, IAM, decrypt permissions live separately from the database).",
-      auth: "🛡️ Hash passwords with <strong>Argon2id (RFC 9106 / OWASP)</strong>, enable <strong>FIDO2 / Passkeys</strong>, and pair them with short session lifetimes or Device Bound Session Credentials (DBSC).",
-      jwt: "✍️ Sign JSON Web Tokens (JWTs) with <strong>Ed25519 or ES256</strong>, pin allowed <code>algorithms</code>, and enforce <code>exp</code> (expiration) and <code>aud</code> (audience).",
+      pii: "🔐 Encrypt PII at rest with <strong>AES-256-GCM + Cloud KMS envelope encryption</strong> (this only protects against DB dumps when KMS keys and IAM decrypt permissions live separately from the DB).",
+      auth: "🛡️ Hash passwords with <strong>Argon2id (RFC 9106 / OWASP)</strong>, enable <strong>FIDO2/Passkeys</strong>, and pair them with short session lifetimes or device-bound sessions.",
+      jwt: "✍️ Sign JWTs with <strong>Ed25519/ES256</strong>, pin allowed `algorithms`, and enforce `exp` and `aud`.",
       webhooks: "📩 Verify <strong>raw request body bytes</strong> and a timestamp replay window (&lt;5 min) using <strong>HMAC-SHA256 + timingSafeEqual</strong>.",
       archive: "⚛️ Data retained 5+ years faces <strong>Harvest Now, Decrypt Later</strong>: deploy <strong>Hybrid X25519 + ML-KEM-768</strong> for transport."
     };
@@ -1315,12 +1204,12 @@
     renderTM();
 
     const cbomRules = {
-      tls_x25519: { label: "TLS 1.3 (X25519)", status: "Post-Quantum Migration Planned", cls: "text-[var(--warning)]", action: "Upgrade ingress / Content Delivery Network (CDN) to Hybrid X25519 + ML-KEM-768." },
-      jwt_rs256: { label: "JWT (RSA-2048)", status: "Quantum-Vulnerable", cls: "text-[var(--warning)]", action: "Plan migration to Ed25519 now, and ML-DSA (FIPS 204) long-term." },
+      tls_x25519: { label: "TLS 1.3 (X25519)", status: "PQC Migration Planned", cls: "text-[var(--warning)]", action: "Upgrade ingress/CDN to Hybrid X25519 + ML-KEM-768." },
+      jwt_rs256: { label: "JWT (RSA-2048)", status: "Quantum-Vulnerable", cls: "text-[var(--warning)]", action: "Plan migration to Ed25519 now, ML-DSA (FIPS 204) long-term." },
       db_aes256: { label: "AES-256-GCM", status: "Quantum-Safe (128-bit post-Grover)", cls: "text-[var(--success)]", action: "Keep it, with random 96-bit IVs and KMS rotation." },
       pw_argon2: { label: "Argon2id", status: "Quantum-Safe & Best Practice", cls: "text-[var(--success)]", action: "Keep it, and check RFC 9106 / OWASP memory settings." },
-      legacy_md5: { label: "MD5 / SHA-1", status: "Broken for Security (OK for accidental corruption only)", cls: "text-[var(--error)]", action: "Attackers can craft collisions. Replace with SHA-256 or BLAKE3 plus signatures (Sigstore or minisign) for tamper resistance." },
-      pqc_hybrid: { label: "Hybrid X25519 + ML-KEM-768", status: "Post-Quantum Ready", cls: "text-[var(--success)]", action: "Protects against Harvest Now, Decrypt Later." }
+      legacy_md5: { label: "MD5 / SHA-1", status: "Broken for Security (OK for accidental corruption only)", cls: "text-[var(--error)]", action: "Attackers can craft collisions. Replace with SHA-256/BLAKE3 + signatures (Sigstore/minisign) for tamper resistance." },
+      pqc_hybrid: { label: "Hybrid X25519 + ML-KEM-768", status: "PQC Ready", cls: "text-[var(--success)]", action: "Protects against Harvest Now, Decrypt Later." }
     };
     function renderCBOM() {
       const checked = [...document.querySelectorAll('.cbom-chk:checked')].map(c => c.value);
@@ -1335,11 +1224,11 @@
     // --- Crypto Time Machine ---
     function renderTimeMachine(yr) {
       document.getElementById('tm-year').textContent = yr;
-      document.getElementById('tm-era-tag').textContent = yr < 1999 ? 'Classic Era' : yr < 2015 ? 'AES / SHA-2 Transition' : yr < 2024 ? 'Elliptic Curve (ECC) & Argon2 Era' : 'Post-Quantum Transition';
+      document.getElementById('tm-era-tag').textContent = yr < 1999 ? 'Classic Era' : yr < 2015 ? 'AES/SHA-2 Transition' : yr < 2024 ? 'ECC & Argon2 Era' : 'Post-Quantum Transition';
       const items = [
-        { name: "DES — Data Encryption Standard (56-bit)", dead: 1999 },
-        { name: "MD5 — Message Digest 5", dead: 2004 },
-        { name: "RC4 — Rivest Cipher 4", dead: 2013 },
+        { name: "DES (56-bit)", dead: 1999 },
+        { name: "MD5", dead: 2004 },
+        { name: "RC4", dead: 2013 },
         { name: "SHA-1", dead: 2017 },
         { name: "AES-256-GCM", dead: 9999 },
         { name: "Argon2id", dead: 9999 },
@@ -1359,8 +1248,8 @@
       document.getElementById('q-years').textContent = `${y} year${y > 1 ? 's' : ''}`;
       const r = document.getElementById('q-risk'), d = document.getElementById('q-desc');
       if (y <= 3) { r.textContent = "LOW — Classical TLS okay short-term"; r.className = "text-[var(--success)]"; d.textContent = "Short-lived session data likely expires before Cryptographically Relevant Quantum Computers (CRQCs) arrive (expert estimates vary widely, commonly 2030s–2040s; Global Risk Institute)."; }
-      else if (y <= 8) { r.textContent = "MEDIUM — Plan Hybrid ML-KEM"; r.className = "text-[var(--warning)]"; d.textContent = "Depending on Cryptographically Relevant Quantum Computer (CRQC) timelines (2030s–2040s estimates, Global Risk Institute), data recorded today may enter the risk window."; }
-      else { r.textContent = "HIGH — Deploy Hybrid X25519 + ML-KEM Now"; r.className = "text-[var(--error)]"; d.textContent = "10–20 year secrets (healthcare, intellectual property / IP, state data) overlap widely cited CRQC arrival estimates (2030s–2040s, Global Risk Institute) — prime Harvest-Now-Decrypt-Later targets."; }
+      else if (y <= 8) { r.textContent = "MEDIUM — Plan Hybrid ML-KEM"; r.className = "text-[var(--warning)]"; d.textContent = "Depending on CRQC timelines (2030s–2040s estimates, Global Risk Institute), data recorded today may enter the risk window."; }
+      else { r.textContent = "HIGH — Deploy Hybrid X25519 + ML-KEM Now"; r.className = "text-[var(--error)]"; d.textContent = "10–20 yr secrets (healthcare, IP, state) overlap widely cited CRQC arrival estimates (2030s–2040s, Global Risk Institute)—prime Harvest-Now-Decrypt-Later targets."; }
     }
     document.getElementById('q-slider').addEventListener('input', (e) => updateQSlider(Number(e.target.value)));
     updateQSlider(10);
@@ -1378,11 +1267,11 @@
 
     // --- Recent Attacks (including Supply Chain / Poisoned Extensions) ---
     const attacks = [
-      { title: "Infostealer Malware & Cloud Credential Wave (2024–2026)", examples: "Snowflake customer breaches & 16B+ harvested credentials", step1: "Infostealer steals browser session cookies & logins", step2: "Long-lived sessions + static tokens (MFA bypassed post-login)", step3: "Mass cloud DB exfiltration via valid session", step4: "Short session lifetimes, DBSC, FIDO2 vs phishing", detail: "Phishing-resistant Multi-Factor Authentication (MFA — Passkeys/FIDO2) stops credential phishing, but does NOT stop infostealers that steal session cookies after login. Pair MFA with short session lifetimes and Device Bound Session Credentials (DBSC)." },
-      { title: "Supply Chain: Poisoned IDE Extensions & CI Actions (2025–2026)", examples: "Poisoned VS Code extension linked to internal repo access & npm/CI compromises", step1: "Malicious IDE extension or unpinned CI action", step2: "Over-scoped PATs / unpinned @main actions", step3: "Token theft → internal repo & build access", step4: "Lockfiles, SHA-pinned CI actions, SLSA provenance", detail: "Integrated Development Environment (IDE) workstations and Continuous Integration (CI) runners hold high-value Personal Access Tokens (PATs). Pin GitHub Actions to full 40-character commit SHA hashes instead of mutable @main tags, verify Supply-chain Levels for Software Artifacts (SLSA) provenance, and audit IDE extensions." },
-      { title: "Exposed Edge Appliances & Unsecured APIs (2026)", examples: "FortiBleed (934K+ records) & Osaic Wealth API breach (3.3M)", step1: "Scanners find exposed VPN / API", step2: "Unpatched RAM leak or broken API auth", step3: "Dump of session tokens & client PII", step4: "Automated patch SLAs, ZTNA, API auth", detail: "Virtual Private Network (VPN) appliances and public Application Programming Interfaces (APIs) are probed within minutes of Common Vulnerabilities and Exposures (CVE) disclosure. Enforce patch Service-Level Agreements (SLAs) and Zero Trust Network Access (ZTNA)." },
-      { title: "AI Voice-Cloned Vishing & Identity Takeover (2026)", examples: "ShinyHunters vishing on Entra / Salesforce (Charter & MSG Sports)", step1: "AI-cloned voice call to IT / staff", step2: "Helpdesk resets MFA / approves OAuth", step3: "Full CRM database export & extortion", step4: "Hardware FIDO2 MFA + out-of-band verify", detail: "Artificial Intelligence (AI) voice phishing targets Information Technology (IT) helpdesks to reset Multi-Factor Authentication (MFA) and export Customer Relationship Management (CRM) databases. Only origin-bound Passkeys/FIDO2 stop credential relay and phishing." },
-      { title: "Data-Only & Double-Extortion Ransomware (2025–2026)", examples: "Change Healthcare (190M) & +53% global surge", step1: "Phished VPN / unpatched edge", step2: "Flat network + unencrypted shares", step3: "Terabyte (TB)-scale theft + leak threat", step4: "Micro-segmentation, offline backups, KMS", detail: "Envelope encryption with Key Management Service (KMS) keys makes stolen disks unreadable when keys stay isolated from storage." }
+      { title: "Infostealer Malware & Cloud Credential Wave (2024–2026)", examples: "Snowflake customer breaches & 16B+ harvested credentials", step1: "Infostealer steals browser session cookies & logins", step2: "Long-lived sessions + static tokens (MFA bypassed post-login)", step3: "Mass cloud DB exfiltration via valid session", step4: "Short session lifetimes, device-bound sessions (DBSC), FIDO2 vs phishing", detail: "Phishing-resistant MFA (Passkeys/FIDO2) stops credential phishing, but does NOT stop infostealers that steal session cookies after login. Pair MFA with short session lifetimes and device-bound sessions." },
+      { title: "Supply Chain: Poisoned IDE Extensions & CI Actions (2025–2026)", examples: "Poisoned VS Code extension linked to internal repo access & npm/CI compromises", step1: "Malicious IDE extension or unpinned CI action", step2: "Over-scoped PATs / unpinned `@main` actions", step3: "Token theft → internal repo & build access", step4: "Lockfiles, SHA-pinned CI actions, SLSA provenance, extension allowlists", detail: "Developer workstations and CI runners hold high-value tokens. Pin GitHub Actions to full 40-char commit SHAs and audit IDE extensions." },
+      { title: "Exposed Edge Appliances & Unsecured APIs (2026)", examples: "FortiBleed (934K+ records) & Osaic Wealth API breach (3.3M)", step1: "Scanners find exposed VPN/API", step2: "Unpatched RAM leak or broken API auth", step3: "Dump of session tokens & client PII", step4: "Automated patch SLAs, ZTNA, API auth", detail: "Edge appliances and public APIs are probed within minutes of CVE disclosure." },
+      { title: "AI Voice-Cloned Vishing & Identity Takeover (2026)", examples: "ShinyHunters vishing on Entra / Salesforce (Charter & MSG Sports)", step1: "AI-cloned voice call to IT/staff", step2: "Helpdesk resets MFA / approves OAuth", step3: "Full CRM database export & extortion", step4: "Hardware FIDO2 MFA + out-of-band verify", detail: "Only origin-bound Passkeys/FIDO2 stop AI voice phishing." },
+      { title: "Data-Only & Double-Extortion Ransomware (2025–2026)", examples: "Change Healthcare (190M) & +53% global surge", step1: "Phished VPN / unpatched edge", step2: "Flat network + unencrypted shares", step3: "TB-scale theft + public leak threat", step4: "Micro-segmentation, offline backups, KMS", detail: "Envelope encryption with KMS keys makes stolen disks unreadable." }
     ];
     function renderAttack(i) {
       document.querySelectorAll('.atk-btn').forEach(b => b.dataset.active = (Number(b.dataset.atk) === i) ? 'true' : 'false');
@@ -1534,7 +1423,7 @@
     document.getElementById('ecdh-mitm-btn').addEventListener('click', () => {
       mitmActive = !mitmActive;
       const btn = document.getElementById('ecdh-mitm-btn');
-      btn.textContent = `Simulate Mallory (Man-in-the-Middle / MITM): ${mitmActive ? 'ON' : 'OFF'}`;
+      btn.textContent = `Simulate Mallory (MITM): ${mitmActive ? 'ON' : 'OFF'}`;
       document.getElementById('ecdh-mitm-banner').classList.toggle('hidden', !mitmActive);
       runEcdh();
     });
@@ -1593,14 +1482,14 @@
 
     // --- 8-Question Quiz (Saved in localStorage + Why Each Wrong Option Fails) ---
     const quizData = [
-      { q: "1. Storing passwords with <code>sha256(salt + password)</code>. What's the bug?", options: ["SHA-256 is too slow", "SHA-256 is too fast (~180 billion guesses/sec on GPUs)", "Salts must be identical"], ans: 1, exp: "Correct: Raw Secure Hash Algorithm 256-bit (SHA-256) cracks 95⁸ in ~10 hours on 8× Graphics Processing Units (GPUs); use Argon2id. Wrong options: SHA-256 is fast (not slow), and salts must be unique per user." },
-      { q: "2. Encrypting Social Security Numbers (SSNs) with <code>aes-256-gcm</code> and hardcoded <code>iv = Buffer.alloc(12, 0)</code>. What is the risk?", options: ["Reusing a nonce leaks plaintext Exclusive ORs (XORs) & auth key", "12 bytes is invalid", "GCM can't encrypt strings"], ans: 0, exp: "Correct: Nonce reuse breaks Galois/Counter Mode (GCM) confidentiality and authentication. Wrong options: 12 bytes (96 bits) is the standard GCM Initialization Vector (IV) length, and GCM encrypts any bytes." },
-      { q: "3. Webhook verifier hashes <code>JSON.stringify(req.body)</code> and checks with <code>===</code>. What fails?", options: ["Re-serialized JSON breaks signatures & === leaks timing", "HMAC doesn't support JSON", "SHA-256 is quantum-broken"], ans: 0, exp: "Correct: Always hash raw body bytes and compare with <code>timingSafeEqual</code>. Wrong options: Hash-based Message Authentication Code (HMAC) works on any bytes, and SHA-256 remains quantum-safe via Grover's algorithm." },
-      { q: "4. Calling <code>jwt.verify(token, pubKey)</code> without pinning <code>algorithms</code>?", options: ["Key-confusion / alg: none attack", "Keys expire in 5 minutes", "Forces MD5"], ans: 0, exp: "Correct: Attackers can send <code>alg: HS256</code> signed with your public key or <code>alg: none</code>. Wrong options: Key expiry is unrelated, and JSON Web Tokens (JWTs) do not use Message Digest 5 (MD5)." },
-      { q: "5. Best defense for Transport Layer Security (TLS) key exchange against Harvest Now, Decrypt Later?", options: ["RSA-4096 (Rivest-Shamir-Adleman)", "Hybrid X25519 + ML-KEM-768", "AES-256-ECB (Electronic Codebook)"], ans: 1, exp: "Correct: Hybrid Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM, FIPS 203) resists Shor's algorithm. Wrong options: RSA-4096 is still broken by Shor's algorithm, and ECB is a broken symmetric mode." },
-      { q: "6. Why did Java's Psychic Signatures bug (CVE-2022-21449) fail?", options: ["Accepted all-zero (0,0) ECDSA signatures", "Used 512-bit RSA", "Missing salt"], ans: 0, exp: "Correct: Failing to reject r=0, s=0 let any forged payload verify. Wrong options: It was an Elliptic Curve Digital Signature Algorithm (ECDSA) validation bug, not RSA or password salting." },
-      { q: "7. Which Multi-Factor Authentication (MFA) stops lookalike phishing sites from relaying your login credential?", options: ["SMS One-Time Password (OTP)", "Origin-bound FIDO2 / Passkeys", "Email magic links"], ans: 1, exp: "Correct: Origin-bound Fast Identity Online 2 (FIDO2) / Passkeys sign the exact browser domain, stopping lookalike phishing sites (account recovery and help-desk flows still need separate hardening against voice-phishing). Wrong options: Short Message Service (SMS) OTPs and email links can be relayed or socially engineered." },
-      { q: "8. Why pin GitHub Actions to 40-character commit SHA hashes instead of <code>@v4</code>?", options: ["Mutable tags can be hijacked to steal CI secrets", "SHAs run faster", "Required for Argon2"], ans: 0, exp: "Correct: Supply-chain attackers compromise mutable tags to inject code that steals Continuous Integration (CI) secrets. Wrong options: Pinning does not affect runtime speed or Argon2." }
+      { q: "1. Storing passwords with `sha256(salt + password)`. What's the bug?", options: ["SHA-256 is too slow", "SHA-256 is too fast (~180B/s on GPUs)", "Salts must be identical"], ans: 1, exp: "Correct: Raw SHA-256 cracks 95⁸ in ~10 hours on 8× GPUs; use Argon2id. Wrong options: SHA-256 is fast (not slow), and salts must be unique per user." },
+      { q: "2. Encrypting SSNs with `aes-256-gcm` and hardcoded `iv = Buffer.alloc(12, 0)`. Risk?", options: ["Reusing a nonce leaks plaintext XORs & auth key", "12 bytes is invalid", "GCM can't encrypt strings"], ans: 0, exp: "Correct: Nonce reuse breaks GCM confidentiality and authentication. Wrong options: 12 bytes (96 bits) is the standard GCM IV length, and GCM encrypts any bytes." },
+      { q: "3. Webhook verifier hashes `JSON.stringify(req.body)` and checks with `===`. What fails?", options: ["Re-serialized JSON breaks signatures & `===` leaks timing", "HMAC doesn't support JSON", "SHA-256 is quantum-broken"], ans: 0, exp: "Correct: Always hash raw body bytes and compare with `timingSafeEqual`. Wrong options: HMAC works on any bytes, and SHA-256 remains quantum-safe via Grover." },
+      { q: "4. Calling `jwt.verify(token, pubKey)` without pinning `algorithms`?", options: ["Key-confusion / `alg: none` attack", "Keys expire in 5m", "Forces MD5"], ans: 0, exp: "Correct: Attackers can send `alg: HS256` signed with your public key or `alg: none`. Wrong options: Key expiry is unrelated, and JWT doesn't use MD5." },
+      { q: "5. Best defense for TLS key exchange against 'Harvest Now, Decrypt Later'?", options: ["RSA-4096", "Hybrid X25519 + ML-KEM-768", "AES-256-ECB"], ans: 1, exp: "Correct: Hybrid ML-KEM (FIPS 203) resists Shor's algorithm. Wrong options: RSA-4096 is still broken by Shor's, and ECB is broken symmetric mode." },
+      { q: "6. Why did Java's 'Psychic Signatures' (CVE-2022-21449) fail?", options: ["Accepted all-zero (0,0) ECDSA signatures", "Used 512-bit RSA", "Missing salt"], ans: 0, exp: "Correct: Failing to reject r=0, s=0 let any forged payload verify. Wrong options: It was an ECDSA validation bug, not RSA or password salting." },
+      { q: "7. Which MFA stops lookalike phishing sites from relaying your login credential?", options: ["SMS OTP", "Origin-bound FIDO2 / Passkeys", "Email magic links"], ans: 1, exp: "Correct: Origin-bound FIDO2/Passkeys sign the exact browser domain, stopping lookalike phishing sites (account recovery & help-desk flows still need separate hardening against voice-phishing). Wrong options: SMS OTP and email links can be relayed or socially engineered." },
+      { q: "8. Why pin GitHub Actions to 40-char commit SHAs instead of `@v4`?", options: ["Mutable tags can be hijacked to steal CI secrets", "SHAs run faster", "Required for Argon2"], ans: 0, exp: "Correct: Supply-chain attackers compromise tags to inject secret-stealing code. Wrong options: Pinning doesn't affect runtime speed or Argon2." }
     ];
     let quizSaved = JSON.parse(localStorage.getItem('wcs_quiz') || '{}');
     function renderQuiz() {
@@ -1624,154 +1513,30 @@
     }
     renderQuiz();
 
-    // --- Searchable Glossary, Complete A-Z Abbreviations & Anki Flashcard Export ---
+    // --- Searchable Glossary + Anki Flashcard Export ---
     const glossary = [
-      { term: "AEAD", def: "Authenticated Encryption with Associated Data (for example, AES-GCM or ChaCha20-Poly1305): confidentiality + integrity in one pass." },
-      { term: "Nonce / IV", def: "Number used ONCE / Initialization Vector. Fresh random 96-bit value per AES-GCM encryption; reusing it leaks plaintext Exclusive ORs (XORs)." },
-      { term: "Salt", def: "Unique random bytes added per user password before hashing to defeat precomputed rainbow tables." },
-      { term: "Forward Secrecy", def: "Ephemeral X25519 / ECDH keys ensure past traffic stays safe even if long-term server keys leak later." },
-      { term: "HKDF (RFC 5869)", def: "HMAC-based Key Derivation Function that expands a shared secret into separate domain-separated encryption and Message Authentication Code (MAC) keys." },
-      { term: "CSPRNG", def: "Cryptographically Secure Pseudo-Random Number Generator (crypto.randomBytes, secrets, or RandomNumberGenerator), required for keys, nonces, and tokens." },
+      { term: "AEAD", def: "Authenticated Encryption with Associated Data (AES-GCM, ChaCha20-Poly1305): confidentiality + integrity in one pass." },
+      { term: "Nonce / IV", def: "Number used ONCE. Fresh random 96-bit value per AES-GCM encryption; reusing it leaks plaintext XORs." },
+      { term: "Salt", def: "Unique random bytes per user password before hashing to defeat rainbow tables." },
+      { term: "Forward Secrecy", def: "Ephemeral X25519/ECDH keys ensure past traffic stays safe even if long-term server keys leak." },
+      { term: "HKDF (RFC 5869)", def: "HMAC-based Key Derivation Function that expands a shared secret into separate domain-separated encryption & MAC keys." },
+      { term: "CSPRNG", def: "Cryptographically Secure Pseudo-Random Number Generator (`crypto.randomBytes`, `secrets`, `RandomNumberGenerator`), required for keys, nonces, and tokens." },
       { term: "Shor's Algorithm", def: "Quantum algorithm breaking RSA, ECDSA, and ECDH in polynomial time." },
       { term: "Grover's Algorithm", def: "Quantum search halving symmetric key bits (AES-256 remains 128-bit quantum-safe)." },
       { term: "Harvest Now, Decrypt Later", def: "Recording encrypted traffic today to decrypt once quantum computers arrive." },
-      { term: "ML-KEM (FIPS 203)", def: "NIST lattice-based Post-Quantum Key Encapsulation Mechanism standard (formerly Kyber)." },
-      { term: "ML-DSA (FIPS 204)", def: "NIST lattice-based Post-Quantum Digital Signature Algorithm standard (formerly Dilithium)." },
+      { term: "ML-KEM (FIPS 203)", def: "NIST lattice-based Post-Quantum Key Encapsulation standard." },
+      { term: "ML-DSA (FIPS 204)", def: "NIST lattice-based Post-Quantum Digital Signature standard." },
       { term: "Crypto-Agility", def: "Designing systems to swap algorithms and keys via config without rewriting application code." },
-      { term: "Timing Attack", def: "Side-channel measuring response-time differences (such as === on HMACs) to guess secrets one byte at a time." },
-      { term: "FIDO2 / Passkeys", def: "Fast Identity Online 2 — origin-bound public-key MFA that stops credential phishing (pair with short sessions or DBSC against post-login cookie theft)." },
-      { term: "PKCE (RFC 7636)", def: "Proof Key for Code Exchange — OAuth 2.1 extension using a SHA-256 code_challenge so public clients can safely exchange authorization codes." },
-      { term: "Envelope Encryption", def: "Encrypting data with a Data Encryption Key (DEK) and wrapping that DEK with a Cloud KMS Key Encryption Key (KEK) stored and IAM-isolated separately from the database." }
-    ];
-    const abbrList = [
-      ["AEAD", "Authenticated Encryption with Associated Data"],
-      ["AES", "Advanced Encryption Standard"],
-      ["AES-NI", "Advanced Encryption Standard New Instructions (CPU hardware acceleration)"],
-      ["AI", "Artificial Intelligence"],
-      ["API", "Application Programming Interface"],
-      ["APM", "Application Performance Monitoring"],
-      ["AppSec", "Application Security"],
-      ["ARX", "Add-Rotate-XOR (cipher design pattern)"],
-      ["ASCII", "American Standard Code for Information Interchange"],
-      ["ASIC", "Application-Specific Integrated Circuit"],
-      ["aud", "Audience (JWT claim specifying who should accept the token)"],
-      ["CA", "Certificate Authority"],
-      ["CBC", "Cipher Block Chaining (legacy encryption mode)"],
-      ["CBOM", "Cryptography Bill of Materials"],
-      ["CDN", "Content Delivery Network"],
-      ["CI", "Continuous Integration"],
-      ["CPU", "Central Processing Unit"],
-      ["CRM", "Customer Relationship Management"],
-      ["CRQC", "Cryptographically Relevant Quantum Computer"],
-      ["CSP", "Content Security Policy"],
-      ["CSPRNG", "Cryptographically Secure Pseudo-Random Number Generator"],
-      ["CSRF", "Cross-Site Request Forgery"],
-      ["CTR", "Counter Mode (stream-like block cipher mode)"],
-      ["CVE", "Common Vulnerabilities and Exposures"],
-      ["DB", "Database"],
-      ["DBSC", "Device Bound Session Credentials"],
-      ["DEK", "Data Encryption Key"],
-      ["DES / 3DES", "Data Encryption Standard / Triple DES (broken legacy ciphers)"],
-      ["DSA", "Digital Signature Algorithm"],
-      ["ECB", "Electronic Codebook (insecure encryption mode)"],
-      ["ECC", "Elliptic Curve Cryptography"],
-      ["ECDH", "Elliptic Curve Diffie-Hellman (key agreement)"],
-      ["ECDHE", "Elliptic Curve Diffie-Hellman Ephemeral (forward secrecy)"],
-      ["ECDSA", "Elliptic Curve Digital Signature Algorithm"],
-      ["ECH", "Encrypted Client Hello (hides SNI in TLS)"],
-      ["EdDSA", "Edwards-curve Digital Signature Algorithm (for example, Ed25519)"],
-      ["ES256", "ECDSA using P-256 curve and SHA-256 (JWT algorithm)"],
-      ["exp", "Expiration Time (JWT claim)"],
-      ["FIDO2", "Fast Identity Online 2"],
-      ["FIPS", "Federal Information Processing Standards"],
-      ["GB/s", "Gigabytes per second"],
-      ["GCM", "Galois/Counter Mode"],
-      ["GHASH", "Galois Hash (authentication math inside GCM)"],
-      ["GMAC", "Galois Message Authentication Code"],
-      ["GPU", "Graphics Processing Unit"],
-      ["HKDF", "HMAC-based Extract-and-Expand Key Derivation Function"],
-      ["HMAC", "Hash-based Message Authentication Code"],
-      ["HS256", "HMAC using SHA-256 (symmetric JWT algorithm)"],
-      ["HTTPS", "Hypertext Transfer Protocol Secure"],
-      ["IAM", "Identity and Access Management"],
-      ["IDE", "Integrated Development Environment"],
-      ["IDOR", "Insecure Direct Object Reference"],
-      ["IP", "Internet Protocol (or Intellectual Property, depending on context)"],
-      ["IT", "Information Technology"],
-      ["IV", "Initialization Vector (see Nonce)"],
-      ["JSON", "JavaScript Object Notation"],
-      ["JWT", "JSON Web Token"],
-      ["KB", "Kilobyte"],
-      ["KDF", "Key Derivation Function"],
-      ["KEK", "Key Encryption Key"],
-      ["KEM", "Key-Encapsulation Mechanism"],
-      ["KMS", "Key Management Service"],
-      ["MAC", "Message Authentication Code"],
-      ["MD5", "Message Digest 5 (broken hash)"],
-      ["MFA", "Multi-Factor Authentication"],
-      ["MiB", "Mebibyte (1,024 × 1,024 bytes)"],
-      ["MitM", "Man-in-the-Middle attack"],
-      ["ML-DSA", "Module-Lattice-Based Digital Signature Algorithm (FIPS 204)"],
-      ["ML-KEM", "Module-Lattice-Based Key-Encapsulation Mechanism (FIPS 203)"],
-      ["NIST", "National Institute of Standards and Technology"],
-      ["OAEP", "Optimal Asymmetric Encryption Padding"],
-      ["OAuth", "Open Authorization"],
-      ["OIDC", "OpenID Connect"],
-      ["OOM", "Out of Memory"],
-      ["OTP", "One-Time Password"],
-      ["OWASP", "Open Worldwide Application Security Project"],
-      ["PAT", "Personal Access Token"],
-      ["PBKDF2", "Password-Based Key Derivation Function 2"],
-      ["PII", "Personally Identifiable Information"],
-      ["PKCE", "Proof Key for Code Exchange"],
-      ["PKCS", "Public-Key Cryptography Standards"],
-      ["PQC", "Post-Quantum Cryptography"],
-      ["PR", "Pull Request"],
-      ["RAM", "Random Access Memory"],
-      ["RC4", "Rivest Cipher 4 (broken stream cipher)"],
-      ["RFC", "Request for Comments (internet standard specification)"],
-      ["RNG", "Random Number Generator"],
-      ["ROBOT", "Return Of Bleichenbacher's Oracle Threat"],
-      ["RS256", "RSA Signature with SHA-256 (JWT algorithm)"],
-      ["RSA", "Rivest-Shamir-Adleman (public-key algorithm)"],
-      ["RTT", "Round-Trip Time (network latency)"],
-      ["SAML", "Security Assertion Markup Language"],
-      ["SDK", "Software Development Kit"],
-      ["SHA", "Secure Hash Algorithm"],
-      ["SIMD", "Single Instruction, Multiple Data (CPU vector acceleration)"],
-      ["SLA", "Service-Level Agreement"],
-      ["SLH-DSA", "Stateless Hash-Based Digital Signature Algorithm (FIPS 205)"],
-      ["SLSA", "Supply-chain Levels for Software Artifacts"],
-      ["SMS", "Short Message Service"],
-      ["SNI", "Server Name Indication (domain sent in TLS handshake)"],
-      ["SP", "Special Publication (NIST document series)"],
-      ["SPA", "Single-Page Application"],
-      ["SQL / SQLi", "Structured Query Language / SQL Injection"],
-      ["SSH", "Secure Shell"],
-      ["SSN", "Social Security Number"],
-      ["SSRF", "Server-Side Request Forgery"],
-      ["TB", "Terabyte"],
-      ["TLS", "Transport Layer Security"],
-      ["TSV", "Tab-Separated Values"],
-      ["URL", "Uniform Resource Locator"],
-      ["VPN", "Virtual Private Network"],
-      ["WebAuthn", "Web Authentication API"],
-      ["WPA2", "Wi-Fi Protected Access 2"],
-      ["XOR", "Exclusive OR (bitwise operation written ⊕)"],
-      ["XSS", "Cross-Site Scripting"],
-      ["ZTNA", "Zero Trust Network Access"]
+      { term: "Timing Attack", def: "Side-channel measuring response-time differences (such as `===` on HMACs) to guess secrets." },
+      { term: "FIDO2 / Passkeys", def: "Origin-bound public-key MFA that stops credential phishing and AI vishing (pair with short sessions or DBSC against post-login cookie theft)." },
+      { term: "PKCE (RFC 7636)", def: "OAuth 2.1 extension using a SHA-256 `code_challenge` so public clients can safely exchange auth codes." },
+      { term: "Envelope Encryption", def: "Encrypting data with a DEK and wrapping that DEK with a Cloud KMS KEK stored and IAM-isolated separately from the DB." }
     ];
     function renderGlossary(q = '') {
       const ql = q.toLowerCase();
       document.getElementById('glossary-grid').innerHTML = glossary
         .filter(g => g.term.toLowerCase().includes(ql) || g.def.toLowerCase().includes(ql))
         .map(g => `<div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1"><div class="text-sm font-bold text-[var(--primary)]">${g.term}</div><div class="text-xs text-[var(--muted-foreground)] leading-relaxed">${g.def}</div></div>`).join('');
-      const abbrEl = document.getElementById('abbr-grid');
-      if (abbrEl) {
-        abbrEl.innerHTML = abbrList
-          .filter(([k, v]) => k.toLowerCase().includes(ql) || v.toLowerCase().includes(ql))
-          .map(([k, v]) => `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex flex-col gap-0.5"><strong class="text-[var(--primary)]">${k}</strong><span class="text-[var(--muted-foreground)]">${v}</span></div>`).join('');
-      }
     }
     document.getElementById('glossary-search').addEventListener('input', (e) => renderGlossary(e.target.value));
     document.getElementById('anki-export-btn').addEventListener('click', () => {
