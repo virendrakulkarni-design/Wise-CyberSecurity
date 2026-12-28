@@ -203,22 +203,22 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-3">
         <h2 class="text-xl font-bold">Where to Practice Next (Free Hands-On Labs)</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1">
-            <div class="font-bold text-[var(--primary)]">Cryptopals</div>
+          <a href="https://cryptopals.com/" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] transition space-y-1">
+            <div class="font-bold text-[var(--primary)]">Cryptopals ↗</div>
             <p class="text-[var(--muted-foreground)]">48+ coding challenges breaking ECB, CBC padding oracles, CTR nonce reuse, and RSA.</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1">
-            <div class="font-bold text-[var(--primary)]">PortSwigger Academy</div>
+          </a>
+          <a href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] transition space-y-1">
+            <div class="font-bold text-[var(--primary)]">PortSwigger Academy ↗</div>
             <p class="text-[var(--muted-foreground)]">Free interactive labs for JWT attacks, OAuth/PKCE flaws, SQLi, XSS, and SSRF.</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1">
-            <div class="font-bold text-[var(--primary)]">OWASP Juice Shop</div>
+          </a>
+          <a href="https://owasp.org/www-project-juice-shop/" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] transition space-y-1">
+            <div class="font-bold text-[var(--primary)]">OWASP Juice Shop ↗</div>
             <p class="text-[var(--muted-foreground)]">Deliberately vulnerable Node.js/Angular app for practicing real AppSec code reviews.</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-1">
-            <div class="font-bold text-[var(--primary)]">OverTheWire</div>
-            <p class="text-[var(--muted-foreground)]">Linux, SSH, and privilege-escalation wargames (Bandit → Natas) for fundamentals.</p>
-          </div>
+          </a>
+          <a href="https://overthewire.org/wargames/" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] transition space-y-1">
+            <div class="font-bold text-[var(--primary)]">OverTheWire ↗</div>
+            <p class="text-[var(--muted-foreground)]">Linux/SSH fundamentals (Bandit) and web-security wargames (Natas).</p>
+          </a>
         </div>
       </div>
     </section>
@@ -476,9 +476,9 @@
         </div>
       </div>
 
-      <!-- OWASP Top 10 Essentials (Beyond Crypto) -->
+      <!-- AppSec Essentials (Beyond Crypto) -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-3">
-        <h2 class="text-xl font-bold">AppSec Essentials Beyond Crypto (OWASP Top 10)</h2>
+        <h2 class="text-xl font-bold">AppSec Essentials Beyond Crypto</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
           <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">1. Broken Access Control (IDOR)</strong><p class="mt-1 text-[var(--muted-foreground)]">Always verify `record.ownerId === req.user.id` on every endpoint—never trust client-supplied IDs alone.</p></div>
           <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"><strong class="text-[var(--primary)]">2. SQL / Command Injection</strong><p class="mt-1 text-[var(--muted-foreground)]">Use parameterized queries (`$1`, `?`) and `execFile(cmd, args)` instead of string concatenation.</p></div>
@@ -752,7 +752,7 @@
           python: `# ❌ VULNERABLE: Static nonce in AES-GCM\nnonce = b'\\x00' * 12\nct = AESGCM(key).encrypt(nonce, data, None)`,
           go: `// ❌ VULNERABLE: Reusing zero nonce\nnonce := make([]byte, gcm.NonceSize())\nct := gcm.Seal(nil, nonce, plaintext, nil)`,
           csharp: `// ❌ VULNERABLE: Zeroed 12-byte nonce reused across encryptions\nbyte[] nonce = new byte[12]; // All zeros!\nusing var aes = new AesGcm(key, 16);\naes.Encrypt(nonce, pt, ct, tag);`,
-          java: `// ❌ VULNERABLE: Zeroed 12-byte IV reused across encryptions\nbyte[] iv = new byte[12]; // All zeros!\nCipher c = Cipher.getInstance("AES/GCM/NoPadding");\nc.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, iv));`
+          java: `// ❌ VULNERABLE: Fresh Cipher per call with static IV leaks P1 ⊕ P2\n// (SunJCE throws "Cannot reuse iv for GCM encryption" only if reusing one Cipher object)\nbyte[] iv = new byte[12]; // Static zeroed IV!\nCipher c1 = Cipher.getInstance("AES/GCM/NoPadding");\nc1.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, iv));\nbyte[] ct1 = c1.doFinal(pt1);\nCipher c2 = Cipher.getInstance("AES/GCM/NoPadding");\nc2.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, iv));\nbyte[] ct2 = c2.doFinal(pt2);`
         },
         fixed: {
           node: `// ✅ FIXED: Fresh 96-bit IV (rotate key before ~2^32 msgs; NIST SP 800-38D)\nconst iv = crypto.randomBytes(12);\nconst cipher = crypto.createCipheriv('aes-256-gcm', key, iv);\nconst ct = Buffer.concat([cipher.update(pt, 'utf8'), cipher.final()]);\nconst tag = cipher.getAuthTag(); // Store iv + tag + ct\n// Decrypt: decipher.setAuthTag(tag) MUST be called before decipher.final()\nconst dec = crypto.createDecipheriv('aes-256-gcm', key, iv);\ndec.setAuthTag(tag);\nconst out = Buffer.concat([dec.update(ct), dec.final()]);`,
@@ -799,7 +799,7 @@
           node: `// ❌ VULNERABLE: No algorithm pinning (allows alg:none & HS/RS key confusion)\nconst claims = jwt.verify(token, publicKey);`,
           python: `# ❌ VULNERABLE: Unpinned algorithms\nclaims = jwt.decode(token, pub_key, options={"verify_signature": True})`,
           go: `// ❌ VULNERABLE: Accepting any signing method without checking\ntoken, _ := jwt.Parse(tokStr, func(t *jwt.Token) (any, error) { return pubKey, nil })`,
-          csharp: `// ❌ VULNERABLE: Validating without ValidAlgorithms or audience checks\nhandler.ValidateToken(tok, new TokenValidationParameters { IssuerSigningKey = pubKey }, out _);`,
+          csharp: `// ❌ VULNERABLE: Reading unverified JWT claims without signature/alg/aud checks\nvar jwt = new JwtSecurityTokenHandler().ReadJwtToken(tok); // No signature check!\nvar role = jwt.Claims.First(c => c.Type == "role").Value;`,
           java: `// ❌ VULNERABLE: Decoding without verifying signature/alg/aud\nDecodedJWT jwt = JWT.decode(token); // Trusts unverified claims!`
         },
         fixed: {
@@ -865,7 +865,7 @@
       passwords: { pick: "Argon2id (RFC 9106 / OWASP)", avoid: "MD5, SHA-1, raw SHA-256", why: "Memory-hard limits GPU advantage.", code: { node: "await argon2.hash(pw, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3 });", python: "PasswordHasher(memory_cost=65536, time_cost=3, parallelism=4).hash(pw)", go: "argon2.IDKey([]byte(pw), salt, 3, 64*1024, 4, 32)", csharp: "using var a2 = new Argon2id(Encoding.UTF8.GetBytes(pw)) { Salt = salt, MemorySize = 65536, Iterations = 3, DegreeOfParallelism = 4 };\nbyte[] hash = a2.GetBytes(32);", java: "Argon2 argon2 = Argon2Factory.create(Argon2Types.ARGON2id);\nString hash = argon2.hash(3, 65536, 4, pw.toCharArray());" } },
       jwt: { pick: "Ed25519 (EdDSA) or ECDSA P-256 (ES256)", avoid: "alg:none, unpinned algorithms", why: "Pin allowed algorithms, `aud`, and `exp` on every verify call.", code: { node: "jwt.verify(tok, pubKey, { algorithms: ['EdDSA', 'ES256'], audience: 'api' });", python: "jwt.decode(tok, pub_key, algorithms=['EdDSA', 'ES256'], audience='api')", go: "jwt.Parse(tok, kf, jwt.WithValidMethods([]string{\"EdDSA\"}))", csharp: "new TokenValidationParameters { IssuerSigningKey = pubKey, ValidAlgorithms = [SecurityAlgorithms.EcdsaSha256], ValidAudience = \"api\", ValidateLifetime = true };", java: "JWT.require(Algorithm.ECDSA256(pubKey, null)).withAudience(\"api\").build().verify(tok);" } },
       webhooks: { pick: "HMAC-SHA256 + Raw Body + timingSafeEqual", avoid: "JSON.stringify(req.body), ===", why: "Hash exact raw bytes + timestamp to stop replay & timing leaks.", code: { node: "crypto.timingSafeEqual(expectedBuf, actualBuf);", python: "hmac.compare_digest(expected_hex, actual_hex)", go: "hmac.Equal(expectedMAC, actualMAC)", csharp: "CryptographicOperations.FixedTimeEquals(expectedMac, actualMac);", java: "MessageDigest.isEqual(expectedMac, actualMac);" } },
-      checksum: { pick: "Sigstore / minisign (Authenticity) + SHA-256 (Corruption)", avoid: "MD5, SHA-1, or same-server-only hashes", why: "A SHA-256 hash on the same server only catches accidental corruption—an attacker who compromises that server can swap both the file and the hash. Use cryptographic signatures (Sigstore/minisign) for authenticity.", code: { node: "// Verify signed release artifact (Sigstore/cosign or minisign) + SHA-256\ncrypto.createHash('sha256').update(buf).digest('hex');", python: "# Verify detached signature (minisign/cosign) before trusting checksum\nhashlib.sha256(data).hexdigest()", go: "// Use sigstore-go or minisign for authenticity; sha256 for integrity\nsha256.Sum256(data)", csharp: "// Verify detached signature (Sigstore/minisign) for authenticity; SHA256 for corruption\nbyte[] hash = SHA256.HashData(fileBytes);", java: "// Verify detached signature (Sigstore/minisign) for authenticity; SHA-256 for corruption\nbyte[] hash = MessageDigest.getInstance(\"SHA-256\").digest(fileBytes);" } },
+      checksum: { pick: "Sigstore / minisign (Authenticity) + SHA-256 (Corruption)", avoid: "MD5, SHA-1, or same-server-only hashes", why: "A SHA-256 hash on the same server only catches accidental corruption—an attacker who compromises that server can swap both the file and the hash. Use cryptographic signatures (Sigstore/minisign) for authenticity.", code: { node: "// 1) Verify detached signature for authenticity (Sigstore cosign)\nexecFileSync('cosign', ['verify-blob', '--bundle', 'app.tgz.sigstore.json', 'app.tgz']);\n// 2) Optional SHA-256 check for accidental corruption\nconst hash = crypto.createHash('sha256').update(buf).digest('hex');", python: "# 1) Verify detached signature for authenticity (minisign / cosign)\nsubprocess.run(['minisign', '-Vm', 'app.tgz', '-P', PUBKEY], check=True)\n# 2) Optional SHA-256 check for accidental corruption\ndigest = hashlib.sha256(data).hexdigest()", go: "// 1) Verify detached signature for authenticity (cosign / sigstore-go)\nif err := exec.Command(\"cosign\", \"verify-blob\", \"--bundle\", \"app.tgz.sigstore.json\", \"app.tgz\").Run(); err != nil { return err }\n// 2) Optional SHA-256 check for accidental corruption\nsum := sha256.Sum256(data)", csharp: "// 1) Verify detached signature for authenticity (cosign / minisign)\nusing var p = Process.Start(new ProcessStartInfo(\"cosign\", \"verify-blob --bundle app.tgz.sigstore.json app.tgz\"))!;\np.WaitForExit(); if (p.ExitCode != 0) throw new CryptographicException(\"Invalid signature\");\n// 2) Optional SHA-256 check for accidental corruption\nbyte[] hash = SHA256.HashData(fileBytes);", java: "// 1) Verify detached signature for authenticity (cosign / minisign)\nint rc = new ProcessBuilder(\"cosign\", \"verify-blob\", \"--bundle\", \"app.tgz.sigstore.json\", \"app.tgz\").start().waitFor();\nif (rc != 0) throw new SecurityException(\"Invalid release signature\");\n// 2) Optional SHA-256 check for accidental corruption\nbyte[] hash = MessageDigest.getInstance(\"SHA-256\").digest(fileBytes);" } },
       key_exchange: { pick: "Hybrid X25519 + ML-KEM-768 (TLS 1.3)", avoid: "Static RSA key transport", why: "Forward secrecy + Post-Quantum protection.", code: { node: "// Terminate TLS 1.3 with hybrid PQC groups at ingress/CDN", python: "# Enforce TLS 1.3+ with cert verification", go: "tls.Config{MinVersion: tls.VersionTLS13}", csharp: "// Enforce TLS 1.3 in Kestrel / HttpClient\nnew SslClientAuthenticationOptions { EnabledSslProtocols = SslProtocols.Tls13 };", java: "// Enforce TLS 1.3 in Java SSLContext\nSSLContext ctx = SSLContext.getInstance(\"TLSv1.3\");" } }
     };
     function renderWizard() {
