@@ -22,6 +22,7 @@
       --success: #22c55e;
       --warning: #f59e0b;
       --error: #ef4444;
+      --error-foreground: #ffffff;
       --chart-1: #06b6d4;
       --chart-2: #8b5cf6;
       --chart-3: #f59e0b;
@@ -43,6 +44,7 @@
       --success: #16a34a;
       --warning: #d97706;
       --error: #dc2626;
+      --error-foreground: #ffffff;
       --chart-1: #0284c7;
       --chart-2: #7c3aed;
       --chart-3: #d97706;
@@ -72,12 +74,12 @@
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          <span class="inline-flex items-center text-xs font-semibold uppercase px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">
             Wise-CyberSecurity • One-Stop Academy
           </span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <span id="xp-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--success)]">
+          <span id="xp-badge" class="text-xs font-bold tabular-nums px-3 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--success)]">
             Mastery: 1 / 15 Modules
           </span>
           <button id="reset-progress" class="px-2.5 py-1 rounded-full text-xs bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)] cursor-pointer" title="Reset saved progress">
@@ -90,21 +92,21 @@
       </div>
 
       <div>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+        <h1 class="text-2xl sm:text-3xl font-bold text-balance">
           Cybersecurity &amp; Cryptography for Developers
         </h1>
-        <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed mt-1.5">
+        <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed text-pretty mt-1.5">
           Learn how the core algorithms work, where real code breaks them, and what to ship in production.
         </p>
       </div>
 
       <!-- Production Disclaimer -->
-      <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs sm:text-sm">
+      <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs sm:text-sm text-pretty">
         <strong class="text-[var(--warning)]">Don't roll your own crypto:</strong> These browser labs use the Web Crypto API so you can run them without installing anything. In production, use high-level libraries like <strong>libsodium</strong> (`sodium-native` / `PyNaCl`), <strong>Google Tink</strong>, or your cloud KMS SDK.
       </div>
 
       <div class="w-full h-2 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
-        <div id="mastery-bar" class="h-full transition-all duration-300" style="width: 7%; background: linear-gradient(90deg, var(--primary), var(--success));"></div>
+        <div id="mastery-bar" class="h-full w-full bg-[var(--primary)] origin-left transition-transform duration-200" style="transform: scaleX(0.07);"></div>
       </div>
     </header>
 
@@ -285,7 +287,7 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-xl font-bold">"Break It" Lab: Exploit Vulnerable Mini-APIs, Then Patch Them</h2>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--error)] text-white font-semibold">Hands-On Offense → Defense</span>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--error)] text-[var(--error-foreground)] font-semibold">Hands-On Offense → Defense</span>
         </div>
 
         <div class="flex flex-wrap gap-2">
@@ -302,7 +304,7 @@
           </div>
           <p class="text-xs text-[var(--muted-foreground)]">Simulated API oracle: models a server checking a 6-hex-char token using `===` (+15ms simulated delay per matching prefix char; real networks require repeated sampling to filter jitter). Run the attack, then apply `timingSafeEqual`!</p>
           <div class="flex flex-wrap gap-2">
-            <button id="brk1-attack" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--error)] text-white cursor-pointer">Run Timing Attack</button>
+            <button id="brk1-attack" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--error)] text-[var(--error-foreground)] cursor-pointer">Run Timing Attack</button>
             <button id="brk1-patch" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer">Apply Patch (`timingSafeEqual`)</button>
           </div>
           <pre id="brk1-log" class="code-pre text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)]">Click "Run Timing Attack" to probe the simulated endpoint...</pre>
@@ -320,7 +322,7 @@
             <input id="brk2-payload" type="text" value='{"sub":"dev_123","role":"viewer"}' class="px-3 py-2 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] font-mono" />
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="brk2-attack" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--error)] text-white cursor-pointer">Send Forged Token to `/admin`</button>
+            <button id="brk2-attack" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--error)] text-[var(--error-foreground)] cursor-pointer">Send Forged Token to `/admin`</button>
             <button id="brk2-patch" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer">Apply Patch (Pin `algorithms: ['ES256']`)</button>
           </div>
           <div id="brk2-log" class="text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">Ready to test `/admin` endpoint.</div>
@@ -334,7 +336,7 @@
           </div>
           <p class="text-xs text-[var(--muted-foreground)]">Two messages were encrypted with the same key &amp; same IV. Because you know Message 1 (`"USER_TOKEN=000000"`), XORing $C_1 \oplus C_2 \oplus P_1$ reveals secret Message 2 without knowing the AES key!</p>
           <div class="flex flex-wrap gap-2">
-            <button id="brk3-attack" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--error)] text-white cursor-pointer">Compute C1 ⊕ C2 ⊕ P1</button>
+            <button id="brk3-attack" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--error)] text-[var(--error-foreground)] cursor-pointer">Compute C1 ⊕ C2 ⊕ P1</button>
             <button id="brk3-patch" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer">Apply Patch (Fresh Random IV)</button>
           </div>
           <div id="brk3-log" class="code-box text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)]">Click "Compute C1 ⊕ C2 ⊕ P1" to recover Message 2.</div>
@@ -382,7 +384,7 @@
         <h2 class="text-xl font-bold">Crypto Time Machine (1975 → 2035)</h2>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Drag the slider to see when classic algorithms fell—and when Post-Quantum readiness becomes critical:</p>
         <div class="space-y-2">
-          <div class="flex justify-between text-xs font-bold"><span>Year: <span id="tm-year" class="text-[var(--primary)] text-base">2026</span></span><span id="tm-era-tag" class="text-[var(--warning)]">Hybrid PQC Era</span></div>
+          <div class="flex justify-between text-xs font-bold"><span>Year: <span id="tm-year" class="text-[var(--primary)] text-base tabular-nums">2026</span></span><span id="tm-era-tag" class="text-[var(--warning)]">Hybrid PQC Era</span></div>
           <input id="time-slider" type="range" min="1975" max="2035" value="2026" class="w-full accent-[var(--primary)]" />
         </div>
         <div id="time-machine-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
@@ -416,7 +418,7 @@
         <!-- Quantum Retention Slider -->
         <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
           <div class="flex justify-between text-xs font-bold">
-            <span>How long must your encrypted data stay secret? <span id="q-years" class="text-[var(--primary)]">10 years</span></span>
+            <span>How long must your encrypted data stay secret? <span id="q-years" class="text-[var(--primary)] tabular-nums">10 years</span></span>
             <span id="q-risk" class="text-[var(--warning)]">HIGH — Migrate to Hybrid ML-KEM</span>
           </div>
           <input id="q-slider" type="range" min="1" max="20" value="10" class="w-full accent-[var(--primary)]" />
@@ -441,7 +443,7 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-xl font-bold">2025–2026 Cyber Attacks &amp; Supply Chain Post-Mortems</h2>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--error)] text-white font-semibold">Visual Attack Chains</span>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--error)] text-[var(--error-foreground)] font-semibold">Visual Attack Chains</span>
         </div>
         <div class="flex flex-wrap gap-2">
           <button class="atk-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] cursor-pointer" data-atk="0" data-active="true">Infostealer / Cloud Creds</button>
@@ -518,7 +520,7 @@
         <div class="border-t border-[var(--card-border)] pt-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-[var(--error)]">How It Breaks: Live AES-GCM Nonce Reuse XOR Leak</h3>
-            <button id="aes-reuse-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--error)] text-white cursor-pointer">Encrypt Both With SAME Nonce</button>
+            <button id="aes-reuse-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--error)] text-[var(--error-foreground)] cursor-pointer">Encrypt Both With SAME Nonce</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input id="aes-p1" type="text" value="SEND_$100_TO_ALICE" class="px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] font-mono" />
@@ -601,7 +603,7 @@
         <div class="border-t border-[var(--card-border)] pt-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-[var(--error)]">How It Breaks: ECDSA Nonce Reuse (The 2010 PlayStation 3 Break)</h3>
-            <button id="ecdsa-reuse-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--error)] text-white cursor-pointer">Simulate Reused Nonce `k`</button>
+            <button id="ecdsa-reuse-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--error)] text-[var(--error-foreground)] cursor-pointer">Simulate Reused Nonce `k`</button>
           </div>
           <p class="text-xs text-[var(--muted-foreground)]"><strong>Toy Example (`mod n = 97` for clarity):</strong> Signing two different messages ($z_1, z_2$) with the same random nonce $k$ produces identical $r$, letting anyone recover $k = (z_1 - z_2)(s_1 - s_2)^{-1} \bmod n$ and extract the <strong>private key $d$</strong>. The exact same math applies to 256-bit P-256.</p>
           <div id="ecdsa-reuse-out" class="code-box p-3 rounded-lg text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--code-foreground)]">Click "Simulate Reused Nonce `k`" to run the toy prime-field (`n=97`) key recovery.</div>
@@ -667,7 +669,7 @@
             <h2 class="text-xl font-bold">Spot the Crypto Bug — 8-Question PR Review Challenge</h2>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Answers lock after your first pick. Use <strong>Reset</strong> in the header to retake.</p>
           </div>
-          <span id="quiz-score" class="text-xs px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Score: 0 / 8</span>
+          <span id="quiz-score" class="text-xs tabular-nums px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Score: 0 / 8</span>
         </div>
         <div id="quiz-container" class="space-y-4"></div>
       </div>
@@ -723,7 +725,7 @@
       localStorage.setItem('wcs_visited', JSON.stringify([...visitedTabs]));
       const c = Math.min(TOTAL_MODULES, visitedTabs.size);
       document.getElementById('xp-badge').textContent = `Mastery: ${c} / ${TOTAL_MODULES} Modules`;
-      document.getElementById('mastery-bar').style.width = `${Math.round((c / TOTAL_MODULES) * 100)}%`;
+      document.getElementById('mastery-bar').style.transform = `scaleX(${c / TOTAL_MODULES})`;
     }
     document.getElementById('reset-progress').addEventListener('click', () => {
       localStorage.removeItem('wcs_visited');
@@ -903,9 +905,9 @@
         const dep = snippetDeps[key]?.[lang];
         container.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Vulnerable ❌ vs. Fixed ✅ Code</span>
+            <span class="text-xs font-bold uppercase text-[var(--primary)]">Vulnerable ❌ vs. Fixed ✅ Code</span>
             <div class="flex flex-wrap gap-1">
-              ${['node', 'python', 'go', 'csharp', 'java'].map(l => `<button class="cb-lang px-2 py-0.5 rounded text-xs border border-[var(--border)] cursor-pointer ${l===lang?'bg-[var(--primary)] text-[var(--primary-foreground)]':'bg-[var(--content)]'}" data-l="${l}">${l==='node'?'Node.js':l==='python'?'Python':l==='go'?'Go':l==='csharp'?'C# (.NET)':'Java'}</button>`).join('')}
+              ${['node', 'python', 'go', 'csharp', 'java'].map(l => `<button class="cb-lang pill-btn px-2 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-l="${l}" data-active="${l===lang}">${l==='node'?'Node.js':l==='python'?'Python':l==='go'?'Go':l==='csharp'?'C# (.NET)':'Java'}</button>`).join('')}
               ${dep ? '<button class="cb-copy-imp px-2 py-0.5 rounded text-xs border border-[var(--border)] text-[var(--primary)] bg-[var(--content)] cursor-pointer">Copy Imports</button>' : ''}
               <button class="cb-copy px-2 py-0.5 rounded text-xs border border-[var(--success)] text-[var(--success)] bg-[var(--content)] cursor-pointer">Copy Fixed</button>
             </div>
