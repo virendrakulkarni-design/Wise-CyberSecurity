@@ -146,7 +146,7 @@
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 transition-colors duration-200">
-  <div class="max-w-6xl mx-auto px-4 py-6 sm:px-6 space-y-5 min-w-0">
+  <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 space-y-5 min-w-0">
 
     <!-- Header -->
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
@@ -188,24 +188,44 @@
       </div>
     </header>
 
-    <!-- Navigation Tabs (15 Modules) -->
-    <nav aria-label="Learning Modules" class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1">
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="roadmap" aria-selected="true">Roadmap &amp; Picker</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="tls" aria-selected="false">HTTPS, Auth &amp; KMS</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="breakit" aria-selected="false">Break It Lab</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="threat" aria-selected="false">Threat Model &amp; CBOM</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="history" aria-selected="false">History &amp; Big-O</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="pqc" aria-selected="false">Post-Quantum (PQC)</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="news" aria-selected="false">Attacks &amp; Hall of Shame</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="aes" aria-selected="false">1. AES-GCM</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="sha" aria-selected="false">2. SHA-256</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="argon" aria-selected="false">3. Argon2id</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="sig" aria-selected="false">4. Signatures &amp; JWT</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="ecdh" aria-selected="false">5. Key Exchange</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="hmac" aria-selected="false">6. Webhooks (HMAC)</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="quiz" aria-selected="false">Bug Hunt Quiz</button>
-      <button class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--card)] cursor-pointer" data-tab="glossary" aria-selected="false">Glossary &amp; Sources</button>
-    </nav>
+    <!-- Main Layout: LHS Navigation + Content -->
+    <div class="flex flex-col lg:flex-row lg:items-start gap-5">
+      <aside class="lg:w-64 lg:shrink-0 lg:sticky lg:top-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase text-[var(--primary)]">Modules (15)</span>
+          <button id="nav-mobile-toggle" type="button" aria-expanded="false" aria-controls="lhs-nav" class="lg:hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">
+            Menu ▾
+          </button>
+        </div>
+        <nav id="lhs-nav" aria-label="Learning Modules" class="hidden lg:block space-y-3">
+          <div class="space-y-1">
+            <div class="px-2 text-[11px] font-semibold uppercase text-[var(--muted-foreground)]">Start &amp; Reference</div>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="roadmap" aria-selected="true">Roadmap &amp; Picker</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="threat" aria-selected="false">Threat Model &amp; CBOM</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="quiz" aria-selected="false">Bug Hunt Quiz</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="glossary" aria-selected="false">Glossary &amp; Sources</button>
+          </div>
+          <div class="space-y-1 border-t border-[var(--card-border)] pt-2.5">
+            <div class="px-2 text-[11px] font-semibold uppercase text-[var(--muted-foreground)]">Core Crypto Labs</div>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="aes" aria-selected="false">1. AES-GCM</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="sha" aria-selected="false">2. SHA-256</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="argon" aria-selected="false">3. Argon2id</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="sig" aria-selected="false">4. Signatures &amp; JWT</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="ecdh" aria-selected="false">5. Key Exchange</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="hmac" aria-selected="false">6. Webhooks (HMAC)</button>
+          </div>
+          <div class="space-y-1 border-t border-[var(--card-border)] pt-2.5">
+            <div class="px-2 text-[11px] font-semibold uppercase text-[var(--muted-foreground)]">Systems &amp; Threats</div>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="tls" aria-selected="false">HTTPS, Auth &amp; KMS</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="breakit" aria-selected="false">Break It Lab</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="history" aria-selected="false">History &amp; Big-O</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="pqc" aria-selected="false">Post-Quantum (PQC)</button>
+            <button class="tab-btn w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] cursor-pointer" data-tab="news" aria-selected="false">Attacks &amp; Hall of Shame</button>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="flex-1 min-w-0 space-y-5">
 
     <!-- 1. ROADMAP & PICKER -->
     <section id="tab-roadmap" class="tab-panel space-y-5">
@@ -783,6 +803,8 @@
       </div>
     </section>
 
+      </main>
+    </div>
   </div>
 
   <script>
@@ -824,7 +846,22 @@
       if (updateHash && location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    tabBtns.forEach(btn => btn.addEventListener('click', () => goTab(btn.dataset.tab)));
+    const lhsNav = document.getElementById('lhs-nav'), navToggle = document.getElementById('nav-mobile-toggle');
+    if (navToggle && lhsNav) {
+      navToggle.addEventListener('click', () => {
+        const open = lhsNav.classList.toggle('hidden') === false;
+        navToggle.setAttribute('aria-expanded', String(open));
+        navToggle.textContent = open ? 'Menu ▴' : 'Menu ▾';
+      });
+    }
+    tabBtns.forEach(btn => btn.addEventListener('click', () => {
+      goTab(btn.dataset.tab);
+      if (lhsNav && navToggle && window.innerWidth < 1024) {
+        lhsNav.classList.add('hidden');
+        navToggle.setAttribute('aria-expanded', 'false');
+        navToggle.textContent = 'Menu ▾';
+      }
+    }));
     const initHash = location.hash.slice(1);
     if (validTabs.has(initHash)) goTab(initHash, false);
     else updateMastery();
