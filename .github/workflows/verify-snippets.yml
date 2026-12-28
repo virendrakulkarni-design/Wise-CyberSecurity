@@ -24,23 +24,32 @@ jobs:
         with:
           go-version: "1.23"
 
-      - name: Extract and verify all 5-language snippets
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Extract, compile, and verify all 5-language snippets
         run: |
           node - <<'JS' > /tmp/snippets.json
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const m1 = html.match(/const codeExamples = (\{[\s\S]*?\n    \});/);
-          const m2 = html.match(/const wizardData = (\{[\s\S]*?\n    \};)/);
-          const m3 = html.match(/const snippetDeps = (\{[\s\S]*?\n    \};)/);
+          const m1 = html.match(/const codeExamples = (\{[\s\S]*?\n\s*\});/);
+          const m2 = html.match(/const wizardData = (\{[\s\S]*?\n\s*\};)/);
+          const m3 = html.match(/const snippetDeps = (\{[\s\S]*?\n\s*\};)/);
           if (!m1 || !m2 || !m3) throw new Error('Failed to extract snippet objects');
           const codeExamples = eval('(' + m1[1] + ')');
-          const wizardData = eval('(' + m2[1].slice(0, -1) + ')');
-          const snippetDeps = eval('(' + m3[1].slice(0, -1) + ')');
+          const wizardData = eval('(' + m2[1].replace(/;\s*$/, '') + ')');
+          const snippetDeps = eval('(' + m3[1].replace(/;\s*$/, '') + ')');
           console.log(JSON.stringify({ codeExamples, wizardData, snippetDeps }));
           JS
 
           python3 - <<'PY'
-          import json, os, subprocess, tempfile
+          import json, os, shutil, subprocess, tempfile
 
           with open("/tmp/snippets.json") as f:
               data = json.load(f)
@@ -55,7 +64,10 @@ jobs:
                       yield f"wizardData.{case}.code.{lang}", lang, code
 
           issues = []
-          for name, lang, code in iter_snippets():
+          java_methods = []
+          cs_methods = []
+
+          for idx, (name, lang, code) in enumerate(iter_snippets()):
               if "{ ... }" in code:
                   issues.append((name, "placeholder { ... }"))
               if lang == "node":
@@ -80,7 +92,31 @@ jobs:
                   r = subprocess.run(["gofmt"], input=src, text=True, capture_output=True)
                   if r.returncode != 0:
                       issues.append((name, r.stderr.strip()))
+              elif lang == "java":
+                  java_methods.append(f"""
+              static void snip_{idx}() throws Exception {{
+                  SecretKey key = new SecretKeySpec(new byte[32], "AES");
+                  byte[] pt = new byte[16], pt1 = new byte[16], pt2 = new byte[16];
+                  byte[] secret = new byte[32], body = new byte[16], salt = new byte[16], fileBytes = new byte[16];
+                  byte[] expectedMac = new byte[32], actualMac = new byte[32];
+                  String pw = "hunter2", token = "t", tok = "t", computedHex = "a", headerSig = "a";
+                  long ts = 0;
+                  java.security.interfaces.ECPublicKey pubKey = null;
+                  {code}
+              }}""")
+              elif lang == "csharp":
+                  cs_methods.append(f"""
+              static void Snip_{idx}() {{
+                  byte[] key = new byte[32], key32 = new byte[32], pt = new byte[16], outPt = new byte[16], aad = new byte[0];
+                  byte[] secret = new byte[32], body = new byte[16], salt = new byte[16], fileBytes = new byte[16];
+                  byte[] expectedMac = new byte[32], actualMac = new byte[32];
+                  string pw = "hunter2", password = "hunter2", tok = "t", computedHex = "a", headerSig = "a";
+                  long ts = 0;
+                  SecurityKey pubKey = new SecurityKey();
+                  {code}
+              }}""")
 
+              # Security logic & wiring assertions
               if "timingSafeEqual(" in code and "if (" not in code and "if(" not in code:
                   issues.append((name, "discarded timingSafeEqual result"))
               if "compare_digest(" in code and "if " not in code:
@@ -89,10 +125,109 @@ jobs:
                   issues.append((name, "discarded MessageDigest.isEqual result"))
               if "FixedTimeEquals(" in code and "if (" not in code and "if(" not in code:
                   issues.append((name, "discarded FixedTimeEquals result"))
+              if "TokenValidationParameters" in code and ".vuln." not in name:
+                  if "ValidateToken(" not in code or "ValidIssuer" not in code:
+                      issues.append((name, "TokenValidationParameters missing ValidateToken() or ValidIssuer"))
+              if "jwt.Parse(" in code and ".vuln." not in name and "err" not in code:
+                  issues.append((name, "jwt.Parse() missing error check"))
+              if "SslClientAuthenticationOptions" in code and "SocketsHttpHandler" not in code:
+                  issues.append((name, "SslClientAuthenticationOptions not wired to SocketsHttpHandler"))
+              if "SSLParameters" in code and "HttpClient" not in code:
+                  issues.append((name, "SSLParameters not wired to HttpClient"))
+
+          # Compile Java snippets with javac
+          java_dir = tempfile.mkdtemp(prefix="java_check_")
+          java_src = """
+          import javax.crypto.*;
+          import javax.crypto.spec.*;
+          import javax.net.ssl.*;
+          import java.net.http.*;
+          import java.nio.charset.StandardCharsets;
+          import java.security.*;
+          import java.time.Instant;
+
+          enum Argon2Types { ARGON2id }
+          interface Argon2 { String hash(int t, int m, int p, char[] pw); }
+          class Argon2Factory { static Argon2 create(Argon2Types t) { return (a,b,c,d) -> ""; } }
+          interface DecodedJWT {}
+          class Algorithm { static Algorithm ECDSA256(Object pub, Object priv) { return new Algorithm(); } }
+          class JWTVerifier { DecodedJWT verify(String t) { return null; } }
+          class JWTBuilder { JWTBuilder withAudience(String a) { return this; } JWTVerifier build() { return new JWTVerifier(); } }
+          class JWT {
+              static DecodedJWT decode(String t) { return null; }
+              static JWTBuilder require(Algorithm a) { return new JWTBuilder(); }
+          }
+
+          public class SnippetCheck {
+              static void processWebhook() {}
+          """ + "\n".join(java_methods) + "\n}\n"
+          with open(os.path.join(java_dir, "SnippetCheck.java"), "w") as f:
+              f.write(java_src)
+          r_java = subprocess.run(["javac", os.path.join(java_dir, "SnippetCheck.java")], capture_output=True, text=True)
+          if r_java.returncode != 0:
+              issues.append(("java_compile", r_java.stderr.strip()))
+          shutil.rmtree(java_dir)
+
+          # Compile C# snippets with dotnet build
+          cs_dir = tempfile.mkdtemp(prefix="cs_check_")
+          cs_proj = """<Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <OutputType>Library</OutputType>
+              <TargetFramework>net8.0</TargetFramework>
+              <ImplicitUsings>enable</ImplicitUsings>
+              <Nullable>enable</Nullable>
+            </PropertyGroup>
+          </Project>
+          """
+          cs_src = """using System;
+          using System.Diagnostics;
+          using System.Linq;
+          using System.Net.Http;
+          using System.Net.Security;
+          using System.Security.Authentication;
+          using System.Security.Cryptography;
+          using System.Text;
+
+          class Argon2id : IDisposable {
+              public Argon2id(byte[] pw) {}
+              public byte[] Salt { get; set; } = [];
+              public int MemorySize { get; set; }
+              public int Iterations { get; set; }
+              public int DegreeOfParallelism { get; set; }
+              public byte[] GetBytes(int n) => new byte[n];
+              public void Dispose() {}
+          }
+          class SecurityKey {}
+          static class SecurityAlgorithms { public const string EcdsaSha256 = "ES256"; }
+          class TokenValidationParameters {
+              public SecurityKey? IssuerSigningKey { get; set; }
+              public string[]? ValidAlgorithms { get; set; }
+              public string? ValidIssuer { get; set; }
+              public string? ValidAudience { get; set; }
+              public bool ValidateLifetime { get; set; }
+          }
+          class Claim { public string Type { get; set; } = ""; public string Value { get; set; } = ""; }
+          class JwtSecurityToken { public Claim[] Claims { get; set; } = []; }
+          class JwtSecurityTokenHandler {
+              public JwtSecurityToken ReadJwtToken(string t) => new();
+              public object ValidateToken(string t, TokenValidationParameters p, out object? validated) { validated = null; return new(); }
+          }
+
+          public static class SnippetCheck {
+              static void ProcessWebhook() {}
+          """ + "\n".join(cs_methods) + "\n}\n"
+          with open(os.path.join(cs_dir, "SnippetCheck.csproj"), "w") as f:
+              f.write(cs_proj)
+          with open(os.path.join(cs_dir, "Program.cs"), "w") as f:
+              f.write(cs_src)
+          r_cs = subprocess.run(["dotnet", "build", cs_dir, "--nologo", "-v", "q"], capture_output=True, text=True)
+          if r_cs.returncode != 0:
+              issues.append(("csharp_compile", r_cs.stdout.strip() + "\n" + r_cs.stderr.strip()))
+          shutil.rmtree(cs_dir)
 
           if issues:
               for n, err in issues:
                   print(f"ERROR: {n}: {err}")
               raise SystemExit(1)
-          print("All snippets verified successfully!")
+          print("All 5-language snippets compiled and verified successfully!")
           PY
