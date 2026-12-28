@@ -1,0 +1,98 @@
+name: Verify Multi-Language Snippets
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-snippets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Extract and verify all 5-language snippets
+        run: |
+          node - <<'JS' > /tmp/snippets.json
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const m1 = html.match(/const codeExamples = (\{[\s\S]*?\n    \});/);
+          const m2 = html.match(/const wizardData = (\{[\s\S]*?\n    \};)/);
+          const m3 = html.match(/const snippetDeps = (\{[\s\S]*?\n    \};)/);
+          if (!m1 || !m2 || !m3) throw new Error('Failed to extract snippet objects');
+          const codeExamples = eval('(' + m1[1] + ')');
+          const wizardData = eval('(' + m2[1].slice(0, -1) + ')');
+          const snippetDeps = eval('(' + m3[1].slice(0, -1) + ')');
+          console.log(JSON.stringify({ codeExamples, wizardData, snippetDeps }));
+          JS
+
+          python3 - <<'PY'
+          import json, os, subprocess, tempfile
+
+          with open("/tmp/snippets.json") as f:
+              data = json.load(f)
+
+          def iter_snippets():
+              for topic, sides in data["codeExamples"].items():
+                  for side, langs in sides.items():
+                      for lang, code in langs.items():
+                          yield f"codeExamples.{topic}.{side}.{lang}", lang, code
+              for case, obj in data["wizardData"].items():
+                  for lang, code in obj["code"].items():
+                      yield f"wizardData.{case}.code.{lang}", lang, code
+
+          issues = []
+          for name, lang, code in iter_snippets():
+              if "{ ... }" in code:
+                  issues.append((name, "placeholder { ... }"))
+              if lang == "node":
+                  src = f"async function _test() {{\n{code}\n}}"
+                  with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False) as tf:
+                      tf.write(src)
+                      path = tf.name
+                  r = subprocess.run(["node", "--check", path], capture_output=True, text=True)
+                  os.unlink(path)
+                  if r.returncode != 0:
+                      issues.append((name, r.stderr.strip()))
+              elif lang == "python":
+                  with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as tf:
+                      tf.write(code + "\n")
+                      path = tf.name
+                  r = subprocess.run(["python3", "-m", "py_compile", path], capture_output=True, text=True)
+                  os.unlink(path)
+                  if r.returncode != 0:
+                      issues.append((name, r.stderr.strip()))
+              elif lang == "go":
+                  src = f"package main\nfunc _test() {{\n{code}\n}}\n"
+                  r = subprocess.run(["gofmt"], input=src, text=True, capture_output=True)
+                  if r.returncode != 0:
+                      issues.append((name, r.stderr.strip()))
+
+              if "timingSafeEqual(" in code and "if (" not in code and "if(" not in code:
+                  issues.append((name, "discarded timingSafeEqual result"))
+              if "compare_digest(" in code and "if " not in code:
+                  issues.append((name, "discarded compare_digest result"))
+              if "MessageDigest.isEqual(" in code and "if (" not in code and "if(" not in code:
+                  issues.append((name, "discarded MessageDigest.isEqual result"))
+              if "FixedTimeEquals(" in code and "if (" not in code and "if(" not in code:
+                  issues.append((name, "discarded FixedTimeEquals result"))
+
+          if issues:
+              for n, err in issues:
+                  print(f"ERROR: {n}: {err}")
+              raise SystemExit(1)
+          print("All snippets verified successfully!")
+          PY
