@@ -231,3 +231,71 @@ jobs:
               raise SystemExit(1)
           print("All 5-language snippets compiled and verified successfully!")
           PY
+
+      - name: Run runtime crypto invariant tests and validate Semgrep ruleset
+        run: |
+          node - <<'NODE'
+          const crypto = require('node:crypto');
+          const assert = require('node:assert');
+
+          // 1. AES-256-GCM: fresh IV + authTag passes; 1-bit tamper throws
+          const key = crypto.randomBytes(32);
+          const iv = crypto.randomBytes(12);
+          const pt = Buffer.from('FLAG{NONCE_REUSE}');
+          const c = crypto.createCipheriv('aes-256-gcm', key, iv);
+          const ct = Buffer.concat([c.update(pt), c.final()]);
+          const tag = c.getAuthTag();
+          const d = crypto.createDecipheriv('aes-256-gcm', key, iv);
+          d.setAuthTag(tag);
+          assert.deepStrictEqual(Buffer.concat([d.update(ct), d.final()]), pt);
+
+          const badCt = Buffer.from(ct);
+          badCt[0] ^= 1;
+          const dBad = crypto.createDecipheriv('aes-256-gcm', key, iv);
+          dBad.setAuthTag(tag);
+          assert.throws(() => Buffer.concat([dBad.update(badCt), dBad.final()]));
+
+          // 2. AES-GCM nonce reuse leaks PT1 ^ PT2
+          const p1 = Buffer.from('USER_TOKEN=000000');
+          const c1 = crypto.createCipheriv('aes-256-gcm', key, iv);
+          const ct1 = Buffer.concat([c1.update(p1), c1.final()]);
+          const xorRecovered = Buffer.alloc(p1.length);
+          for (let i = 0; i < p1.length; i++) xorRecovered[i] = ct[i] ^ ct1[i] ^ p1[i];
+          assert.strictEqual(xorRecovered.toString('utf8'), 'FLAG{NONCE_REUSE}');
+
+          // 3. HMAC-SHA256 constant-time verification
+          const secret = 'whsec_test';
+          const body = Buffer.from('{"event":"paid"}');
+          const sig = crypto.createHmac('sha256', secret).update(body).digest();
+          const badSig = Buffer.from(sig); badSig[0] ^= 0xff;
+          assert.strictEqual(crypto.timingSafeEqual(sig, sig), true);
+          assert.strictEqual(crypto.timingSafeEqual(sig, badSig), false);
+          console.log('Node.js runtime crypto invariants passed!');
+          NODE
+
+          python3 - <<'PY'
+          import hmac, hashlib, pathlib
+
+          # 1. Python HMAC raw-body constant-time check
+          secret = b"whsec_test"
+          raw = b'{"event":"paid"}'
+          expected = hmac.new(secret, raw, hashlib.sha256).hexdigest()
+          assert hmac.compare_digest(expected, expected)
+          assert not hmac.compare_digest(expected, "0" * len(expected))
+
+          # 2. Validate Semgrep ruleset structure and lab references
+          yml = pathlib.Path("rules/wise-cybersecurity.yml").read_text()
+          assert "rules:" in yml
+          for rule_id in [
+              "wise-cybersecurity.aes-ecb-mode",
+              "wise-cybersecurity.static-iv-nonce",
+              "wise-cybersecurity.weak-password-hash",
+              "wise-cybersecurity.tls-verify-disabled",
+              "wise-cybersecurity.jwt-unverified-or-unpinned",
+              "wise-cybersecurity.non-constant-time-hmac",
+          ]:
+              assert rule_id in yml, f"Missing rule {rule_id}"
+          assert "https://virendrakulkarni-design.github.io/Wise-CyberSecurity/#" in yml
+          print("Python runtime HMAC & Semgrep ruleset checks passed!")
+          PY
+
