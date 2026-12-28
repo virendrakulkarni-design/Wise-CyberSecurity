@@ -285,5 +285,5 @@ jobs:
         run: |
           python3 -m pip install -q semgrep
           semgrep --validate --config rules/wise-cybersecurity.yml
-          semgrep --test --config rules/wise-cybersecurity.yml rules/tests/
+          semgrep --test rules/
 
